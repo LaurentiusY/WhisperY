@@ -62,9 +62,11 @@ const MAIN_WINDOW_CONFIG = {
 
 // Control panel window configuration
 const CONTROL_PANEL_CONFIG = {
-  width: 1200,
-  height: 800,
-  backgroundColor: "#1c1c2e",
+  width: 640,
+  height: 720,
+  minWidth: 520,
+  minHeight: 480,
+  backgroundColor: "#FCFCFC",
   webPreferences: {
     preload: path.join(__dirname, "..", "..", "preload.js"),
     nodeIntegration: false,
@@ -90,7 +92,7 @@ const CONTROL_PANEL_CONFIG = {
   }),
   transparent: false,
   minimizable: true,
-  maximizable: true,
+  maximizable: false,
   closable: true,
   fullscreenable: true,
   skipTaskbar: false,

@@ -7,7 +7,7 @@ export type Platform = "darwin" | "win32" | "linux";
 export function getPlatform(): Platform {
   // Try Electron API first
   if (typeof window !== "undefined" && window.electronAPI?.getPlatform) {
-    const platform = window.electronAPI.getPlatform();
+    const platform = window.electronAPI?.getPlatform();
     if (platform === "darwin" || platform === "win32" || platform === "linux") {
       return platform;
     }

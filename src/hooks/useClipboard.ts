@@ -16,7 +16,7 @@ export const useClipboard = (
   const { t } = useTranslation();
   const pasteFromClipboard = useCallback(async (setter: (value: string) => void) => {
     try {
-      const text = await window.electronAPI.readClipboard();
+      const text = await window.electronAPI?.readClipboard();
       if (text && text.trim()) {
         setter(text.trim());
       } else {
@@ -32,7 +32,7 @@ export const useClipboard = (
     async (setter: (value: string) => void) => {
       try {
         // Try Electron clipboard first
-        const text = await window.electronAPI.readClipboard();
+        const text = await window.electronAPI?.readClipboard();
         if (text && text.trim()) {
           setter(text.trim());
           return;

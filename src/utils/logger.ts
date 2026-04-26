@@ -28,7 +28,7 @@ const resolveLogLevel = async (): Promise<LogLevel> => {
     levelPromise = (async () => {
       if (typeof window !== "undefined" && window.electronAPI?.getLogLevel) {
         try {
-          const level = normalizeLevel(await window.electronAPI.getLogLevel());
+          const level = normalizeLevel(await window.electronAPI?.getLogLevel());
           if (level) {
             cachedLevel = level;
             return level;
@@ -70,7 +70,7 @@ const log = async (level: LogLevel, message: string, meta?: any, scope?: string)
 
   if (typeof window !== "undefined" && window.electronAPI?.log) {
     try {
-      await window.electronAPI.log({
+      await window.electronAPI?.log({
         level,
         message: String(message),
         meta,

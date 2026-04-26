@@ -67,22 +67,6 @@
       }
     }
   },
-  "startup": {
-    "error": {
-      "title": "Erro de inicialização do OpenWhispr",
-      "message": "Falha ao iniciar o aplicativo:\n\n{{error}}\n\nPor favor, reporte este problema."
-    },
-    "globeHotkey": {
-      "title": "Atalho Globe indisponível",
-      "message": "OpenWhispr não conseguiu ativar o atalho da tecla Globe.",
-      "details": {
-        "unknown": "Erro desconhecido ao iniciar o listener da tecla Globe.",
-        "fallback": "O atalho Globe permanecerá desativado; os atalhos existentes continuarão funcionando.",
-        "devHint": "Execute `npm run compile:globe` e reconstrua o app para regenerar o binário.",
-        "reinstallHint": "Reinstale o OpenWhispr ou contate o suporte se o problema persistir."
-      }
-    }
-  },
   "hotkey": {
     "errors": {
       "callbackRequired": "Uma função de callback é obrigatória para configurar o atalho",
@@ -99,9 +83,6 @@
     "sound": "Abra as configurações de som do sistema (por exemplo, pavucontrol).",
     "accessibility": "As configurações de acessibilidade não estão disponíveis nesta plataforma.",
     "systemAudio": "As configurações de áudio do sistema não estão disponíveis nesta plataforma."
-  },
-  "windows": {
-    "pttUnavailable": "O listener nativo de Push-to-Talk não está disponível"
   },
   "common": {
     "back": "Voltar",
@@ -178,6 +159,10 @@
       "hotkeyToStartStop": "{{hotkey}} para iniciar/parar",
       "holdHotkey": "Segure {{hotkey}}",
       "textareaPlaceholder": "Clique aqui e use seu atalho para ditar..."
+    },
+    "complete": {
+      "title": "Tudo pronto!",
+      "description": "Comece a ditar pressionando seu atalho de teclado."
     }
   },
   "controlPanel": {
@@ -507,68 +492,6 @@
       }
     }
   },
-  "auth": {
-    "sessionExpired": "Sessão expirada",
-    "cloudNotConfigured": "Nuvem não configurada",
-    "common": {
-      "back": "Voltar",
-      "continue": "Continuar",
-      "or": "ou"
-    },
-    "emailStep": {
-      "continueWithEmail": "Continuar com e-mail",
-      "continueWithoutAccount": "Continuar sem conta",
-      "emailPlaceholder": "voce@exemplo.com"
-    },
-    "errors": {
-      "accountExistsSignIn": "Já existe uma conta com este e-mail. Faça login.",
-      "accountNotFoundCreate": "Nenhuma conta encontrada com este e-mail. Crie uma conta.",
-      "authNotConfigured": "A autenticação não está configurada",
-      "createAccountFailed": "Falha ao criar conta",
-      "failedProviderSignIn": "Falha ao fazer login com {{provider}}",
-      "failedUserCheck": "Falha ao verificar conta do usuário",
-      "generic": "Algo deu errado. Tente novamente.",
-      "invalidCredentials": "E-mail ou senha inválidos",
-      "plusAliasUnsupported": "Endereços de e-mail com '+' não são aceitos"
-    },
-    "getStarted": "Começar",
-    "legal": {
-      "and": "e",
-      "prefix": "Ao continuar, você concorda com nossos",
-      "privacy": "Política de Privacidade",
-      "suffix": "",
-      "terms": "Termos de Serviço"
-    },
-    "passwordForm": {
-      "createAccount": "Criar uma conta",
-      "createAccountButton": "Criar conta",
-      "createAccountLink": "Criar conta",
-      "createPasswordPlaceholder": "Crie uma senha",
-      "creatingAccount": "Criando conta...",
-      "enterPasswordPlaceholder": "Digite sua senha",
-      "forgotPassword": "Esqueceu a senha?",
-      "fullNamePlaceholder": "Nome completo",
-      "haveAccount": "Já tem uma conta?",
-      "newHere": "Novo por aqui?",
-      "passwordMinLength": "A senha deve ter pelo menos 8 caracteres",
-      "signIn": "Entrar",
-      "signInLink": "Entrar",
-      "signingIn": "Entrando...",
-      "welcomeBack": "Que bom ter você de volta"
-    },
-    "signedIn": {
-      "ready": "Pronto",
-      "welcomeBack": "Que bom ter você de volta",
-      "welcomeBackName": "Que bom ter você de volta, {{name}}"
-    },
-    "social": {
-      "completeInBrowser": "Conclua o login no navegador",
-      "continueWithGoogle": "Continuar com o Google"
-    },
-    "welcomeSubtitle": "Use sua voz para ditar em qualquer lugar",
-    "welcomeTitle": "Boas-vindas ao OpenWhispr"
-  },
-  "cleanupPrompt": "Limpeza",
   "developerSection": {
     "currentLogFile": "Arquivo de log atual",
     "debugMode": {
@@ -634,43 +557,11 @@
       "title": "O que é registrado"
     }
   },
-  "dictionarySuffix": "Sufixo do dicionário",
-  "emailVerification": {
-    "checkEmailDescription": "Enviamos um link de verificação para",
-    "checkEmailTitle": "Verifique seu e-mail",
-    "errors": {
-      "resendFailed": "Não foi possível reenviar o e-mail. Tente novamente.",
-      "serverUnreachable": "Não foi possível acessar o servidor. Verifique sua conexão e tente novamente."
-    },
-    "resendButton": "Reenviar e-mail de verificação",
-    "resendIn": "Reenviar em {{seconds}}s",
-    "verifiedDescription": "Sua conta está pronta.",
-    "verifiedTitle": "E-mail verificado",
-    "waiting": "Aguardando verificação..."
-  },
   "errorBoundary": {
     "description": "Ocorreu um erro inesperado. Recarregue para tentar novamente.",
     "reload": "Recarregar",
     "title": "Algo deu errado"
   },
-  "forgotPassword": {
-    "back": "Voltar",
-    "backToSignIn": "Voltar para login",
-    "emailPlaceholder": "Digite seu e-mail",
-    "goBack": "Voltar",
-    "notConfigured": "A autenticação ainda não está configurada.",
-    "sendResetLink": "Enviar link de redefinição",
-    "sending": "Enviando...",
-    "subtitle": "Digite seu e-mail e enviaremos um link de redefinição",
-    "success": {
-      "description": "Enviamos um link de redefinição de senha para",
-      "help": "Não recebeu o e-mail? Verifique a pasta de spam ou tente novamente.",
-      "title": "Verifique seu e-mail",
-      "tryAnother": "Tentar outro e-mail"
-    },
-    "title": "Redefinir sua senha"
-  },
-  "actionPrompt": "Prompt de ação",
   "hotkeyGuidance": {
     "blockedDescription": "Esses atalhos são bloqueados porque são comumente usados pelo sistema.",
     "blockedTitle": "Atalhos bloqueados",
@@ -776,95 +667,6 @@
     "windowsReady": "O Windows suporta colagem automática nativamente. Nenhuma configuração necessária!",
     "withoutToolPrefix": "Sem essa ferramenta, o OpenWhispr copiará o texto para a área de transferência. Você poderá colar manualmente com Ctrl+V.",
     "xwaylandAppsOnly": "a colagem automática funciona apenas para apps XWayland"
-  },
-  "promptStudio": {
-    "common": {
-      "copied": "Copiado",
-      "copy": "Copiar",
-      "reset": "Redefinir",
-      "save": "Salvar"
-    },
-    "defaultTestInput": "Ei Whispr, como está o tempo hoje?",
-    "dialogs": {
-      "reset": {
-        "description": "O prompt foi redefinido para o valor padrão.",
-        "title": "Redefinição concluída"
-      },
-      "saved": {
-        "description": "Seu prompt personalizado será usado em todo processamento de IA futuro.",
-        "title": "Prompt salvo"
-      }
-    },
-    "edit": {
-      "agentNameLabel": "Nome do agente:",
-      "cautionLabel": "Cuidado",
-      "cautionTextPrefix": "Modificar este prompt pode afetar a qualidade da transcrição.",
-      "cautionTextSuffix": "Mantenha o marcador {{agentName}} para preservar a detecção do agente.",
-      "placeholder": "Digite seu prompt de sistema personalizado..."
-    },
-    "tabs": {
-      "customize": "Personalizar",
-      "test": "Testar",
-      "view": "Visualizar"
-    },
-    "test": {
-      "addressHint": "Tente chamar \"{{agentName}}\" para testar o modo de instrução",
-      "aiModels": "Modelos de IA",
-      "baseUrlMissing": "URL base do {{provider}} ausente. Adicione nas configurações de Modelos de IA.",
-      "cleanup": "Limpeza",
-      "disabledInSettingsPrefix": "A melhoria de texto com IA está desativada.",
-      "disabledInSettingsSuffix": "Ative em Modelos de IA para testar prompts.",
-      "disabledReasoning": "A melhoria de texto com IA está desativada. Ative em Modelos de IA para testar prompts.",
-      "failed": "Teste falhou: {{error}}",
-      "inputLabel": "Entrada",
-      "inputPlaceholder": "Digite texto para testar...",
-      "instruction": "Instrução",
-      "modelLabel": "Modelo",
-      "noModelSelected": "Nenhum modelo selecionado",
-      "none": "Nenhum",
-      "outputLabel": "Saída",
-      "processing": "Processando...",
-      "openwhisprCloud": "OpenWhispr Cloud",
-      "providerLabel": "Provedor",
-      "run": "Executar teste",
-      "customEndpoint": "Endpoint personalizado"
-    },
-    "view": {
-      "customPrompt": "Prompt personalizado",
-      "defaultPrompt": "Prompt padrão",
-      "modes": {
-        "agent": {
-          "description": "Acionado por \"{{agentName}}\" — executa comandos, responde perguntas, redige conteúdo",
-          "label": "Agente"
-        },
-        "cleanup": {
-          "description": "Caminho rápido — remove palavras de preenchimento, corrige gramática e pontuação",
-          "label": "Limpeza"
-        }
-      },
-      "modified": "Modificado"
-    }
-  },
-  "resetPassword": {
-    "backToSignIn": "Voltar para login",
-    "confirmPasswordPlaceholder": "Confirme a nova senha",
-    "continue": "Continuar",
-    "errors": {
-      "passwordMinLength": "A senha deve ter pelo menos 8 caracteres",
-      "passwordsDoNotMatch": "As senhas não coincidem"
-    },
-    "goBack": "Voltar",
-    "newPasswordPlaceholder": "Nova senha",
-    "notConfigured": "A autenticação não está configurada.",
-    "passwordMinLength": "A senha deve ter pelo menos 8 caracteres",
-    "resetButton": "Redefinir senha",
-    "resetting": "Redefinindo...",
-    "subtitle": "Digite sua nova senha abaixo",
-    "success": {
-      "description": "Sua senha foi atualizada. Você já está conectado.",
-      "title": "Senha redefinida com sucesso"
-    },
-    "title": "Criar nova senha"
   },
   "settingsModal": {
     "groups": {
@@ -1612,345 +1414,11 @@
       }
     }
   },
-  "titleBar": {
-    "quitTitle": "Sair do OpenWhispr",
-    "quitConfirmTitle": "Sair do OpenWhispr?",
-    "quitConfirmDescription": "Isso fechará o OpenWhispr e encerrará os processos em segundo plano.",
-    "quit": "Sair",
-    "cancel": "Cancelar"
-  },
-  "upgradePrompt": {
-    "paymentFailed": "Não foi possível processar seu pagamento",
-    "weeklyLimit": "Você atingiu seu limite semanal",
-    "pastDueDescription": "Você está no plano gratuito por enquanto — sem problemas, você ainda tem {{limit}} palavras por semana.\nAtualize sua forma de pagamento para voltar ao Pro ilimitado.",
-    "limitDescription": "{{used}} de {{limit}} palavras usadas.\nSua transcrição foi salva e colada.",
-    "updatePayment": "Atualizar forma de pagamento",
-    "updatePaymentDescription": "Volte às transcrições ilimitadas do Pro.",
-    "upgradeToPro": "Fazer upgrade para Pro",
-    "upgradeDescription": "Transcrições ilimitadas a partir de apenas $8/mês.",
-    "useApiKey": "Use sua própria chave API",
-    "useApiKeyDescription": "Traga sua própria chave para uso ilimitado.",
-    "switchToLocal": "Mudar para local",
-    "switchToLocalDescription": "Transcrição offline. Sem limites.",
-    "rollingWeeklyLimit": "Limite semanal contínuo"
-  },
   "windowControls": {
     "minimize": "Minimizar",
     "maximize": "Maximizar",
     "restore": "Restaurar",
     "close": "Fechar"
-  },
-  "referral": {
-    "modalTitle": "Indicar um amigo",
-    "title": "Indique e ganhe recompensas",
-    "subtitle": "Dê um mês. Ganhe um mês.",
-    "tabs": {
-      "refer": "Indicar",
-      "pastInvites": "Convites anteriores"
-    },
-    "howItWorks": {
-      "shareLink": "Compartilhe seu link de convite",
-      "theySignUp": "A pessoa se cadastra e ganha um ",
-      "freeMonthOfPro": "mês grátis de Pro",
-      "youGet": "Você ganha um ",
-      "freeMonth": "mês grátis",
-      "whenTheyDictate": " quando ela ditar 2.000 palavras"
-    },
-    "inviteLink": {
-      "title": "Seu link de convite",
-      "copy": "Copiar",
-      "copied": "Copiado"
-    },
-    "sendInvites": {
-      "title": "Enviar convites",
-      "placeholder": "friend@example.com",
-      "send": "Enviar",
-      "sending": "Enviando"
-    },
-    "stats": {
-      "referred": "Indicados",
-      "converted": "Convertidos",
-      "monthsEarned": "Meses ganhos"
-    },
-    "status": {
-      "converted": "Convertido",
-      "opened": "Aberto",
-      "failed": "Falhou",
-      "sent": "Enviado"
-    },
-    "empty": {
-      "title": "Nenhum convite enviado ainda",
-      "description": "Compartilhe seu link ou envie um convite para começar"
-    },
-    "toasts": {
-      "copiedTitle": "Copiado!",
-      "copiedDescription": "Link de indicação copiado para a área de transferência",
-      "copyFailedTitle": "Falha ao copiar",
-      "copyFailedDescription": "Não foi possível copiar o link para a área de transferência",
-      "invalidEmailTitle": "E-mail inválido",
-      "invalidEmailDescription": "Por favor, insira um endereço de e-mail válido",
-      "inviteSentTitle": "Convite enviado!",
-      "inviteSentDescription": "Convite enviado para {{email}}",
-      "sendFailedTitle": "Falha ao enviar",
-      "sendFailedDescription": "Não foi possível enviar o convite. Por favor, tente novamente."
-    },
-    "errors": {
-      "unableToLoad": "Não foi possível carregar os dados de indicação",
-      "unableToLoadStats": "Não foi possível carregar as estatísticas de indicação. Por favor, tente novamente mais tarde."
-    },
-    "tryAgain": "Tentar novamente",
-    "card": {
-      "brand": "OpenWhispr",
-      "signalId": "Signal ID",
-      "audioSignature": "Sua assinatura de áudio",
-      "stop": "Parar",
-      "playSignal": "Reproduzir sinal"
-    },
-    "friends": {
-      "title": "Amigos",
-      "completed": "Concluído",
-      "sentInvites": "Convites enviados"
-    }
-  },
-  "notes": {
-    "sidebar": {
-      "newNote": "Nova nota",
-      "searchNotes": "Pesquisar notas",
-      "actions": "Ações"
-    },
-    "folders": {
-      "title": "Pastas",
-      "soon": "Em breve",
-      "folderName": "Nome da pasta",
-      "couldNotCreate": "Não foi possível criar a pasta",
-      "couldNotRename": "Não foi possível renomear a pasta",
-      "couldNotDelete": "Não foi possível excluir a pasta",
-      "deleteTitle": "Excluir pasta?",
-      "deleteDescription": "Isso excluirá permanentemente \"{{name}}\" e suas {{count}} nota(s). Esta ação não pode ser desfeita.",
-      "deleteDescriptionEmpty": "Isso excluirá permanentemente \"{{name}}\". Esta ação não pode ser desfeita.",
-      "deleteConfirm": "Excluir pasta e notas"
-    },
-    "list": {
-      "title": "Notas",
-      "newNote": "Nova nota",
-      "untitled": "Sem título",
-      "untitledNote": "Nota sem título",
-      "timeNow": "Agora",
-      "minutesAgo": "{{count}}m",
-      "hoursAgo": "{{count}}h",
-      "daysAgo": "{{count}}d"
-    },
-    "editor": {
-      "untitled": "Sem título",
-      "noteTitle": "Título da nota",
-      "stop": "Parar",
-      "transcribe": "Transcrever",
-      "processing": "Processando...",
-      "export": "Exportar",
-      "asMarkdown": "Como Markdown",
-      "asPlainText": "Como texto simples",
-      "asTranscriptText": "Como texto simples (.txt)",
-      "asSubtitles": "Como legendas (.srt)",
-      "asJson": "Como JSON (.json)",
-      "asTranscriptMarkdown": "Como Markdown (.md)",
-      "raw": "Original",
-      "enhanced": "Aprimorado",
-      "saving": "Salvando",
-      "startWriting": "Comece a escrever...",
-      "staleIndicator": "O conteúdo mudou desde o aprimoramento",
-      "live": "Ao vivo",
-      "transcript": "Transcrição",
-      "notes": "Notas",
-      "conversationWillAppear": "A conversa aparecerá aqui...",
-      "linkedEvent": "Evento vinculado",
-      "noFolder": "Sem pasta",
-      "participants": "Participantes"
-    },
-    "participants": {
-      "attendee": "participante",
-      "attendees": "participantes",
-      "addAttendees": "Adicionar participantes",
-      "addPlaceholder": "Adicionar participantes...",
-      "typeEmail": "Digite um e-mail para adicionar...",
-      "me": "(eu)"
-    },
-    "upload": {
-      "title": "Enviar áudio",
-      "using": "Usando {{model}}",
-      "dropOrBrowse": "Arraste um arquivo de áudio ou clique para procurar",
-      "supportedFormats": "MP3, WAV, M4A, WebM, OGG, FLAC, AAC",
-      "dropToUpload": "Solte para enviar",
-      "transcribe": "Transcrever",
-      "cancel": "Cancelar",
-      "transcribingCloud": "Transcrevendo pela nuvem...",
-      "transcribingLocal": "Transcrevendo localmente...",
-      "transcribingProvider": "Transcrevendo via {{provider}}...",
-      "transcriptionComplete": "Transcrição concluída",
-      "openNote": "Abrir nota",
-      "uploadAnother": "Enviar outro",
-      "retry": "Tentar novamente",
-      "startOver": "Recomeçar",
-      "transcriptionSettings": "Configurações de transcrição",
-      "newFolder": "Nova pasta",
-      "folderName": "Nome da pasta",
-      "create": "Criar",
-      "setupTitle": "Configurar transcrição",
-      "setupDescription": "Escolha como transcrever seu áudio. Isso também se aplica à ditação ao vivo.",
-      "continue": "Continuar",
-      "openwhisprCloud": "OpenWhispr Cloud",
-      "custom": "Personalizado",
-      "selectFolder": "Selecionar pasta",
-      "transcriptionFailed": "Falha na transcrição",
-      "errorOccurred": "Ocorreu um erro",
-      "noSpeechDetected": "Nenhuma fala detectada neste áudio.",
-      "noProviderTitle": "Nenhum provedor de transcrição configurado",
-      "noProviderDescription": "Adicione uma chave API ou baixe um modelo local para começar a transcrever.",
-      "noProviderAction": "Abrir configurações de transcrição",
-      "fileTooLarge": "Este arquivo excede o limite de 500 MB.",
-      "largeFileNote": "Arquivos grandes são divididos e transcritos em paralelo.",
-      "chunkProgress": "Transcrevendo parte {{completed}} de {{total}}...",
-      "paidPlanRequired": "A transcrição na nuvem para arquivos acima de 25 MB requer um plano pago. Arquivos grandes são processados com o OpenWhispr Cloud para resultados confiáveis e de alta qualidade.",
-      "byokTooLarge": "Chaves API de terceiros suportam apenas arquivos de até 25 MB.",
-      "byokTooLargeDetail": "Para arquivos acima de 25 MB, o OpenWhispr Cloud cuida da divisão, processamento paralelo e remontagem — para resultados confiáveis sem depender dos limites de provedores de terceiros.",
-      "byokTooLargeNeedsAccount": "Crie uma conta e mude para um plano pago para transcrever arquivos maiores com o OpenWhispr Cloud.",
-      "byokTooLargeNeedsUpgrade": "Mude para um plano pago para transcrever arquivos maiores com o OpenWhispr Cloud.",
-      "switchToCloudForLargeFiles": "Mude para o OpenWhispr Cloud para transcrever este arquivo.",
-      "createAccount": "Criar conta",
-      "upgrade": "Fazer upgrade",
-      "switchToCloud": "OpenWhispr Cloud"
-    },
-    "meeting": {
-      "title": "Notas de reunião",
-      "description": "Transcrições e resumos estruturados",
-      "comingSoon": "Em breve",
-      "back": "Voltar"
-    },
-    "context": {
-      "moveToFolder": "Mover para pasta",
-      "delete": "Excluir",
-      "rename": "Renomear",
-      "searchFolders": "Pesquisar pastas...",
-      "noResults": "Nenhuma pasta encontrada",
-      "newFolder": "Nova pasta",
-      "showInFileManager": "Mostrar no {{manager}}"
-    },
-    "actions": {
-      "manage": "Gerenciar ações...",
-      "manageTitle": "Ações personalizadas",
-      "addAction": "Nova ação",
-      "editAction": "Editar ação",
-      "namePlaceholder": "Nome da ação",
-      "descriptionPlaceholder": "Descrição breve (opcional)",
-      "promptPlaceholder": "O que a IA deve fazer com o conteúdo da nota?",
-      "builtIn": "Integrada",
-      "save": "Salvar",
-      "update": "Atualizar",
-      "cancel": "Cancelar",
-      "noActions": "Nenhuma ação personalizada ainda",
-      "promptLabel": "Instrução",
-      "emptyEditorTitle": "Selecionar ação",
-      "emptyEditorDescription": "Escolha uma ação da lista ou crie uma nova",
-      "runAction": "Executar {{name}}",
-      "selectAction": "Selecionar ação",
-      "done": "Concluído",
-      "builtin": {
-        "generateNotes": {
-          "name": "Gerar notas",
-          "description": "Limpar, estruturar e aprimorar suas notas"
-        }
-      },
-      "errors": {
-        "noModel": "Nenhum modelo de IA selecionado. Configure um nas Configurações.",
-        "actionFailed": "A ação falhou"
-      }
-    },
-    "empty": {
-      "title": "Ainda não há notas aqui",
-      "description": "Crie sua primeira nota para começar a escrever",
-      "selectTitle": "Selecione uma nota",
-      "selectDescription": "Escolha uma nota na barra lateral",
-      "createNote": "Criar nota",
-      "emptyFolder": "Nenhuma nota nesta pasta"
-    },
-    "addToFolder": {
-      "title": "Adicionar notas",
-      "searchPlaceholder": "Pesquisar notas para adicionar...",
-      "addExisting": "Adicionar existentes",
-      "addCount": "Adicionar {{count}} notas",
-      "noResults": "Nenhuma nota encontrada",
-      "noNotesAvailable": "Nenhuma outra nota disponível"
-    },
-    "onboarding": {
-      "llm": {
-        "title": "Configure um modelo de IA",
-        "description": "As ações usam IA para transformar suas notas. Configure um modelo de linguagem para começar.",
-        "configured": "Modelo de IA configurado"
-      },
-      "actions": {
-        "title": "Ações com IA",
-        "description": "As ações transformam suas notas — limpam transcrições, resumem reuniões e muito mais. Use ações integradas ou crie as suas.",
-        "builtInLabel": "Integrada",
-        "createTitle": "Crie sua própria ação",
-        "createDescription": "Defina uma ação personalizada com seu próprio prompt de IA. Você sempre pode editar ou adicionar mais nas configurações.",
-        "created": "Criada!"
-      },
-      "getStarted": "Começar",
-      "systemAudio": {
-        "title": "Áudio do sistema",
-        "description": "Capture o áudio de reuniões e outros aplicativos junto com o microfone.",
-        "grant": "Conceder permissão",
-        "enabled": "Ativado"
-      }
-    },
-    "realtimeBanner": {
-      "message": "Transcrição em tempo real disponível no Pro",
-      "upgrade": "Fazer upgrade"
-    },
-    "enhance": {
-      "title": "Erro de aprimoramento"
-    },
-    "speaker": {
-      "you": "Você",
-      "them": "Outro",
-      "label": "Participante {{n}}",
-      "identifyingSpeakers": "Identificando participantes...",
-      "liveAccuracyHint": "Ainda identificando participantes. A precisão dos rótulos melhorará quando a chamada terminar.",
-      "speakersIdentified": "Participantes identificados",
-      "typeNamePlaceholder": "Digite um nome",
-      "knownSpeakers": "Falantes conhecidos",
-      "meetingAttendees": "Participantes da reunião",
-      "assignName": "Atribuir nome",
-      "isThisPerson": "É {{name}}?",
-      "selected": "{{n}} selecionado(s)",
-      "assignTo": "Atribuir a…",
-      "deselectAll": "Desmarcar tudo",
-      "confirmed": "Confirmado",
-      "nameAssigned": "Nome atribuído",
-      "state": {
-        "provisional": "Provisório",
-        "confirmed": "Confirmado",
-        "suggested": "Sugerido",
-        "locked": "Bloqueado"
-      },
-      "createNewPrefix": "Criar",
-      "emailPlaceholder": "nome@exemplo.com",
-      "nameOrEmailPlaceholder": "Digite um nome ou e-mail",
-      "addContact": "Adicionar contato",
-      "save": "Salvar",
-      "cancel": "Cancelar",
-      "pill": {
-        "identifying": "Identificando participantes",
-        "notLabeled": "Participantes sem rótulo",
-        "finalizing": "Finalizando participantes…",
-        "justYou": "só você",
-        "defaultingHint": "assumindo 1 outra pessoa",
-        "toggleAria": "Alternar identificação de participantes para esta gravação",
-        "incAria": "Aumentar número esperado de participantes",
-        "decAria": "Diminuir número esperado de participantes",
-        "othersInCall_one": "{{count}} outra pessoa na chamada",
-        "othersInCall_other": "{{count}} outras pessoas na chamada"
-      }
-    }
   },
   "dictionary": {
     "addWord": "Adicionar palavra",
@@ -2007,26 +1475,6 @@
     "searchDescription": "Pesquisar em todas as conversas",
     "newChatEmpty": "Pergunte sobre suas notas, transcrições ou qualquer coisa"
   },
-  "usage": {
-    "approachingLimit": "Próximo do limite semanal",
-    "approachingLimitDescription": "Você usou {{wordsUsed}} de {{limit}} palavras gratuitas esta semana.",
-    "yourPlan": "Seu plano",
-    "trial": "Teste ({{days}} dia restante)",
-    "trial_other": "Teste ({{days}} dias restantes)",
-    "pro": "Pro",
-    "business": "Business",
-    "unlimitedTrial": "Transcrições ilimitadas durante o seu período de teste",
-    "unlimited": "Transcrições ilimitadas",
-    "manageSubscription": "Gerenciar assinatura",
-    "weeklyUsage": "Uso semanal",
-    "limitReached": "Limite atingido",
-    "free": "Grátis",
-    "wordsRemaining": "{{remaining}} palavras restantes",
-    "rollingLimit": "Limite semanal contínuo",
-    "upgradeToPro": "Fazer upgrade para Pro",
-    "useYourOwnKey": "Usar sua própria chave API",
-    "upgradeUnlimited": "Fazer upgrade para Pro — transcrições ilimitadas"
-  },
   "support": {
     "documentation": "Documentação",
     "joinDiscord": "Entrar no Discord",
@@ -2048,19 +1496,6 @@
     "add": "Adicionar",
     "editButton": "Editar",
     "addButton": "Adicionar"
-  },
-  "gpu": {
-    "transcriptionBanner": "Acelere a transcrição com GPU",
-    "reasoningBanner": "Acelere o processamento de IA com GPU",
-    "enableButton": "Ativar GPU",
-    "active": "Aceleração GPU ativa",
-    "ready": "Aceleração GPU pronta",
-    "activating": "Ativando GPU...",
-    "activationFailed": "Não foi possível ativar a GPU",
-    "retry": "Tentar novamente",
-    "remove": "Remover",
-    "dismiss": "Agora não",
-    "cancel": "Cancelar"
   },
   "app": {
     "toasts": {
@@ -2097,81 +1532,6 @@
     "oauth": {
       "redirectTitle": "Redirecionando para o app...",
       "closeTab": "Você pode fechar esta aba."
-    }
-  },
-  "agentMode": {
-    "settings": {
-      "enabled": "Ativar Modo Agente",
-      "enabledDescription": "Usar uma tecla de atalho separada para abrir uma sobreposição de chat por voz",
-      "hotkey": "Tecla do Agente",
-      "hotkeyDescription": "Tecla de atalho para alternar a sobreposição do agente",
-      "model": "Modelo do Agente",
-      "modelDescription": "Modelo de IA usado para conversas do agente",
-      "systemPrompt": "Prompt do Sistema",
-      "systemPromptDescription": "Instruções personalizadas para o agente",
-      "systemPromptPlaceholder": "Digite um prompt de sistema personalizado...",
-      "modes": {
-        "openwhispr": "OpenWhispr Cloud",
-        "providers": "Provedores Cloud",
-        "local": "Local",
-        "selfHosted": "Auto-hospedado",
-        "openwhisprDesc": "Resultados confiáveis. Sem configuração.",
-        "providersDesc": "Traga sua própria chave API.",
-        "localDesc": "Modelos no dispositivo. Totalmente privado.",
-        "selfHostedDesc": "Seu próprio servidor na sua rede.",
-        "enterprise": "Corporativo",
-        "enterpriseDesc": "Use a conta de nuvem da sua organização (AWS, Azure, GCP)."
-      },
-      "openwhisprCloud": "OpenWhispr Cloud",
-      "openwhisprCloudDescription": "Resultados confiáveis. Sem configuração.",
-      "customSetup": "Configuração personalizada (BYOK)",
-      "customSetupDescription": "Use suas próprias chaves API e escolha seu modelo preferido"
-    },
-    "chat": {
-      "placeholder": "Pressione {{hotkey}} para falar",
-      "thinking": "Pensando...",
-      "transcribing": "Transcrevendo...",
-      "listening": "Ouvindo...",
-      "newConversation": "Novo",
-      "copyToClipboard": "Copiar para área de transferência",
-      "copied": "Copiado!",
-      "emptyState": "Pergunte-me qualquer coisa",
-      "errorPrefix": "Erro"
-    },
-    "titleBar": {
-      "label": "Agente",
-      "newChat": "Nova conversa",
-      "close": "Fechar"
-    },
-    "input": {
-      "holdToSpeak": "Segure para falar",
-      "toClose": "fechar",
-      "listening": "Ouvindo...",
-      "transcribing": "Transcrevendo...",
-      "thinking": "Pensando...",
-      "typeMessage": "Digite uma mensagem...",
-      "send": "Enviar"
-    },
-    "tools": {
-      "search_notesStatus": "Pesquisando notas...",
-      "web_searchStatus": "Pesquisando na web...",
-      "copy_to_clipboardStatus": "Copiando para a área de transferência...",
-      "get_calendar_eventsStatus": "Verificando calendário...",
-      "get_noteStatus": "Lendo nota...",
-      "create_noteStatus": "Criando nota...",
-      "update_noteStatus": "Atualizando nota...",
-      "copiedToClipboard": "Copiado para a área de transferência",
-      "foundNotes": "{{count}} nota encontrada",
-      "foundNotes_plural": "{{count}} notas encontradas",
-      "searchResults": "{{count}} resultado encontrado",
-      "searchResults_plural": "{{count}} resultados encontrados",
-      "openNote": "Abrir nota",
-      "calendarEvents": "{{count}} evento encontrado",
-      "calendarEvents_plural": "{{count}} eventos encontrados",
-      "noResults": "Nenhum resultado",
-      "error": "Erro de ferramenta",
-      "unknownTool": "Ferramenta desconhecida: {{name}}",
-      "invalidArgs": "Argumentos de ferramenta inválidos para {{name}}"
     }
   },
   "integrations": {
@@ -2233,37 +1593,6 @@
       "description": "O OpenWhispr captura áudio diretamente do seu sistema — ele nunca entra nas suas reuniões como participante. Basta conectar seu calendário e fazer anotações normalmente."
     }
   },
-  "calendar": {
-    "title": "Google Agenda",
-    "status": "Status",
-    "connected": "Conectado",
-    "disconnected": "Desconectado",
-    "notConnectedDescription": "Conectar para detectar e gravar reuniões",
-    "connectCta": {
-      "title": "Integração de Calendário",
-      "description": "Detectar reuniões automaticamente e gravar transcrições"
-    },
-    "connect": "Conectar Google Agenda",
-    "connecting": "Conectando...",
-    "disconnect": "Desconectar",
-    "disconnecting": "Desconectando...",
-    "sync": "Sincronizar",
-    "syncing": "Sincronizando...",
-    "calendarsTitle": "Calendários",
-    "upcomingTitle": "Próximos",
-    "noUpcoming": "Nenhum evento próximo",
-    "meetingStarting": "A reunião começa agora",
-    "today": "Hoje",
-    "tomorrow": "Amanhã",
-    "detection": {
-      "title": "Detecção de Reuniões",
-      "description": "Detectar automaticamente quando você está em uma reunião",
-      "processDetection": "Detecção de Aplicativos",
-      "processDescription": "Identificar qual aplicativo você está usando quando uma reunião é detectada",
-      "audioDetection": "Detecção de Áudio",
-      "audioDescription": "Notificar quando atividade prolongada do microfone for detectada"
-    }
-  },
   "upcoming": {
     "title": "Próximas reuniões",
     "transcriptions": "Transcrições",
@@ -2280,30 +1609,6 @@
     "connectCalendarDescription": "Vincule seu Google Calendar para ver próximas reuniões e gravar notas automaticamente.",
     "notABot": "O OpenWhispr grava usando o áudio do seu sistema — ele nunca entra nas reuniões como um bot.",
     "connectCalendarButton": "Conectar calendário"
-  },
-  "notesView": {
-    "searchPlaceholder": "Pesquisar notas…",
-    "newNote": "Nova nota",
-    "empty": {
-      "title": "Nenhuma nota ainda",
-      "description": "Crie sua primeira nota para começar."
-    },
-    "searchEmpty": {
-      "title": "Sem resultados",
-      "description": "Nenhuma nota encontrada para \"{{query}}\"."
-    },
-    "noteType": {
-      "personal": "pessoal",
-      "meeting": "reunião",
-      "upload": "upload"
-    }
-  },
-  "noteEditor": {
-    "saved": "Salvo",
-    "deleteNote": "Excluir nota",
-    "deleteConfirmTitle": "Excluir nota?",
-    "deleteConfirmDescription": "Esta nota será excluída permanentemente e não poderá ser recuperada.",
-    "deleteConfirm": "Excluir"
   },
   "commandSearch": {
     "title": "Pesquisar",
@@ -2326,70 +1631,6 @@
     "title": "Atualização do OpenWhispr disponível",
     "body": "A versão {{version}} está pronta para download",
     "cta": "Atualizar agora"
-  },
-  "permissionsGate": {
-    "title": "Permissões necessárias",
-    "description": "O OpenWhispr precisa de algumas permissões para funcionar neste computador.",
-    "continue": "Continuar"
-  },
-  "apiKeysSection": {
-    "title": "Chaves API",
-    "description": "Crie chaves para acessar a API do OpenWhispr programaticamente.",
-    "docsLink": "Docs da API",
-    "empty": "Nenhuma chave API ainda",
-    "createButton": "Criar chave API",
-    "create": {
-      "title": "Criar chave API",
-      "nameLabel": "Nome da chave",
-      "namePlaceholder": "ex. Minha Integração",
-      "scopesLabel": "Permissões",
-      "expiryLabel": "Expiração",
-      "expiryOptions": {
-        "never": "Nunca expira",
-        "30days": "30 dias",
-        "60days": "60 dias",
-        "90days": "90 dias",
-        "1year": "1 ano"
-      },
-      "submit": "Criar",
-      "cancel": "Cancelar"
-    },
-    "created": {
-      "title": "Chave API criada",
-      "warning": "Copie esta chave agora. Ela não será exibida novamente.",
-      "copied": "Copiado!",
-      "copyButton": "Copiar para a área de transferência",
-      "done": "Concluído"
-    },
-    "scopes": {
-      "notesRead": "Ler notas",
-      "notesWrite": "Criar e editar notas",
-      "transcriptionsRead": "Ler transcrições"
-    },
-    "revoke": {
-      "button": "Revogar",
-      "confirm": "Revogar esta chave? As integrações que a utilizam deixarão de funcionar.",
-      "success": "Chave API revogada"
-    },
-    "neverUsed": "Nunca usada",
-    "lastUsed": "Último uso {{time}}",
-    "maxKeysReached": "Máximo de {{max}} chaves permitidas",
-    "errors": {
-      "loadFailed": "Falha ao carregar as chaves API",
-      "createFailed": "Falha ao criar a chave API",
-      "revokeFailed": "Falha ao revogar a chave API"
-    }
-  },
-  "embeddedChat": {
-    "askPlaceholder": "Pergunte algo...",
-    "send": "Enviar",
-    "title": "Chat",
-    "emptyState": "Faça uma pergunta sobre esta nota",
-    "dock": "Fixar na barra lateral",
-    "undock": "Desafixar da barra lateral",
-    "close": "Fechar chat",
-    "newChat": "Novo chat",
-    "conversationSelector": "Trocar conversa"
   },
   "transcriptionPreview": {
     "label": "Pré-visualização",

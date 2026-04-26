@@ -20,7 +20,7 @@ export default function DeveloperSection() {
   const loadDebugState = useCallback(async () => {
     try {
       setIsLoading(true);
-      const state = await window.electronAPI.getDebugState();
+      const state = await window.electronAPI?.getDebugState();
       setDebugEnabled(state.enabled);
       setLogPath(state.logPath);
     } catch (error) {
@@ -45,7 +45,7 @@ export default function DeveloperSection() {
     try {
       setIsToggling(true);
       const newState = !debugEnabled;
-      const result = await window.electronAPI.setDebugLogging(newState);
+      const result = await window.electronAPI?.setDebugLogging(newState);
 
       if (!result.success) {
         throw new Error(result.error || "Failed to update debug logging");
@@ -76,7 +76,7 @@ export default function DeveloperSection() {
 
   const handleOpenLogsFolder = async () => {
     try {
-      const result = await window.electronAPI.openLogsFolder();
+      const result = await window.electronAPI?.openLogsFolder();
       if (!result.success) {
         throw new Error(result.error || "Failed to open folder");
       }

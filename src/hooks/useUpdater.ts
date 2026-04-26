@@ -57,8 +57,8 @@ function registerEventListeners() {
 
   listenersRegistered = true;
 
-  if (window.electronAPI.onUpdateAvailable) {
-    const dispose = window.electronAPI.onUpdateAvailable((_event, info) => {
+  if (window.electronAPI?.onUpdateAvailable) {
+    const dispose = window.electronAPI?.onUpdateAvailable((_event, info) => {
       updateGlobalState({
         status: { ...globalState.status, updateAvailable: true },
         info: info || globalState.info,
@@ -67,8 +67,8 @@ function registerEventListeners() {
     if (dispose) cleanupFunctions.push(dispose);
   }
 
-  if (window.electronAPI.onUpdateNotAvailable) {
-    const dispose = window.electronAPI.onUpdateNotAvailable(() => {
+  if (window.electronAPI?.onUpdateNotAvailable) {
+    const dispose = window.electronAPI?.onUpdateNotAvailable(() => {
       // Preserve downloaded state — don't nuke a pending install
       const keepDownloaded = globalState.status.updateDownloaded;
       updateGlobalState({
@@ -84,8 +84,8 @@ function registerEventListeners() {
     if (dispose) cleanupFunctions.push(dispose);
   }
 
-  if (window.electronAPI.onUpdateDownloaded) {
-    const dispose = window.electronAPI.onUpdateDownloaded((_event, info) => {
+  if (window.electronAPI?.onUpdateDownloaded) {
+    const dispose = window.electronAPI?.onUpdateDownloaded((_event, info) => {
       updateGlobalState({
         status: { ...globalState.status, updateDownloaded: true },
         info: info || globalState.info,
@@ -97,8 +97,8 @@ function registerEventListeners() {
     if (dispose) cleanupFunctions.push(dispose);
   }
 
-  if (window.electronAPI.onUpdateDownloadProgress) {
-    const dispose = window.electronAPI.onUpdateDownloadProgress((_event, progressObj) => {
+  if (window.electronAPI?.onUpdateDownloadProgress) {
+    const dispose = window.electronAPI?.onUpdateDownloadProgress((_event, progressObj) => {
       updateGlobalState({
         downloadProgress: progressObj?.percent || 0,
         isDownloading: true,
@@ -107,8 +107,8 @@ function registerEventListeners() {
     if (dispose) cleanupFunctions.push(dispose);
   }
 
-  if (window.electronAPI.onUpdateError) {
-    const dispose = window.electronAPI.onUpdateError((_event, error) => {
+  if (window.electronAPI?.onUpdateError) {
+    const dispose = window.electronAPI?.onUpdateError((_event, error) => {
       updateGlobalState({
         isChecking: false,
         isDownloading: false,
@@ -139,12 +139,12 @@ export function useUpdater() {
     const initializeUpdateStatus = async () => {
       try {
         if (window.electronAPI?.getUpdateStatus) {
-          const status = await window.electronAPI.getUpdateStatus();
+          const status = await window.electronAPI?.getUpdateStatus();
           updateGlobalState({ status });
         }
 
         if (window.electronAPI?.getUpdateInfo) {
-          const info = await window.electronAPI.getUpdateInfo();
+          const info = await window.electronAPI?.getUpdateInfo();
           if (info) {
             updateGlobalState({ info });
           }
@@ -165,7 +165,7 @@ export function useUpdater() {
   const checkForUpdates = useCallback(async () => {
     updateGlobalState({ isChecking: true, error: null });
     try {
-      const result = await window.electronAPI.checkForUpdates();
+      const result = await window.electronAPI?.checkForUpdates();
       updateGlobalState({ isChecking: false });
       return result;
     } catch (error) {
@@ -184,7 +184,7 @@ export function useUpdater() {
 
     updateGlobalState({ isDownloading: true, downloadProgress: 0, error: null });
     try {
-      const result = await window.electronAPI.downloadUpdate();
+      const result = await window.electronAPI?.downloadUpdate();
       return result;
     } catch (error) {
       updateGlobalState({
@@ -204,7 +204,7 @@ export function useUpdater() {
     isInstallingRef.current = true;
 
     try {
-      await window.electronAPI.installUpdate();
+      await window.electronAPI?.installUpdate();
 
       setTimeout(() => {
         if (isInstallingRef.current) {
@@ -229,7 +229,7 @@ export function useUpdater() {
 
   const getAppVersion = useCallback(async () => {
     try {
-      const result = await window.electronAPI.getAppVersion();
+      const result = await window.electronAPI?.getAppVersion();
       return result.version;
     } catch (error) {
       console.error("Failed to get app version:", error);

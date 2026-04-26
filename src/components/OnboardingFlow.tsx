@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Card, CardContent } from "./ui/card";
 import { Button } from "./ui/button";
@@ -8,28 +8,19 @@ import {
   ChevronLeft,
   Check,
   Settings,
-  Shield,
   Command,
-  UserCircle,
 } from "lucide-react";
 import TitleBar from "./TitleBar";
 import WindowControls from "./WindowControls";
-import PermissionsSection from "./ui/PermissionsSection";
-import SupportDropdown from "./ui/SupportDropdown";
 import StepProgress from "./ui/StepProgress";
 import { AlertDialog, ConfirmDialog } from "./ui/dialog";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useDialogs } from "../hooks/useDialogs";
 import { usePermissions } from "../hooks/usePermissions";
 import { useClipboard } from "../hooks/useClipboard";
-import { useSystemAudioPermission } from "../hooks/useSystemAudioPermission";
 import { useSettings } from "../hooks/useSettings";
 import LanguageSelector from "./ui/LanguageSelector";
-import AuthenticationStep from "./AuthenticationStep";
-import EmailVerificationStep from "./EmailVerificationStep";
-import { setAgentName as saveAgentName } from "../utils/agentName";
 import { formatHotkeyLabel, getDefaultHotkey, isGlobeLikeHotkey } from "../utils/hotkeys";
-import { useAuth } from "../hooks/useAuth";
 import { HotkeyInput } from "./ui/HotkeyInput";
 import { useHotkeyRegistration } from "../hooks/useHotkeyRegistration";
 import { getValidationMessage } from "../utils/hotkeyValidator";
@@ -37,7 +28,6 @@ import { getCachedPlatform, getPlatform } from "../utils/platform";
 import logger from "../utils/logger";
 import { ActivationModeSelector } from "./ui/ActivationModeSelector";
 import TranscriptionModelPicker from "./TranscriptionModelPicker";
-import { ACCESSIBILITY_SKIPPED_KEY, areRequiredPermissionsMet } from "../utils/permissions";
 
 interface OnboardingFlowProps {
   onComplete: () => void;
@@ -45,9 +35,6 @@ interface OnboardingFlowProps {
 
 export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   const { t } = useTranslation();
-  const { isSignedIn } = useAuth();
-
-  const getMaxStep = () => (isSignedIn ? 2 : 3);
 
   const [currentStep, setCurrentStep, removeCurrentStep] = useLocalStorage(
     "onboardingCurrentStep",
@@ -56,35 +43,18 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
       serialize: String,
       deserialize: (value) => {
         const parsed = parseInt(value, 10);
-        // Clamp to valid range to handle users upgrading from older versions
-        // with different step counts
         if (isNaN(parsed) || parsed < 0) return 0;
-        const maxStep = getMaxStep();
-        if (parsed > maxStep) return maxStep;
+        if (parsed > 2) return 2;
         return parsed;
       },
     }
   );
-  const [accessibilitySkipped, setAccessibilitySkipped] = useLocalStorage(
-    ACCESSIBILITY_SKIPPED_KEY,
-    false,
-    {
-      serialize: String,
-      deserialize: (value) => value === "true",
-    }
-  );
 
   const {
-    useLocalWhisper,
-    whisperModel,
-    localTranscriptionProvider,
-    parakeetModel,
     cloudTranscriptionProvider,
     cloudTranscriptionModel,
     cloudTranscriptionBaseUrl,
     openaiApiKey,
-    groqApiKey,
-    mistralApiKey,
     customTranscriptionApiKey,
     setCustomTranscriptionApiKey,
     dictationKey,
@@ -92,17 +62,11 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     setActivationMode,
     setDictationKey,
     setOpenaiApiKey,
-    setGroqApiKey,
-    setMistralApiKey,
     updateTranscriptionSettings,
     preferredLanguage,
   } = useSettings();
 
   const [hotkey, setHotkey] = useState(dictationKey || getDefaultHotkey());
-  const [agentName, setAgentName] = useState("OpenWhispr");
-  const [skipAuth, setSkipAuth] = useState(false);
-  const [pendingVerificationEmail, setPendingVerificationEmail] = useState<string | null>(null);
-  const [isModelDownloaded, setIsModelDownloaded] = useState(false);
   const [isUsingNativeShortcut, setIsUsingNativeShortcut] = useState(false);
   const readableHotkey = formatHotkeyLabel(hotkey);
   const { alertDialog, confirmDialog, showAlertDialog, hideAlertDialog, hideConfirmDialog } =
@@ -125,41 +89,17 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     []
   );
 
-  const permissionsHook = usePermissions(showAlertDialog);
-  useClipboard(showAlertDialog); // Initialize clipboard hook for permission checks
+  usePermissions(showAlertDialog);
+  useClipboard(showAlertDialog);
 
-  const systemAudio = useSystemAudioPermission();
+  // 3 steps: 0=setup, 1=hotkey, 2=done
+  const steps = [
+    { id: "setup", title: t("onboarding.steps.setup"), icon: Settings },
+    { id: "activation", title: t("onboarding.steps.activation"), icon: Command },
+    { id: "done", title: t("common.complete"), icon: Check },
+  ];
 
-  useEffect(() => {
-    if (permissionsHook.accessibilityPermissionGranted && accessibilitySkipped) {
-      setAccessibilitySkipped(false);
-    }
-  }, [
-    permissionsHook.accessibilityPermissionGranted,
-    accessibilitySkipped,
-    setAccessibilitySkipped,
-  ]);
-
-  // For signed-in users, permissions are folded into the "setup" step.
-  const steps = useMemo(
-    () =>
-      isSignedIn && !skipAuth
-        ? [
-            { id: "welcome", title: t("onboarding.steps.welcome"), icon: UserCircle },
-            { id: "setup", title: t("onboarding.steps.setup"), icon: Settings },
-            { id: "activation", title: t("onboarding.steps.activation"), icon: Command },
-          ]
-        : [
-            { id: "welcome", title: t("onboarding.steps.welcome"), icon: UserCircle },
-            { id: "setup", title: t("onboarding.steps.setup"), icon: Settings },
-            { id: "permissions", title: t("onboarding.steps.permissions"), icon: Shield },
-            { id: "activation", title: t("onboarding.steps.activation"), icon: Command },
-          ],
-    [isSignedIn, skipAuth, t]
-  );
-
-  // Only show progress for signed-up users after account creation step
-  const showProgress = currentStep > 0;
+  const showProgress = true;
 
   useEffect(() => {
     const checkHotkeyMode = async () => {
@@ -178,9 +118,6 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     checkHotkeyMode();
   }, [setActivationMode]);
 
-  // Update wizard UI when backend falls back to a different hotkey.
-  // Only update local state — don't persist to localStorage so the app
-  // retries the preferred key on next launch.
   useEffect(() => {
     const unsubscribe = window.electronAPI?.onHotkeyFallbackUsed?.((data: { fallback: string }) => {
       if (data?.fallback) {
@@ -190,41 +127,15 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     return () => unsubscribe?.();
   }, []);
 
-  useEffect(() => {
-    const modelToCheck = localTranscriptionProvider === "nvidia" ? parakeetModel : whisperModel;
-    if (!useLocalWhisper || !modelToCheck) {
-      setIsModelDownloaded(false);
-      return;
-    }
-
-    const checkStatus = async () => {
-      try {
-        const result =
-          localTranscriptionProvider === "nvidia"
-            ? await window.electronAPI?.checkParakeetModelStatus(modelToCheck)
-            : await window.electronAPI?.checkModelStatus(modelToCheck);
-        setIsModelDownloaded(result?.downloaded ?? false);
-      } catch (error) {
-        logger.error("Failed to check model status", { error }, "onboarding");
-        setIsModelDownloaded(false);
-      }
-    };
-
-    checkStatus();
-  }, [useLocalWhisper, whisperModel, parakeetModel, localTranscriptionProvider]);
-
-  // Auto-register default hotkey when entering the activation step
-  // (step 3 for non-signed-in, step 2 for signed-in users)
-  const activationStepIndex = isSignedIn && !skipAuth ? 2 : 3;
+  // Auto-register default hotkey when entering the activation step (step 1)
+  const activationStepIndex = 1;
 
   useEffect(() => {
     if (currentStep !== activationStepIndex) {
-      // Reset initialization flag when leaving activation step
       hotkeyStepInitializedRef.current = false;
       return;
     }
 
-    // Prevent double-invocation from React.StrictMode
     if (autoRegisterInFlightRef.current || hotkeyStepInitializedRef.current) {
       return;
     }
@@ -234,7 +145,6 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
       hotkeyStepInitializedRef.current = true;
 
       try {
-        // Check if backend already registered a hotkey (e.g., KDE D-Bus fallback)
         const backendKey = localStorage.getItem("dictationKey");
         if (backendKey && backendKey.trim() !== "") {
           setHotkey(backendKey);
@@ -242,18 +152,14 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
           return;
         }
 
-        // Get platform-appropriate default hotkey from backend (accounts for
-        // X11 modifier-only and GNOME gsettings limitations)
         const defaultHotkey =
           (await window.electronAPI?.getEffectiveDefaultHotkey?.()) || getDefaultHotkey();
         const platform = window.electronAPI?.getPlatform?.() ?? "darwin";
 
-        // Only auto-register if no hotkey is currently set
         const shouldAutoRegister =
           !hotkey || hotkey.trim() === "" || (platform !== "darwin" && isGlobeLikeHotkey(hotkey));
 
         if (shouldAutoRegister) {
-          // Try to register the default hotkey silently
           const success = await registerHotkey(defaultHotkey);
           if (success) {
             setHotkey(defaultHotkey);
@@ -267,7 +173,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     };
 
     void autoRegisterDefaultHotkey();
-  }, [currentStep, hotkey, registerHotkey, activationStepIndex, setDictationKey]);
+  }, [currentStep, hotkey, registerHotkey, setDictationKey]);
 
   const ensureHotkeyRegistered = useCallback(async () => {
     if (!window.electronAPI?.updateHotkey) {
@@ -275,7 +181,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     }
 
     try {
-      const result = await window.electronAPI.updateHotkey(hotkey);
+      const result = await window.electronAPI?.updateHotkey(hotkey);
       if (result && !result.success) {
         showAlertDialog({
           title: t("onboarding.hotkey.couldNotRegisterTitle"),
@@ -300,18 +206,8 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
       return false;
     }
     setDictationKey(hotkey);
-    saveAgentName(agentName);
 
-    const skippedAuth = skipAuth;
-    localStorage.setItem("authenticationSkipped", skippedAuth.toString());
     localStorage.setItem("onboardingCompleted", "true");
-    localStorage.setItem("skipAuth", skippedAuth.toString());
-
-    // Non-signed-in users in cloud mode default to BYOK to avoid
-    // "OpenWhispr Cloud requires sign-in" errors.
-    if (!isSignedIn && !useLocalWhisper) {
-      updateTranscriptionSettings({ cloudTranscriptionMode: "byok" });
-    }
 
     try {
       await window.electronAPI?.saveAllKeysToEnv?.();
@@ -320,31 +216,11 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     }
 
     return true;
-  }, [
-    hotkey,
-    agentName,
-    setDictationKey,
-    ensureHotkeyRegistered,
-    isSignedIn,
-    useLocalWhisper,
-    skipAuth,
-    updateTranscriptionSettings,
-  ]);
+  }, [hotkey, setDictationKey, ensureHotkeyRegistered]);
 
   const nextStep = useCallback(async () => {
     if (currentStep >= steps.length - 1) {
       return;
-    }
-
-    const currentStepId = steps[currentStep]?.id;
-    const isPermissionsGate =
-      currentStepId === "permissions" || (currentStepId === "setup" && isSignedIn && !skipAuth);
-    if (
-      getPlatform() === "darwin" &&
-      isPermissionsGate &&
-      !permissionsHook.accessibilityPermissionGranted
-    ) {
-      setAccessibilitySkipped(true);
     }
 
     const newStep = currentStep + 1;
@@ -353,24 +229,14 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     // Show dictation panel when entering activation step
     if (newStep === activationStepIndex) {
       if (window.electronAPI?.showDictationPanel) {
-        window.electronAPI.showDictationPanel();
+        window.electronAPI?.showDictationPanel();
       }
     }
-  }, [
-    currentStep,
-    setCurrentStep,
-    steps,
-    activationStepIndex,
-    isSignedIn,
-    skipAuth,
-    permissionsHook.accessibilityPermissionGranted,
-    setAccessibilitySkipped,
-  ]);
+  }, [currentStep, setCurrentStep, steps]);
 
   const prevStep = useCallback(() => {
     if (currentStep > 0) {
-      const newStep = currentStep - 1;
-      setCurrentStep(newStep);
+      setCurrentStep(currentStep - 1);
     }
   }, [currentStep, setCurrentStep]);
 
@@ -383,191 +249,8 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     onComplete();
   }, [saveSettings, removeCurrentStep, onComplete]);
 
-  const renderStep = () => {
-    switch (currentStep) {
-      case 0: // Authentication (with Welcome)
-        if (pendingVerificationEmail) {
-          return (
-            <EmailVerificationStep
-              email={pendingVerificationEmail}
-              onVerified={() => {
-                setPendingVerificationEmail(null);
-                nextStep();
-              }}
-            />
-          );
-        }
-        return (
-          <AuthenticationStep
-            onContinueWithoutAccount={() => {
-              setSkipAuth(true);
-              nextStep();
-            }}
-            onAuthComplete={() => {
-              nextStep();
-            }}
-            onNeedsVerification={(email) => {
-              setPendingVerificationEmail(email);
-            }}
-          />
-        );
-
-      case 1: // Setup - Choose Mode & Configure (merged with permissions for signed-in users)
-        if (isSignedIn && !skipAuth) {
-          return (
-            <div className="space-y-6">
-              <div className="text-center">
-                <div className="w-14 h-14 bg-green-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Check className="w-7 h-7 text-green-500" />
-                </div>
-                <h2 className="text-2xl font-semibold text-foreground mb-2">
-                  {t("onboarding.setup.title")}
-                </h2>
-                <p className="text-muted-foreground">{t("onboarding.setup.description")}</p>
-              </div>
-
-              {/* Language Selector */}
-              <div className="space-y-2.5 p-3 bg-muted/50 border border-border/60 rounded">
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-medium text-muted-foreground">
-                    {t("onboarding.setup.language")}
-                  </label>
-                  <LanguageSelector
-                    value={preferredLanguage}
-                    onChange={(value) => {
-                      updateTranscriptionSettings({ preferredLanguage: value });
-                    }}
-                    className="w-full"
-                  />
-                </div>
-              </div>
-
-              {/* Permissions */}
-              <div className="space-y-3">
-                <h3 className="text-sm font-medium text-foreground">
-                  {t("onboarding.permissions.title")}
-                </h3>
-                <PermissionsSection permissions={permissionsHook} systemAudio={systemAudio} />
-              </div>
-            </div>
-          );
-        }
-
-        // Not signed in — full setup (unchanged)
-        return (
-          <div className="space-y-3">
-            <div className="text-center space-y-0.5">
-              <h2 className="text-lg font-semibold text-foreground tracking-tight">
-                {t("onboarding.transcription.title")}
-              </h2>
-              <p className="text-xs text-muted-foreground">
-                {t("onboarding.transcription.description")}
-              </p>
-            </div>
-
-            {/* Unified configuration with integrated mode toggle */}
-            <TranscriptionModelPicker
-              selectedCloudProvider={cloudTranscriptionProvider}
-              onCloudProviderSelect={(provider) =>
-                updateTranscriptionSettings({ cloudTranscriptionProvider: provider })
-              }
-              selectedCloudModel={cloudTranscriptionModel}
-              onCloudModelSelect={(model) =>
-                updateTranscriptionSettings({ cloudTranscriptionModel: model })
-              }
-              selectedLocalModel={
-                localTranscriptionProvider === "nvidia" ? parakeetModel : whisperModel
-              }
-              onLocalModelSelect={(modelId) => {
-                if (localTranscriptionProvider === "nvidia") {
-                  updateTranscriptionSettings({ parakeetModel: modelId });
-                } else {
-                  updateTranscriptionSettings({ whisperModel: modelId });
-                }
-              }}
-              selectedLocalProvider={localTranscriptionProvider}
-              onLocalProviderSelect={(provider) =>
-                updateTranscriptionSettings({
-                  localTranscriptionProvider: provider as "whisper" | "nvidia",
-                })
-              }
-              useLocalWhisper={useLocalWhisper}
-              onModeChange={(isLocal) => {
-                updateTranscriptionSettings({
-                  useLocalWhisper: isLocal,
-                  ...(!isLocal && !isSignedIn ? { cloudTranscriptionMode: "byok" } : {}),
-                });
-              }}
-              openaiApiKey={openaiApiKey}
-              setOpenaiApiKey={setOpenaiApiKey}
-              groqApiKey={groqApiKey}
-              setGroqApiKey={setGroqApiKey}
-              mistralApiKey={mistralApiKey}
-              setMistralApiKey={setMistralApiKey}
-              customTranscriptionApiKey={customTranscriptionApiKey}
-              setCustomTranscriptionApiKey={setCustomTranscriptionApiKey}
-              cloudTranscriptionBaseUrl={cloudTranscriptionBaseUrl}
-              setCloudTranscriptionBaseUrl={(url) =>
-                updateTranscriptionSettings({ cloudTranscriptionBaseUrl: url })
-              }
-              variant="onboarding"
-            />
-
-            {/* Language Selection - shown for both modes */}
-            <div className="space-y-2 p-3 bg-muted/50 border border-border/60 rounded">
-              <label className="block text-xs font-medium text-muted-foreground">
-                {t("onboarding.transcription.preferredLanguage")}
-              </label>
-              <LanguageSelector
-                value={preferredLanguage}
-                onChange={(value) => {
-                  updateTranscriptionSettings({ preferredLanguage: value });
-                }}
-                className="w-full"
-              />
-            </div>
-          </div>
-        );
-
-      case 2: // Permissions (only for non-signed-in users) or Activation (for signed-in users)
-        // For signed-in users, this is the activation step
-        if (isSignedIn && !skipAuth) {
-          return renderActivationStep();
-        }
-
-        // For non-signed-in users, this is the permissions step
-        const platform = permissionsHook.pasteToolsInfo?.platform;
-        const isMacOS = platform === "darwin";
-
-        return (
-          <div className="space-y-4">
-            {/* Header - compact */}
-            <div className="text-center">
-              <h2 className="text-lg font-semibold text-foreground tracking-tight">
-                {t("onboarding.permissions.title")}
-              </h2>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                {isMacOS
-                  ? t("onboarding.permissions.requiredForApp")
-                  : t("onboarding.permissions.microphoneRequired")}
-              </p>
-            </div>
-
-            <PermissionsSection permissions={permissionsHook} systemAudio={systemAudio} />
-          </div>
-        );
-
-      case 3: // Activation (only for non-signed-in users)
-        return renderActivationStep();
-
-      default:
-        return null;
-    }
-  };
-
   const renderActivationStep = () => (
     <div className="space-y-4">
-      {/* Header */}
       <div className="text-center space-y-0.5">
         <h2 className="text-lg font-semibold text-foreground tracking-tight">
           {t("onboarding.activation.title")}
@@ -575,9 +258,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         <p className="text-xs text-muted-foreground">{t("onboarding.activation.description")}</p>
       </div>
 
-      {/* Unified control surface */}
       <div className="rounded-lg border border-border-subtle bg-surface-1 overflow-hidden">
-        {/* Hotkey section */}
         <div className="p-4 border-b border-border-subtle">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
@@ -598,7 +279,6 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
           />
         </div>
 
-        {/* Mode section - inline with hotkey */}
         {(!isUsingNativeShortcut || getCachedPlatform() === "linux") && (
           <div className="p-4 flex items-center justify-between gap-4">
             <div className="flex-1 min-w-0">
@@ -620,7 +300,6 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         )}
       </div>
 
-      {/* Test area - minimal chrome */}
       <div className="space-y-2">
         <div className="flex items-center gap-2">
           <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
@@ -641,46 +320,92 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     </div>
   );
 
+  const renderStep = () => {
+    switch (currentStep) {
+      case 0: // API key + base URL setup
+        return (
+          <div className="space-y-3">
+            <div className="text-center space-y-0.5">
+              <h2 className="text-lg font-semibold text-foreground tracking-tight">
+                {t("onboarding.transcription.title")}
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                {t("onboarding.transcription.description")}
+              </p>
+            </div>
+
+            <TranscriptionModelPicker
+              selectedCloudProvider={cloudTranscriptionProvider}
+              onCloudProviderSelect={(provider) =>
+                updateTranscriptionSettings({ cloudTranscriptionProvider: provider })
+              }
+              selectedCloudModel={cloudTranscriptionModel}
+              onCloudModelSelect={(model) =>
+                updateTranscriptionSettings({ cloudTranscriptionModel: model })
+              }
+              openaiApiKey={openaiApiKey}
+              setOpenaiApiKey={setOpenaiApiKey}
+              customTranscriptionApiKey={customTranscriptionApiKey}
+              setCustomTranscriptionApiKey={setCustomTranscriptionApiKey}
+              cloudTranscriptionBaseUrl={cloudTranscriptionBaseUrl}
+              setCloudTranscriptionBaseUrl={(url) =>
+                updateTranscriptionSettings({ cloudTranscriptionBaseUrl: url })
+              }
+              variant="onboarding"
+            />
+
+            <div className="space-y-2 p-3 bg-muted/50 border border-border/60 rounded">
+              <label className="block text-xs font-medium text-muted-foreground">
+                {t("onboarding.transcription.preferredLanguage")}
+              </label>
+              <LanguageSelector
+                value={preferredLanguage}
+                onChange={(value) => {
+                  updateTranscriptionSettings({ preferredLanguage: value });
+                }}
+                className="w-full"
+              />
+            </div>
+          </div>
+        );
+
+      case 1: // Hotkey setup
+        return renderActivationStep();
+
+      case 2: // Completion
+        return (
+          <div className="space-y-6 text-center">
+            <div className="w-14 h-14 bg-green-500/10 rounded-full flex items-center justify-center mx-auto">
+              <Check className="w-7 h-7 text-green-500" />
+            </div>
+            <div>
+              <h2 className="text-2xl font-semibold text-foreground mb-2">
+                {t("onboarding.complete.title")}
+              </h2>
+              <p className="text-muted-foreground">{t("onboarding.complete.description")}</p>
+            </div>
+          </div>
+        );
+
+      default:
+        return null;
+    }
+  };
+
   const canProceed = () => {
     switch (currentStep) {
       case 0:
-        return isSignedIn || skipAuth; // Authentication step
+        // Setup: check API key is set for openai, or custom provider (no key required)
+        if (cloudTranscriptionProvider === "openai") {
+          return openaiApiKey.trim().length > 0;
+        } else if (cloudTranscriptionProvider === "custom") {
+          return true;
+        }
+        return openaiApiKey.trim().length > 0;
       case 1:
-        // For signed-in users: Setup step includes permissions
-        if (isSignedIn && !skipAuth) {
-          return areRequiredPermissionsMet(permissionsHook.micPermissionGranted);
-        }
-
-        // For non-signed-in users: Setup - check if configuration is complete
-        if (useLocalWhisper) {
-          const modelToCheck =
-            localTranscriptionProvider === "nvidia" ? parakeetModel : whisperModel;
-          return modelToCheck !== "" && isModelDownloaded;
-        } else {
-          // For cloud mode, check if appropriate API key is set
-          if (cloudTranscriptionProvider === "openai") {
-            return openaiApiKey.trim().length > 0;
-          } else if (cloudTranscriptionProvider === "groq") {
-            return groqApiKey.trim().length > 0;
-          } else if (cloudTranscriptionProvider === "mistral") {
-            return mistralApiKey.trim().length > 0;
-          } else if (cloudTranscriptionProvider === "custom") {
-            // Custom can work without API key for local endpoints
-            return true;
-          }
-          return openaiApiKey.trim().length > 0; // Default to OpenAI
-        }
-      case 2: {
-        // For signed-in users, this is activation step
-        if (isSignedIn && !skipAuth) {
-          return hotkey.trim() !== "";
-        }
-
-        // For non-signed-in users, this is permissions step
-        return areRequiredPermissionsMet(permissionsHook.micPermissionGranted);
-      }
-      case 3:
-        return hotkey.trim() !== ""; // Activation step for non-signed-in users
+        return hotkey.trim() !== "";
+      case 2:
+        return true;
       default:
         return false;
     }
@@ -700,7 +425,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
 
   const onboardingPlatform =
     typeof window !== "undefined" && window.electronAPI?.getPlatform
-      ? window.electronAPI.getPlatform()
+      ? window.electronAPI?.getPlatform()
       : "darwin";
 
   return (
@@ -726,69 +451,41 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         onOk={() => {}}
       />
 
-      {/* Title Bar / drag region */}
-      {currentStep === 0 ? (
-        <div
-          className="flex items-center justify-end w-full h-10 shrink-0"
-          style={{ WebkitAppRegion: "drag" } as React.CSSProperties}
-        >
-          {onboardingPlatform !== "darwin" && (
-            <div className="pr-1" style={{ WebkitAppRegion: "no-drag" } as React.CSSProperties}>
-              <WindowControls />
-            </div>
-          )}
-        </div>
-      ) : (
-        <div className="shrink-0 z-10">
-          <TitleBar
-            showTitle={true}
-            className="bg-background backdrop-blur-xl border-b border-border shadow-sm"
-            actions={isSignedIn ? <SupportDropdown /> : undefined}
-          ></TitleBar>
-        </div>
-      )}
+      <div className="shrink-0 z-10">
+        <TitleBar
+          showTitle={true}
+          className="bg-background backdrop-blur-xl border-b border-border shadow-sm"
+        />
+      </div>
 
-      {/* Progress Bar - hidden on welcome/auth step */}
       {showProgress && (
         <div className="shrink-0 bg-background/80 backdrop-blur-2xl border-b border-white/5 px-6 md:px-12 py-3 z-10">
           <div className="max-w-3xl mx-auto">
-            <StepProgress steps={steps.slice(1)} currentStep={currentStep - 1} />
+            <StepProgress steps={steps} currentStep={currentStep} />
           </div>
         </div>
       )}
 
-      {/* Content - This will grow to fill available space */}
-      <div
-        className={`flex-1 px-6 md:px-12 overflow-y-auto ${currentStep === 0 ? "flex items-center" : "py-6"}`}
-      >
-        <div className={`w-full ${currentStep === 0 ? "max-w-sm" : "max-w-3xl"} mx-auto`}>
+      <div className="flex-1 px-6 md:px-12 overflow-y-auto py-6">
+        <div className="w-full max-w-3xl mx-auto">
           <Card className="bg-card/90 backdrop-blur-2xl border border-border/50 dark:border-white/5 shadow-lg rounded-xl overflow-hidden">
-            <CardContent className={currentStep === 0 ? "p-6" : "p-6 md:p-8"}>
-              {renderStep()}
-            </CardContent>
+            <CardContent className="p-6 md:p-8">{renderStep()}</CardContent>
           </Card>
         </div>
       </div>
 
-      {/* Footer Navigation - hidden on welcome/auth step */}
       {showProgress && (
         <div className="shrink-0 bg-background/80 backdrop-blur-2xl border-t border-white/5 px-6 md:px-12 py-3 z-10">
           <div className="max-w-3xl mx-auto flex items-center justify-between">
-            {/* Hide back button on first step for signed-in users */}
-            {!(currentStep === 1 && isSignedIn && !skipAuth) && (
-              <Button
-                onClick={prevStep}
-                variant="outline"
-                disabled={currentStep === 0}
-                className="h-8 px-5 rounded-full text-xs"
-              >
-                <ChevronLeft className="w-3.5 h-3.5" />
-                {t("common.back")}
-              </Button>
-            )}
-
-            {/* Spacer to push next button to the right when back button is hidden */}
-            {currentStep === 1 && isSignedIn && !skipAuth && <div />}
+            <Button
+              onClick={prevStep}
+              variant="outline"
+              disabled={currentStep === 0}
+              className="h-8 px-5 rounded-full text-xs"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+              {t("common.back")}
+            </Button>
 
             <div className="flex items-center gap-2">
               {currentStep === steps.length - 1 ? (

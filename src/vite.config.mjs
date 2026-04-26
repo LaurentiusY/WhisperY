@@ -2,7 +2,6 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
-import fs from 'fs'
 import { fileURLToPath } from 'url'
 
 const __filename = fileURLToPath(import.meta.url)
@@ -31,19 +30,6 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
-      {
-        name: 'write-runtime-env',
-        writeBundle() {
-          const runtimeEnv = {
-            VITE_OPENWHISPR_API_URL: env.VITE_OPENWHISPR_API_URL || '',
-            VITE_NEON_AUTH_URL: env.VITE_NEON_AUTH_URL || '',
-          }
-          fs.writeFileSync(
-            path.resolve(__dirname, 'dist', 'runtime-env.json'),
-            JSON.stringify(runtimeEnv)
-          )
-        },
-      },
     ],
     base: './', // Use relative paths for file:// protocol in Electron
     envDir, // Load .env from project root
@@ -60,6 +46,7 @@ export default defineConfig(({ mode }) => {
     build: {
       outDir: 'dist',
       assetsDir: 'assets',
+      minify: 'rolldown',
       rolldownOptions: {
         external: [
           'electron',
@@ -75,7 +62,6 @@ export default defineConfig(({ mode }) => {
           'zlib',
           'tar',
           'unzipper',
-          '@aws-sdk/client-s3'
         ],
         output: {
           manualChunks(id) {
@@ -84,6 +70,12 @@ export default defineConfig(({ mode }) => {
                 id.includes('@radix-ui/react-select') ||
                 id.includes('@radix-ui/react-tabs')) {
               return 'vendor-radix';
+            }
+            if (id.includes('@radix-ui/react-accordion') ||
+                id.includes('@radix-ui/react-popover') ||
+                id.includes('@radix-ui/react-progress') ||
+                id.includes('@radix-ui/react-label')) {
+              return 'radix-misc';
             }
             if (id.includes('lucide-react')) {
               return 'vendor-icons';

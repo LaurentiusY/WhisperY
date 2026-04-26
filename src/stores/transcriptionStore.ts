@@ -21,7 +21,7 @@ function ensureIpcListeners() {
   const disposers: Array<() => void> = [];
 
   if (window.electronAPI?.onTranscriptionAdded) {
-    const dispose = window.electronAPI.onTranscriptionAdded((item) => {
+    const dispose = window.electronAPI?.onTranscriptionAdded((item) => {
       if (item) {
         addTranscription(item);
       }
@@ -32,7 +32,7 @@ function ensureIpcListeners() {
   }
 
   if (window.electronAPI?.onTranscriptionDeleted) {
-    const dispose = window.electronAPI.onTranscriptionDeleted(({ id }) => {
+    const dispose = window.electronAPI?.onTranscriptionDeleted(({ id }) => {
       removeTranscription(id);
     });
     if (typeof dispose === "function") {
@@ -41,7 +41,7 @@ function ensureIpcListeners() {
   }
 
   if (window.electronAPI?.onTranscriptionUpdated) {
-    const dispose = window.electronAPI.onTranscriptionUpdated((item) => {
+    const dispose = window.electronAPI?.onTranscriptionUpdated((item) => {
       if (item) {
         updateTranscription(item);
       }
@@ -52,7 +52,7 @@ function ensureIpcListeners() {
   }
 
   if (window.electronAPI?.onTranscriptionsCleared) {
-    const dispose = window.electronAPI.onTranscriptionsCleared(() => {
+    const dispose = window.electronAPI?.onTranscriptionsCleared(() => {
       clearTranscriptions();
     });
     if (typeof dispose === "function") {
@@ -70,7 +70,7 @@ function ensureIpcListeners() {
 export async function initializeTranscriptions(limit = DEFAULT_LIMIT) {
   currentLimit = limit;
   ensureIpcListeners();
-  const items = await window.electronAPI.getTranscriptions(limit);
+  const items = await window.electronAPI?.getTranscriptions(limit);
   useTranscriptionStore.setState({ transcriptions: items });
   return items;
 }

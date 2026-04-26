@@ -91,7 +91,7 @@ export default function TranscriptionPreviewOverlay() {
     }
 
     const nextHeight = Math.ceil(shellRef.current.getBoundingClientRect().height) + 16;
-    window.electronAPI.resizeTranscriptionPreviewWindow(TARGET_WIDTH, nextHeight).catch(() => {});
+    window.electronAPI?.resizeTranscriptionPreviewWindow(TARGET_WIDTH, nextHeight).catch(() => {});
   }, [isVisible]);
 
   useEffect(() => {

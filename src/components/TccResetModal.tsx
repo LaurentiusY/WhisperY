@@ -10,7 +10,13 @@ import {
 import { Button } from "./ui/button";
 import PermissionsSection from "./ui/PermissionsSection";
 import { usePermissions } from "../hooks/usePermissions";
-import { useSystemAudioPermission } from "../hooks/useSystemAudioPermission";
+
+const noSystemAudio = {
+  granted: false,
+  mode: "unsupported" as const,
+  supportsOnboardingGrant: false,
+  request: async () => false,
+};
 
 interface TccResetModalProps {
   open: boolean;
@@ -21,7 +27,6 @@ interface TccResetModalProps {
 export default function TccResetModal({ open, onOpenChange, onDone }: TccResetModalProps) {
   const { t } = useTranslation();
   const permissions = usePermissions();
-  const systemAudio = useSystemAudioPermission();
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -31,7 +36,7 @@ export default function TccResetModal({ open, onOpenChange, onDone }: TccResetMo
           <DialogDescription>{t("tccReset.description")}</DialogDescription>
         </DialogHeader>
 
-        <PermissionsSection permissions={permissions} systemAudio={systemAudio} />
+        <PermissionsSection permissions={permissions} systemAudio={noSystemAudio} />
 
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>

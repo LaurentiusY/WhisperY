@@ -55,7 +55,7 @@ const getPlatformPrivacyPath = (t: TFunction): string => {
 
 const getPlatform = (): "darwin" | "win32" | "linux" => {
   if (typeof window !== "undefined" && window.electronAPI?.getPlatform) {
-    const platform = window.electronAPI.getPlatform();
+    const platform = window.electronAPI?.getPlatform();
     if (platform === "darwin" || platform === "win32" || platform === "linux") {
       return platform;
     }
@@ -190,7 +190,7 @@ export const usePermissions = (
       // macOS hardened runtime requires main-process mic prompt before getUserMedia works
       if (window.electronAPI?.requestMicrophoneAccess) {
         try {
-          await window.electronAPI.requestMicrophoneAccess();
+          await window.electronAPI?.requestMicrophoneAccess();
         } catch {
           // ignored — getUserMedia below will surface the error
         }
@@ -219,7 +219,7 @@ export const usePermissions = (
     setIsCheckingPasteTools(true);
     try {
       if (window.electronAPI?.checkPasteTools) {
-        const result = await window.electronAPI.checkPasteTools();
+        const result = await window.electronAPI?.checkPasteTools();
         setPasteToolsInfo(result);
 
         // On Windows and Linux with tools available, auto-grant accessibility

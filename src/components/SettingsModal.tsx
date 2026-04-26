@@ -3,44 +3,24 @@ import { useTranslation } from "react-i18next";
 import {
   Sliders,
   Mic,
-  Brain,
-  UserCircle,
   Wrench,
   Keyboard,
-  CreditCard,
-  Shield,
 } from "lucide-react";
 import SidebarModal, { type SidebarItem } from "./ui/SidebarModal";
 import SettingsPage, { SettingsSectionType } from "./SettingsPage";
 
 export type { SettingsSectionType };
 
-// The old AI Models sidebar had four items (transcription, meetings,
-// intelligence, agentMode) — they now collapse into two: speechToText + llms.
-// Legacy deep-links land on the matching sub-tab via LEGACY_SUB_TAB.
 const SECTION_ALIASES: Record<string, SettingsSectionType> = {
-  aiModels: "llms",
-  agentConfig: "llms",
-  agentMode: "llms",
-  intelligence: "llms",
-  meetings: "llms",
-  prompts: "llms",
   transcription: "speechToText",
   softwareUpdates: "system",
-  privacy: "privacyData",
-  permissions: "privacyData",
+  privacy: "system",
+  permissions: "system",
+  privacyData: "system",
   developer: "system",
 };
 
-const LEGACY_SUB_TAB: Record<string, string> = {
-  transcription: "dictation",
-  meetings: "noteFormatting",
-  intelligence: "dictationCleanup",
-  agentMode: "chatIntelligence",
-  agentConfig: "chatIntelligence",
-  aiModels: "dictationCleanup",
-  prompts: "dictationCleanup",
-};
+const LEGACY_SUB_TAB: Record<string, string> = {};
 
 interface SettingsModalProps {
   open: boolean;
@@ -52,20 +32,6 @@ export default function SettingsModal({ open, onOpenChange, initialSection }: Se
   const { t } = useTranslation();
   const sidebarItems: SidebarItem<SettingsSectionType>[] = useMemo(
     () => [
-      {
-        id: "account",
-        label: t("settingsModal.sections.account.label"),
-        icon: UserCircle,
-        description: t("settingsModal.sections.account.description"),
-        group: t("settingsModal.groups.account"),
-      },
-      {
-        id: "plansBilling",
-        label: t("settingsModal.sections.plansBilling.label"),
-        icon: CreditCard,
-        description: t("settingsModal.sections.plansBilling.description"),
-        group: t("settingsModal.groups.account"),
-      },
       {
         id: "general",
         label: t("settingsModal.sections.general.label"),
@@ -85,21 +51,7 @@ export default function SettingsModal({ open, onOpenChange, initialSection }: Se
         label: t("settingsModal.sections.speechToText.label"),
         icon: Mic,
         description: t("settingsModal.sections.speechToText.description"),
-        group: t("settingsModal.groups.aiModels"),
-      },
-      {
-        id: "llms",
-        label: t("settingsModal.sections.llms.label"),
-        icon: Brain,
-        description: t("settingsModal.sections.llms.description"),
-        group: t("settingsModal.groups.aiModels"),
-      },
-      {
-        id: "privacyData",
-        label: t("settingsModal.sections.privacyData.label"),
-        icon: Shield,
-        description: t("settingsModal.sections.privacyData.description"),
-        group: t("settingsModal.groups.system"),
+        group: t("settingsModal.groups.app"),
       },
       {
         id: "system",
@@ -113,7 +65,7 @@ export default function SettingsModal({ open, onOpenChange, initialSection }: Se
   );
 
   const resolveSection = (section: string | undefined): SettingsSectionType =>
-    section ? ((SECTION_ALIASES[section] ?? section) as SettingsSectionType) : "account";
+    section ? ((SECTION_ALIASES[section] ?? section) as SettingsSectionType) : "general";
 
   const [activeSection, setActiveSection] = React.useState<SettingsSectionType>(() =>
     resolveSection(initialSection)

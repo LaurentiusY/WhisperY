@@ -1,15 +1,15 @@
 {
-  "appId": "com.herotools.openwispr",
+  "appId": "com.laurentiusy.whispery",
   "afterPack": "scripts/afterPack.js",
-  "productName": "OpenWhispr",
+  "productName": "WhisperY",
   "protocols": {
-    "name": "OpenWhispr Protocol",
-    "schemes": ["openwhispr"]
+    "name": "WhisperY Protocol",
+    "schemes": ["whispery"]
   },
   "directories": {
     "output": "dist"
   },
-  "npmRebuild": true,
+  "npmRebuild": false,
   "buildDependenciesFromSource": false,
   "files": [
     "main.js",
@@ -142,21 +142,15 @@
     ],
     "extendInfo": {
       "LSUIElement": false,
-      "CFBundleIconName": "openwhispr",
-      "NSMicrophoneUsageDescription": "OpenWhispr uses the microphone to capture your voice for transcription.",
-      "NSAudioCaptureUsageDescription": "OpenWhispr uses system audio to capture other participants' audio from calls and meetings.",
-      "NSAccessibilityUsageDescription": "OpenWhispr needs accessibility permissions to paste transcribed text into other applications."
+      "CFBundleIconName": "whispery",
+      "NSMicrophoneUsageDescription": "WhisperY uses the microphone to capture your voice for transcription.",
+      "NSAudioCaptureUsageDescription": "WhisperY uses system audio to capture other participants' audio from calls and meetings.",
+      "NSAccessibilityUsageDescription": "WhisperY needs accessibility permissions to paste transcribed text into other applications."
     }
   },
   "win": {
-    "target": ["nsis", "portable"],
+    "target": ["nsis", "portable", "zip"],
     "icon": "src/assets/icon.ico",
-    "azureSignOptions": {
-      "endpoint": "https://eus.codesigning.azure.net/",
-      "certificateProfileName": "openwhispr-release",
-      "codeSigningAccountName": "OpenWhispr",
-      "publisherName": "CN=Gizmo Labs Inc., O=Gizmo Labs Inc., L=Wilmington, S=Delaware, C=US"
-    },
     "extraResources": [
       {
         "from": "resources/bin/nircmd.exe",
@@ -236,7 +230,7 @@
     "include": "resources/nsis/cleanup-models.nsh"
   },
   "dmg": {
-    "title": "OpenWhispr",
+    "title": "WhisperY",
     "icon": "src/assets/icon.icns",
     "window": {
       "width": 540,
@@ -245,9 +239,9 @@
   },
   "publish": {
     "provider": "github",
-    "owner": "OpenWhispr",
-    "repo": "openwhispr",
-    "private": false,
+    "owner": "LaurentiusY",
+    "repo": "WhisperY",
+    "private": true,
     "releaseType": "draft"
   }
 }

@@ -38,52 +38,6 @@ export interface TranscriptionItem {
   deleted_at: string | null;
 }
 
-export interface NoteItem {
-  id: number;
-  title: string;
-  content: string;
-  enhanced_content: string | null;
-  enhancement_prompt: string | null;
-  enhanced_at_content_hash: string | null;
-  note_type: "personal" | "meeting" | "upload";
-  source_file: string | null;
-  audio_duration_seconds: number | null;
-  folder_id: number | null;
-  transcript: string | null;
-  calendar_event_id: string | null;
-  participants: string | null;
-  cloud_id: string | null;
-  created_at: string;
-  updated_at: string;
-  client_note_id: string;
-  sync_status: "synced" | "pending" | "error";
-  deleted_at: string | null;
-}
-
-export interface FolderItem {
-  id: number;
-  name: string;
-  is_default: number;
-  sort_order: number;
-  created_at: string;
-  client_folder_id: string;
-  cloud_id: string | null;
-  sync_status: "synced" | "pending" | "error";
-  deleted_at: string | null;
-}
-
-export interface ActionItem {
-  id: number;
-  name: string;
-  description: string;
-  prompt: string;
-  icon: string;
-  is_builtin: number;
-  sort_order: number;
-  translation_key: string | null;
-  created_at: string;
-  updated_at: string;
-}
 
 export interface GpuDevice {
   index: number;
@@ -410,17 +364,9 @@ declare global {
       retryTranscription: (
         id: number,
         settings?: {
-          useLocalWhisper: boolean;
-          localTranscriptionProvider: string;
-          cloudTranscriptionMode: string;
           cloudTranscriptionProvider: string;
           cloudTranscriptionModel: string;
           cloudTranscriptionBaseUrl?: string;
-          parakeetModel: string;
-          whisperModel: string;
-          transcriptionMode?: InferenceMode;
-          remoteTranscriptionType?: SelfHostedType;
-          remoteTranscriptionUrl?: string;
         }
       ) => Promise<{
         success: boolean;
@@ -442,119 +388,7 @@ declare global {
       onCorrectionsLearned?: (callback: (words: string[]) => void) => () => void;
       undoLearnedCorrections?: (words: string[]) => Promise<{ success: boolean }>;
 
-      // Note operations
-      saveNote: (
-        title: string,
-        content: string,
-        noteType?: string,
-        sourceFile?: string | null,
-        audioDuration?: number | null,
-        folderId?: number | null
-      ) => Promise<{ success: boolean; note?: NoteItem }>;
-      getNote: (id: number) => Promise<NoteItem | null>;
-      getNotes: (
-        noteType?: string | null,
-        limit?: number,
-        folderId?: number | null
-      ) => Promise<NoteItem[]>;
-      updateNote: (
-        id: number,
-        updates: {
-          title?: string;
-          content?: string;
-          enhanced_content?: string | null;
-          enhancement_prompt?: string | null;
-          enhanced_at_content_hash?: string | null;
-          folder_id?: number | null;
-          transcript?: string | null;
-          calendar_event_id?: string | null;
-          participants?: string | null;
-        }
-      ) => Promise<{ success: boolean; note?: NoteItem }>;
-      deleteNote: (id: number) => Promise<{ success: boolean }>;
-      exportNote: (
-        noteId: number,
-        format: "txt" | "md"
-      ) => Promise<{ success: boolean; error?: string }>;
-      exportTranscript: (
-        noteId: number,
-        format: "txt" | "srt" | "json" | "md"
-      ) => Promise<{ success: boolean; error?: string }>;
-      searchNotes: (query: string, limit?: number) => Promise<NoteItem[]>;
-      semanticSearchNotes: (query: string, limit?: number) => Promise<NoteItem[]>;
-      semanticReindexAll: () => Promise<{ success: boolean; indexed?: number; error?: string }>;
-      onSemanticReindexProgress: (
-        callback: (data: { done: number; total: number }) => void
-      ) => () => void;
-      updateNoteCloudId: (id: number, cloudId: string) => Promise<NoteItem>;
-
-      // Folder operations
-      getFolders: () => Promise<FolderItem[]>;
-      createFolder: (
-        name: string
-      ) => Promise<{ success: boolean; folder?: FolderItem; error?: string }>;
-      deleteFolder: (id: number) => Promise<{ success: boolean; error?: string }>;
-      renameFolder: (
-        id: number,
-        name: string
-      ) => Promise<{ success: boolean; folder?: FolderItem; error?: string }>;
-      getFolderNoteCounts: () => Promise<Array<{ folder_id: number; count: number }>>;
-
-      // Note files (markdown mirror)
-      noteFilesSetEnabled?: (
-        enabled: boolean,
-        customPath?: string,
-        options?: { skipRebuild?: boolean }
-      ) => Promise<{ success: boolean; error?: string }>;
-      noteFilesSetPath?: (path: string) => Promise<{ success: boolean; error?: string }>;
-      noteFilesRebuild?: () => Promise<{ success: boolean; error?: string }>;
-      noteFilesGetDefaultPath?: () => Promise<string>;
-      noteFilesPickFolder?: () => Promise<{ canceled: boolean; path?: string }>;
-      showNoteFile?: (noteId: number) => Promise<{ success: boolean }>;
-      showFolderInExplorer?: (folderName: string) => Promise<{ success: boolean }>;
-
-      // Action operations
-      getActions: () => Promise<ActionItem[]>;
-      getAction: (id: number) => Promise<ActionItem | null>;
-      createAction: (
-        name: string,
-        description: string,
-        prompt: string,
-        icon?: string
-      ) => Promise<{ success: boolean; action?: ActionItem; error?: string }>;
-      updateAction: (
-        id: number,
-        updates: {
-          name?: string;
-          description?: string;
-          prompt?: string;
-          icon?: string;
-          sort_order?: number;
-        }
-      ) => Promise<{ success: boolean; action?: ActionItem; error?: string }>;
-      deleteAction: (id: number) => Promise<{ success: boolean; id?: number; error?: string }>;
-      onActionCreated?: (callback: (action: ActionItem) => void) => () => void;
-      onActionUpdated?: (callback: (action: ActionItem) => void) => () => void;
-      onActionDeleted?: (callback: (payload: { id: number }) => void) => () => void;
-
-      // Audio file operations
-      selectAudioFile: () => Promise<{ canceled: boolean; filePath?: string }>;
-      getFileSize?: (filePath: string) => Promise<number>;
-      transcribeAudioFile: (
-        filePath: string,
-        options?: {
-          provider?: "whisper" | "nvidia";
-          model?: string;
-          language?: string;
-          [key: string]: unknown;
-        }
-      ) => Promise<{ success: boolean; text?: string; error?: string }>;
       getPathForFile: (file: File) => string;
-
-      // Note event listeners
-      onNoteAdded?: (callback: (note: NoteItem) => void) => () => void;
-      onNoteUpdated?: (callback: (note: NoteItem) => void) => () => void;
-      onNoteDeleted?: (callback: (payload: { id: number }) => void) => () => void;
 
       // Database event listeners
       onTranscriptionAdded?: (callback: (item: TranscriptionItem) => void) => () => void;
@@ -566,19 +400,10 @@ declare global {
       getOpenAIKey: () => Promise<string>;
       saveOpenAIKey: (key: string) => Promise<{ success: boolean }>;
       createProductionEnvFile: (key: string) => Promise<void>;
-      getAnthropicKey: () => Promise<string | null>;
-      saveAnthropicKey: (key: string) => Promise<void>;
       getUiLanguage: () => Promise<string>;
       saveUiLanguage: (language: string) => Promise<{ success: boolean; language: string }>;
       setUiLanguage: (language: string) => Promise<{ success: boolean; language: string }>;
       saveAllKeysToEnv: () => Promise<{ success: boolean; path: string }>;
-      syncStartupPreferences: (prefs: {
-        useLocalWhisper: boolean;
-        localTranscriptionProvider: LocalTranscriptionProvider;
-        model?: string;
-        reasoningProvider: string;
-        reasoningModel?: string;
-      }) => Promise<void>;
 
       // Clipboard operations
       checkAccessibilityPermission: (silent?: boolean) => Promise<boolean>;
@@ -1611,24 +1436,6 @@ declare global {
       sendDictationPreviewAudio?: (data: ArrayBuffer) => void;
 
       // Sync operations
-      getPendingNotes?: () => Promise<NoteItem[]>;
-      getPendingNoteDeletes?: () => Promise<NoteItem[]>;
-      getNoteByClientId?: (clientNoteId: string) => Promise<NoteItem | null>;
-      upsertNoteFromCloud?: (
-        cloudNote: Record<string, unknown>,
-        localFolderId: number | null
-      ) => Promise<NoteItem>;
-      markNoteSynced?: (id: number, cloudId: string) => Promise<void>;
-      markNoteSyncError?: (id: number) => Promise<void>;
-      hardDeleteNote?: (id: number) => Promise<void>;
-
-      getPendingFolders?: () => Promise<FolderItem[]>;
-      getFolderByClientId?: (clientFolderId: string) => Promise<FolderItem | null>;
-      upsertFolderFromCloud?: (cloudFolder: Record<string, unknown>) => Promise<FolderItem>;
-      markFolderSynced?: (id: number, cloudId: string) => Promise<void>;
-      getFolderIdMap?: () => Promise<FolderItem[]>;
-      getPendingFolderDeletes?: () => Promise<FolderItem[]>;
-      hardDeleteFolder?: (id: number) => Promise<{ success: boolean; id: number }>;
 
       getPendingConversations?: () => Promise<ConversationPreview[]>;
       getPendingConversationDeletes?: () => Promise<ConversationPreview[]>;

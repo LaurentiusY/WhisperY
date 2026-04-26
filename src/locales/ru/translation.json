@@ -67,22 +67,6 @@
       }
     }
   },
-  "startup": {
-    "error": {
-      "title": "Ошибка запуска OpenWhispr",
-      "message": "Не удалось запустить приложение:\n\n{{error}}\n\nПожалуйста, сообщите об этой проблеме."
-    },
-    "globeHotkey": {
-      "title": "Клавиша Globe недоступна",
-      "message": "OpenWhispr не смог активировать горячую клавишу Globe.",
-      "details": {
-        "unknown": "Неизвестная ошибка при запуске слушателя клавиши Globe.",
-        "fallback": "Сочетание с клавишей Globe будет отключено; остальные горячие клавиши продолжат работать.",
-        "devHint": "Выполните `npm run compile:globe` и пересоберите приложение для генерации бинарного файла слушателя.",
-        "reinstallHint": "Попробуйте переустановить OpenWhispr или обратитесь в поддержку, если проблема сохраняется."
-      }
-    }
-  },
   "hotkey": {
     "errors": {
       "callbackRequired": "Для настройки горячей клавиши необходима функция обратного вызова",
@@ -100,36 +84,11 @@
     "accessibility": "Настройки универсального доступа недоступны на этой платформе.",
     "systemAudio": "Настройки системного аудио недоступны на этой платформе."
   },
-  "titleBar": {
-    "quitTitle": "Закрыть OpenWhispr",
-    "quitConfirmTitle": "Закрыть OpenWhispr?",
-    "quitConfirmDescription": "Это закроет OpenWhispr и остановит фоновые процессы.",
-    "quit": "Закрыть",
-    "cancel": "Отмена"
-  },
-  "upgradePrompt": {
-    "paymentFailed": "Не удалось обработать платёж",
-    "weeklyLimit": "Вы достигли недельного лимита",
-    "pastDueDescription": "Сейчас вы на бесплатном плане — не волнуйтесь, у вас есть {{limit}} слов в неделю.\nОбновите способ оплаты, чтобы вернуться к безлимитному Pro.",
-    "limitDescription": "Использовано {{used}} из {{limit}} слов.\nВаша транскрипция сохранена и вставлена.",
-    "updatePayment": "Обновить способ оплаты",
-    "updatePaymentDescription": "Вернитесь к безлимитным Pro-транскрипциям.",
-    "upgradeToPro": "Перейти на Pro",
-    "upgradeDescription": "Безлимитные транскрипции от $8/мес.",
-    "useApiKey": "Использовать свой API-ключ",
-    "useApiKeyDescription": "Свой ключ — без ограничений.",
-    "switchToLocal": "Перейти на локальный режим",
-    "switchToLocalDescription": "Офлайн-транскрипция. Без ограничений.",
-    "rollingWeeklyLimit": "Скользящий недельный лимит"
-  },
   "windowControls": {
     "minimize": "Свернуть",
     "maximize": "Развернуть",
     "restore": "Восстановить",
     "close": "Закрыть"
-  },
-  "windows": {
-    "pttUnavailable": "Нативный слушатель Push-to-Talk недоступен"
   },
   "common": {
     "back": "Назад",
@@ -206,6 +165,10 @@
       "hotkeyToStartStop": "{{hotkey}} для старта/остановки",
       "holdHotkey": "Удерживайте {{hotkey}}",
       "textareaPlaceholder": "Нажмите сюда и используйте горячую клавишу для диктовки..."
+    },
+    "complete": {
+      "title": "Всё готово!",
+      "description": "Нажмите горячую клавишу, чтобы начать диктовку."
     }
   },
   "controlPanel": {
@@ -535,68 +498,6 @@
       }
     }
   },
-  "auth": {
-    "cloudNotConfigured": "Облако не настроено",
-    "common": {
-      "back": "Назад",
-      "continue": "Продолжить",
-      "or": "или"
-    },
-    "emailStep": {
-      "continueWithEmail": "Продолжить с электронной почтой",
-      "continueWithoutAccount": "Продолжить без аккаунта",
-      "emailPlaceholder": "you@example.com"
-    },
-    "errors": {
-      "accountExistsSignIn": "Аккаунт с этой электронной почтой уже существует. Войдите в систему.",
-      "accountNotFoundCreate": "Аккаунт с этой электронной почтой не найден. Создайте аккаунт.",
-      "authNotConfigured": "Аутентификация не настроена",
-      "createAccountFailed": "Не удалось создать аккаунт",
-      "failedProviderSignIn": "Не удалось войти через {{provider}}",
-      "failedUserCheck": "Не удалось проверить аккаунт пользователя",
-      "generic": "Что-то пошло не так. Попробуйте ещё раз.",
-      "invalidCredentials": "Неверный адрес электронной почты или пароль",
-      "plusAliasUnsupported": "Алиасы электронной почты с символом «+» не поддерживаются"
-    },
-    "getStarted": "Начать",
-    "legal": {
-      "and": "и",
-      "prefix": "Продолжая, вы соглашаетесь с нашими",
-      "privacy": "Политикой конфиденциальности",
-      "suffix": "",
-      "terms": "Условиями использования"
-    },
-    "passwordForm": {
-      "createAccount": "Создать аккаунт",
-      "createAccountButton": "Создать аккаунт",
-      "createAccountLink": "Создать аккаунт",
-      "createPasswordPlaceholder": "Придумайте пароль",
-      "creatingAccount": "Создание аккаунта...",
-      "enterPasswordPlaceholder": "Введите пароль",
-      "forgotPassword": "Забыли пароль?",
-      "fullNamePlaceholder": "Полное имя",
-      "haveAccount": "Уже есть аккаунт?",
-      "newHere": "Впервые здесь?",
-      "passwordMinLength": "Пароль должен содержать не менее 8 символов",
-      "signIn": "Войти",
-      "signInLink": "Войти",
-      "signingIn": "Вход...",
-      "welcomeBack": "С возвращением"
-    },
-    "signedIn": {
-      "ready": "Готово",
-      "welcomeBack": "С возвращением",
-      "welcomeBackName": "С возвращением, {{name}}"
-    },
-    "social": {
-      "completeInBrowser": "Завершите вход в браузере",
-      "continueWithGoogle": "Продолжить с Google"
-    },
-    "welcomeSubtitle": "Диктуйте где угодно голосом",
-    "welcomeTitle": "Добро пожаловать в OpenWhispr",
-    "sessionExpired": "Сессия истекла. Пожалуйста, войдите снова."
-  },
-  "cleanupPrompt": "Очистка",
   "developerSection": {
     "currentLogFile": "Текущий файл логов",
     "debugMode": {
@@ -662,43 +563,11 @@
       "title": "Что записывается в логи"
     }
   },
-  "dictionarySuffix": "Суффикс словаря",
-  "emailVerification": {
-    "checkEmailDescription": "Мы отправили ссылку для подтверждения на",
-    "checkEmailTitle": "Проверьте почту",
-    "errors": {
-      "resendFailed": "Не удалось повторно отправить письмо. Попробуйте ещё раз.",
-      "serverUnreachable": "Не удалось подключиться к серверу. Проверьте соединение и попробуйте снова."
-    },
-    "resendButton": "Отправить письмо повторно",
-    "resendIn": "Повторная отправка через {{seconds}} с",
-    "verifiedDescription": "Ваш аккаунт настроен.",
-    "verifiedTitle": "Электронная почта подтверждена",
-    "waiting": "Ожидание подтверждения..."
-  },
   "errorBoundary": {
     "description": "Произошла непредвиденная ошибка. Перезагрузите, чтобы попробовать снова.",
     "reload": "Перезагрузить",
     "title": "Что-то пошло не так"
   },
-  "forgotPassword": {
-    "back": "Назад",
-    "backToSignIn": "Вернуться к входу",
-    "emailPlaceholder": "Введите вашу электронную почту",
-    "goBack": "Вернуться",
-    "notConfigured": "Аутентификация ещё не настроена.",
-    "sendResetLink": "Отправить ссылку для сброса",
-    "sending": "Отправка...",
-    "subtitle": "Введите вашу электронную почту, и мы отправим вам ссылку для сброса пароля",
-    "success": {
-      "description": "Мы отправили ссылку для сброса пароля на",
-      "help": "Не получили письмо? Проверьте папку «Спам» или попробуйте снова.",
-      "title": "Проверьте почту",
-      "tryAnother": "Попробовать другой адрес"
-    },
-    "title": "Сброс пароля"
-  },
-  "actionPrompt": "Промпт действия",
   "hotkeyGuidance": {
     "blockedDescription": "Эти сочетания заблокированы, так как часто используются системой.",
     "blockedTitle": "Заблокированные сочетания",
@@ -804,95 +673,6 @@
     "windowsReady": "Windows поддерживает автоматическую вставку из коробки. Настройка не требуется!",
     "withoutToolPrefix": "Без этого инструмента OpenWhispr скопирует текст в буфер обмена. Вы сможете вставить его вручную с помощью Ctrl+V.",
     "xwaylandAppsOnly": "автоматическая вставка работает только для приложений XWayland"
-  },
-  "promptStudio": {
-    "common": {
-      "copied": "Скопировано",
-      "copy": "Копировать",
-      "reset": "Сбросить",
-      "save": "Сохранить"
-    },
-    "defaultTestInput": "Привет, Whispr, какая сегодня погода?",
-    "dialogs": {
-      "reset": {
-        "description": "Промпт сброшен до значения по умолчанию.",
-        "title": "Сброс завершён"
-      },
-      "saved": {
-        "description": "Ваш пользовательский промпт будет использоваться для всей последующей обработки ИИ.",
-        "title": "Промпт сохранён"
-      }
-    },
-    "edit": {
-      "agentNameLabel": "Имя агента:",
-      "cautionLabel": "Внимание",
-      "cautionTextPrefix": "Изменение этого промпта может повлиять на качество транскрипции.",
-      "cautionTextSuffix": "Сохраняйте заполнитель {{agentName}}, чтобы обнаружение агента работало корректно.",
-      "placeholder": "Введите пользовательский системный промпт..."
-    },
-    "tabs": {
-      "customize": "Настроить",
-      "test": "Тест",
-      "view": "Просмотр"
-    },
-    "test": {
-      "addressHint": "Попробуйте обратиться к «{{agentName}}» для проверки режима инструкций",
-      "aiModels": "ИИ-модели",
-      "baseUrlMissing": "Базовый URL для {{provider}} не указан. Добавьте его в настройках ИИ-моделей.",
-      "cleanup": "Очистка",
-      "disabledInSettingsPrefix": "ИИ-улучшение текста отключено.",
-      "disabledInSettingsSuffix": "Включите его в ИИ-моделях для тестирования промптов.",
-      "disabledReasoning": "ИИ-улучшение текста отключено. Включите его в ИИ-моделях для тестирования промптов.",
-      "failed": "Тест не пройден: {{error}}",
-      "inputLabel": "Ввод",
-      "inputPlaceholder": "Введите текст для тестирования...",
-      "instruction": "Инструкция",
-      "modelLabel": "Модель",
-      "noModelSelected": "Модель не выбрана",
-      "none": "Нет",
-      "outputLabel": "Результат",
-      "processing": "Обработка...",
-      "openwhisprCloud": "OpenWhispr Cloud",
-      "providerLabel": "Провайдер",
-      "run": "Запустить тест",
-      "customEndpoint": "Пользовательская конечная точка"
-    },
-    "view": {
-      "customPrompt": "Пользовательский промпт",
-      "defaultPrompt": "Промпт по умолчанию",
-      "modes": {
-        "agent": {
-          "description": "Активируется фразой «{{agentName}}» — выполняет команды, отвечает на вопросы, создаёт контент",
-          "label": "Агент"
-        },
-        "cleanup": {
-          "description": "Быстрый режим — убирает слова-паразиты, исправляет грамматику и пунктуацию",
-          "label": "Очистка"
-        }
-      },
-      "modified": "Изменён"
-    }
-  },
-  "resetPassword": {
-    "backToSignIn": "Вернуться к входу",
-    "confirmPasswordPlaceholder": "Подтвердите новый пароль",
-    "continue": "Продолжить",
-    "errors": {
-      "passwordMinLength": "Пароль должен содержать не менее 8 символов",
-      "passwordsDoNotMatch": "Пароли не совпадают"
-    },
-    "goBack": "Вернуться",
-    "newPasswordPlaceholder": "Новый пароль",
-    "notConfigured": "Аутентификация не настроена.",
-    "passwordMinLength": "Пароль должен содержать не менее 8 символов",
-    "resetButton": "Сбросить пароль",
-    "resetting": "Сброс...",
-    "subtitle": "Введите новый пароль ниже",
-    "success": {
-      "description": "Ваш пароль обновлён. Вы вошли в систему.",
-      "title": "Пароль успешно сброшен"
-    },
-    "title": "Создание нового пароля"
   },
   "settingsModal": {
     "groups": {
@@ -1640,320 +1420,6 @@
       }
     }
   },
-  "referral": {
-    "modalTitle": "Реферальная программа",
-    "title": "Приглашайте и получайте награды",
-    "subtitle": "Подарите месяц. Получите месяц.",
-    "tabs": {
-      "refer": "Пригласить",
-      "pastInvites": "Отправленные приглашения"
-    },
-    "howItWorks": {
-      "shareLink": "Поделитесь ссылкой-приглашением",
-      "theySignUp": "Они регистрируются и получают ",
-      "freeMonthOfPro": "бесплатный месяц Pro",
-      "youGet": "Вы получаете ",
-      "freeMonth": "бесплатный месяц",
-      "whenTheyDictate": ", когда они надиктуют 2 000 слов"
-    },
-    "inviteLink": {
-      "title": "Ваша ссылка-приглашение",
-      "copy": "Копировать",
-      "copied": "Скопировано"
-    },
-    "sendInvites": {
-      "title": "Отправить приглашения",
-      "placeholder": "friend@example.com",
-      "send": "Отправить",
-      "sending": "Отправка"
-    },
-    "stats": {
-      "referred": "Приглашено",
-      "converted": "Активировано",
-      "monthsEarned": "Месяцев заработано"
-    },
-    "status": {
-      "converted": "Активировано",
-      "opened": "Открыто",
-      "failed": "Не удалось",
-      "sent": "Отправлено"
-    },
-    "empty": {
-      "title": "Приглашения ещё не отправлены",
-      "description": "Поделитесь ссылкой или отправьте приглашение, чтобы начать"
-    },
-    "toasts": {
-      "copiedTitle": "Скопировано!",
-      "copiedDescription": "Реферальная ссылка скопирована в буфер обмена",
-      "copyFailedTitle": "Ошибка копирования",
-      "copyFailedDescription": "Не удалось скопировать ссылку в буфер обмена",
-      "invalidEmailTitle": "Неверный адрес электронной почты",
-      "invalidEmailDescription": "Пожалуйста, введите корректный адрес электронной почты",
-      "inviteSentTitle": "Приглашение отправлено!",
-      "inviteSentDescription": "Приглашение отправлено на {{email}}",
-      "sendFailedTitle": "Ошибка отправки",
-      "sendFailedDescription": "Не удалось отправить приглашение. Пожалуйста, попробуйте ещё раз."
-    },
-    "errors": {
-      "unableToLoad": "Не удалось загрузить данные реферальной программы",
-      "unableToLoadStats": "Не удалось загрузить статистику рефералов. Пожалуйста, попробуйте позже."
-    },
-    "tryAgain": "Попробовать снова",
-    "card": {
-      "brand": "OpenWhispr",
-      "signalId": "Signal ID",
-      "audioSignature": "Ваша аудиоподпись",
-      "stop": "Стоп",
-      "playSignal": "Воспроизвести сигнал"
-    },
-    "friends": {
-      "title": "Друзья",
-      "completed": "Завершено",
-      "sentInvites": "Отправленные приглашения"
-    }
-  },
-  "notes": {
-    "sidebar": {
-      "newNote": "Новая заметка",
-      "searchNotes": "Поиск заметок",
-      "actions": "Действия"
-    },
-    "folders": {
-      "title": "Папки",
-      "soon": "Скоро",
-      "folderName": "Название папки",
-      "couldNotCreate": "Не удалось создать папку",
-      "couldNotRename": "Не удалось переименовать папку",
-      "couldNotDelete": "Не удалось удалить папку",
-      "deleteTitle": "Удалить папку?",
-      "deleteDescription": "Это навсегда удалит «{{name}}» и {{count}} заметок в ней. Это действие нельзя отменить.",
-      "deleteDescriptionEmpty": "Это навсегда удалит «{{name}}». Это действие нельзя отменить.",
-      "deleteConfirm": "Удалить папку и заметки"
-    },
-    "list": {
-      "title": "Заметки",
-      "newNote": "Новая заметка",
-      "untitled": "Без названия",
-      "untitledNote": "Заметка без названия",
-      "timeNow": "Только что",
-      "minutesAgo": "{{count}} мин. назад",
-      "hoursAgo": "{{count}} ч. назад",
-      "daysAgo": "{{count}} дн. назад"
-    },
-    "editor": {
-      "untitled": "Без названия",
-      "noteTitle": "Название заметки",
-      "stop": "Стоп",
-      "transcribe": "Транскрибировать",
-      "processing": "Обработка...",
-      "export": "Экспорт",
-      "asMarkdown": "Как Markdown",
-      "asPlainText": "Как обычный текст",
-      "asTranscriptText": "Как текстовый файл (.txt)",
-      "asSubtitles": "Как субтитры (.srt)",
-      "asJson": "Как JSON (.json)",
-      "asTranscriptMarkdown": "Как Markdown (.md)",
-      "raw": "Исходный",
-      "enhanced": "Улучшенный",
-      "saving": "Сохранение",
-      "startWriting": "Начните писать...",
-      "staleIndicator": "Содержимое изменилось после улучшения",
-      "live": "Живой",
-      "transcript": "Транскрипция",
-      "notes": "Заметки",
-      "conversationWillAppear": "Разговор появится здесь...",
-      "linkedEvent": "Связанное событие",
-      "noFolder": "Без папки",
-      "participants": "Участники"
-    },
-    "participants": {
-      "attendee": "участник",
-      "attendees": "участников",
-      "addAttendees": "Добавить участников",
-      "addPlaceholder": "Добавить участников...",
-      "typeEmail": "Введите email для добавления...",
-      "me": "(я)"
-    },
-    "upload": {
-      "title": "Загрузить аудио",
-      "using": "Используется {{model}}",
-      "dropOrBrowse": "Перетащите аудиофайл или нажмите для выбора",
-      "supportedFormats": "MP3, WAV, M4A, WebM, OGG, FLAC, AAC",
-      "dropToUpload": "Отпустите для загрузки",
-      "transcribe": "Транскрибировать",
-      "cancel": "Отмена",
-      "transcribingCloud": "Транскрибирование через облако...",
-      "transcribingLocal": "Локальное транскрибирование...",
-      "transcribingProvider": "Транскрибирование через {{provider}}...",
-      "transcriptionComplete": "Транскрибирование завершено",
-      "openNote": "Открыть заметку",
-      "uploadAnother": "Загрузить ещё",
-      "retry": "Повторить",
-      "startOver": "Начать сначала",
-      "transcriptionSettings": "Настройки транскрибирования",
-      "newFolder": "Новая папка",
-      "folderName": "Название папки",
-      "create": "Создать",
-      "setupTitle": "Настройте транскрибирование",
-      "setupDescription": "Выберите способ транскрибирования аудио. Это также применяется к живой диктовке.",
-      "continue": "Продолжить",
-      "openwhisprCloud": "OpenWhispr Cloud",
-      "custom": "Другой",
-      "selectFolder": "Выбрать папку",
-      "transcriptionFailed": "Ошибка транскрибирования",
-      "errorOccurred": "Произошла ошибка",
-      "noSpeechDetected": "В этой аудиозаписи речь не обнаружена.",
-      "noProviderTitle": "Провайдер транскрипции не настроен",
-      "noProviderDescription": "Добавьте API-ключ или скачайте локальную модель, чтобы начать транскрипцию.",
-      "noProviderAction": "Открыть настройки транскрипции",
-      "fileTooLarge": "Этот файл превышает ограничение в 500 MB.",
-      "largeFileNote": "Большие файлы разделяются и транскрибируются параллельно.",
-      "chunkProgress": "Транскрибирование части {{completed}} из {{total}}...",
-      "paidPlanRequired": "Облачная транскрипция файлов более 25 МБ требует платного плана. Большие файлы обрабатываются через OpenWhispr Cloud для надёжных и качественных результатов.",
-      "byokTooLarge": "Сторонние API-ключи поддерживают файлы только до 25 МБ.",
-      "byokTooLargeDetail": "Для файлов более 25 МБ OpenWhispr Cloud выполняет разделение, параллельную обработку и сборку — для надёжных результатов без ограничений сторонних провайдеров.",
-      "byokTooLargeNeedsAccount": "Создайте аккаунт и перейдите на платный план, чтобы транскрибировать большие файлы через OpenWhispr Cloud.",
-      "byokTooLargeNeedsUpgrade": "Перейдите на платный план, чтобы транскрибировать большие файлы через OpenWhispr Cloud.",
-      "switchToCloudForLargeFiles": "Переключитесь на OpenWhispr Cloud, чтобы транскрибировать этот файл.",
-      "createAccount": "Создать аккаунт",
-      "upgrade": "Обновить",
-      "switchToCloud": "OpenWhispr Cloud"
-    },
-    "meeting": {
-      "title": "Заметки со встреч",
-      "description": "Транскрипции и структурированные резюме",
-      "comingSoon": "Скоро",
-      "back": "Назад"
-    },
-    "context": {
-      "moveToFolder": "Переместить в папку",
-      "delete": "Удалить",
-      "rename": "Переименовать",
-      "searchFolders": "Поиск папок...",
-      "noResults": "Папки не найдены",
-      "newFolder": "Новая папка",
-      "showInFileManager": "Показать в {{manager}}"
-    },
-    "actions": {
-      "manage": "Управление действиями...",
-      "manageTitle": "Пользовательские действия",
-      "addAction": "Новое действие",
-      "editAction": "Редактировать действие",
-      "namePlaceholder": "Название действия",
-      "descriptionPlaceholder": "Краткое описание (необязательно)",
-      "promptPlaceholder": "Что ИИ должен сделать с содержимым заметки?",
-      "builtIn": "Встроенное",
-      "save": "Сохранить",
-      "update": "Обновить",
-      "cancel": "Отмена",
-      "noActions": "Пользовательских действий пока нет",
-      "promptLabel": "Инструкция",
-      "emptyEditorTitle": "Выберите действие",
-      "emptyEditorDescription": "Выберите действие из списка или создайте новое",
-      "runAction": "Запустить {{name}}",
-      "selectAction": "Выбрать действие",
-      "done": "Готово",
-      "builtin": {
-        "generateNotes": {
-          "name": "Сгенерировать заметки",
-          "description": "Очистить, структурировать и улучшить заметки"
-        }
-      },
-      "errors": {
-        "noModel": "Модель ИИ не выбрана. Настройте её в разделе Настройки.",
-        "actionFailed": "Действие не выполнено"
-      }
-    },
-    "empty": {
-      "title": "Нет заметок",
-      "description": "Создайте первую заметку",
-      "selectTitle": "Выберите заметку",
-      "selectDescription": "Выберите заметку на боковой панели",
-      "createNote": "Создать заметку",
-      "emptyFolder": "Папка пуста"
-    },
-    "addToFolder": {
-      "title": "Добавить заметки",
-      "searchPlaceholder": "Поиск заметок...",
-      "addExisting": "Добавить существующие",
-      "addCount": "Добавить: {{count}}",
-      "noResults": "Не найдено",
-      "noNotesAvailable": "Нет доступных заметок"
-    },
-    "onboarding": {
-      "llm": {
-        "title": "Настройте модель ИИ",
-        "description": "Действия используют ИИ для обработки ваших заметок. Настройте языковую модель, чтобы начать.",
-        "configured": "Модель ИИ настроена"
-      },
-      "actions": {
-        "title": "Действия на основе ИИ",
-        "description": "Действия преобразуют ваши заметки — очищают транскрипции, создают резюме встреч и многое другое. Используйте встроенные действия или создавайте свои.",
-        "builtInLabel": "Встроенное",
-        "createTitle": "Создайте своё действие",
-        "createDescription": "Определите пользовательское действие с собственным промптом для ИИ. Вы всегда сможете изменить или добавить новые в настройках.",
-        "created": "Создано!"
-      },
-      "getStarted": "Начать",
-      "systemAudio": {
-        "title": "Системный звук",
-        "description": "Записывайте звук с собраний и других приложений вместе с микрофоном.",
-        "grant": "Предоставить разрешение",
-        "enabled": "Включено"
-      }
-    },
-    "realtimeBanner": {
-      "message": "Транскрипция в реальном времени доступна в Pro",
-      "upgrade": "Перейти"
-    },
-    "enhance": {
-      "title": "Ошибка улучшения"
-    },
-    "speaker": {
-      "you": "Вы",
-      "them": "Собеседник",
-      "label": "Участник {{n}}",
-      "identifyingSpeakers": "Определение участников...",
-      "liveAccuracyHint": "Ещё определяем участников. Точность меток улучшится после завершения звонка.",
-      "speakersIdentified": "Участники определены",
-      "typeNamePlaceholder": "Введите имя",
-      "knownSpeakers": "Известные собеседники",
-      "meetingAttendees": "Участники встречи",
-      "assignName": "Назначить имя",
-      "isThisPerson": "Это {{name}}?",
-      "selected": "Выбрано: {{n}}",
-      "assignTo": "Назначить…",
-      "deselectAll": "Снять выделение",
-      "confirmed": "Подтверждено",
-      "nameAssigned": "Имя назначено",
-      "state": {
-        "provisional": "Временный",
-        "confirmed": "Подтверждено",
-        "suggested": "Предложен",
-        "locked": "Закреплён"
-      },
-      "createNewPrefix": "Создать",
-      "emailPlaceholder": "name@example.com",
-      "nameOrEmailPlaceholder": "Введите имя или email",
-      "addContact": "Добавить контакт",
-      "save": "Сохранить",
-      "cancel": "Отмена",
-      "pill": {
-        "identifying": "Определение участников",
-        "notLabeled": "Участники не подписаны",
-        "finalizing": "Завершение определения участников…",
-        "justYou": "только вы",
-        "defaultingHint": "по умолчанию 1 собеседник",
-        "toggleAria": "Переключить распознавание участников для этой записи",
-        "incAria": "Увеличить ожидаемое число участников",
-        "decAria": "Уменьшить ожидаемое число участников",
-        "othersInCall_one": "{{count}} собеседник в разговоре",
-        "othersInCall_few": "{{count}} собеседника в разговоре",
-        "othersInCall_many": "{{count}} собеседников в разговоре",
-        "othersInCall_other": "{{count}} собеседника в разговоре"
-      }
-    }
-  },
   "dictionary": {
     "addWord": "Добавить слово",
     "removeWord": "Удалить {{word}}",
@@ -2009,26 +1475,6 @@
     "searchDescription": "Поиск по всем беседам",
     "newChatEmpty": "Спросите о заметках, транскрипциях или о чём угодно"
   },
-  "usage": {
-    "approachingLimit": "Приближается недельный лимит",
-    "approachingLimitDescription": "На этой неделе использовано {{wordsUsed}} / {{limit}} слов.",
-    "yourPlan": "Ваш тариф",
-    "trial": "Пробный период ({{days}} дн.)",
-    "trial_other": "Пробный период ({{days}} дн.)",
-    "pro": "Pro",
-    "business": "Business",
-    "unlimitedTrial": "Без ограничений в пробный период",
-    "unlimited": "Без ограничений",
-    "manageSubscription": "Управление подпиской",
-    "weeklyUsage": "За неделю",
-    "limitReached": "Лимит достигнут",
-    "free": "Бесплатно",
-    "wordsRemaining": "Осталось {{remaining}} слов",
-    "rollingLimit": "Скользящий недельный лимит",
-    "upgradeToPro": "Перейти на Pro",
-    "useYourOwnKey": "Свой API-ключ",
-    "upgradeUnlimited": "Pro — без ограничений"
-  },
   "support": {
     "documentation": "Документация",
     "joinDiscord": "Присоединиться к Discord",
@@ -2050,19 +1496,6 @@
     "add": "Добавить",
     "editButton": "Изменить ключ",
     "addButton": "Добавить ключ"
-  },
-  "gpu": {
-    "transcriptionBanner": "Ускорьте транскрипцию с помощью GPU",
-    "reasoningBanner": "Ускорьте обработку ИИ с помощью GPU",
-    "enableButton": "Включить GPU",
-    "active": "Ускорение GPU активно",
-    "ready": "Ускорение GPU готово",
-    "activating": "Активация GPU...",
-    "activationFailed": "Не удалось активировать GPU",
-    "retry": "Повторить",
-    "remove": "Удалить",
-    "dismiss": "Не сейчас",
-    "cancel": "Отмена"
   },
   "app": {
     "toasts": {
@@ -2099,81 +1532,6 @@
     "oauth": {
       "redirectTitle": "Перенаправление в приложение...",
       "closeTab": "Можете закрыть эту вкладку."
-    }
-  },
-  "agentMode": {
-    "settings": {
-      "enabled": "Включить режим агента",
-      "enabledDescription": "Используйте отдельную горячую клавишу для открытия наложения голосового чата",
-      "hotkey": "Горячая клавиша агента",
-      "hotkeyDescription": "Горячая клавиша для переключения наложения агента",
-      "model": "Модель агента",
-      "modelDescription": "Модель ИИ для разговоров с агентом",
-      "systemPrompt": "Системный промпт",
-      "systemPromptDescription": "Пользовательские инструкции для агента",
-      "systemPromptPlaceholder": "Введите пользовательский системный промпт...",
-      "modes": {
-        "openwhispr": "OpenWhispr Cloud",
-        "providers": "Облачные провайдеры",
-        "local": "Локально",
-        "selfHosted": "Свой сервер",
-        "openwhisprDesc": "Надёжные результаты. Без настройки.",
-        "providersDesc": "Свой API-ключ.",
-        "localDesc": "Модели на устройстве. Полная приватность.",
-        "selfHostedDesc": "Ваш сервер в вашей сети.",
-        "enterprise": "Корпоративный",
-        "enterpriseDesc": "Используйте облачный аккаунт вашей организации (AWS, Azure, GCP)."
-      },
-      "openwhisprCloud": "OpenWhispr Cloud",
-      "openwhisprCloudDescription": "Надёжные результаты. Без настройки.",
-      "customSetup": "Своя настройка (BYOK)",
-      "customSetupDescription": "Используйте собственные API-ключи и выберите предпочтительную модель"
-    },
-    "chat": {
-      "placeholder": "Нажмите {{hotkey}} чтобы говорить",
-      "thinking": "Думаю...",
-      "transcribing": "Транскрибирую...",
-      "listening": "Слушаю...",
-      "newConversation": "Новый",
-      "copyToClipboard": "Копировать в буфер обмена",
-      "copied": "Скопировано!",
-      "emptyState": "Спросите что угодно",
-      "errorPrefix": "Ошибка"
-    },
-    "titleBar": {
-      "label": "Агент",
-      "newChat": "Новый разговор",
-      "close": "Закрыть"
-    },
-    "input": {
-      "holdToSpeak": "Удерживайте для разговора",
-      "toClose": "закрыть",
-      "listening": "Слушаю...",
-      "transcribing": "Транскрибирую...",
-      "thinking": "Думаю...",
-      "typeMessage": "Введите сообщение...",
-      "send": "Отправить"
-    },
-    "tools": {
-      "search_notesStatus": "Поиск в заметках...",
-      "web_searchStatus": "Поиск в интернете...",
-      "copy_to_clipboardStatus": "Копирование в буфер обмена...",
-      "get_calendar_eventsStatus": "Проверка календаря...",
-      "get_noteStatus": "Чтение заметки...",
-      "create_noteStatus": "Создание заметки...",
-      "update_noteStatus": "Обновление заметки...",
-      "copiedToClipboard": "Скопировано в буфер обмена",
-      "foundNotes": "Найдена {{count}} заметка",
-      "foundNotes_plural": "Найдено {{count}} заметок",
-      "searchResults": "Найден {{count}} результат",
-      "searchResults_plural": "Найдено {{count}} результатов",
-      "openNote": "Открыть заметку",
-      "calendarEvents": "Найдено {{count}} событие",
-      "calendarEvents_plural": "Найдено {{count}} событий",
-      "noResults": "Ничего не найдено",
-      "error": "Ошибка инструмента",
-      "unknownTool": "Неизвестный инструмент: {{name}}",
-      "invalidArgs": "Недопустимые аргументы инструмента для {{name}}"
     }
   },
   "integrations": {
@@ -2235,37 +1593,6 @@
       "description": "OpenWhispr захватывает аудио напрямую из вашей системы — он никогда не присоединяется к встречам как участник. Просто подключите календарь и делайте заметки как обычно."
     }
   },
-  "calendar": {
-    "title": "Google Календарь",
-    "status": "Статус",
-    "connected": "Подключено",
-    "disconnected": "Отключено",
-    "notConnectedDescription": "Подключите для обнаружения и записи встреч",
-    "connectCta": {
-      "title": "Интеграция с Календарём",
-      "description": "Автоматическое обнаружение встреч и запись транскрипций"
-    },
-    "connect": "Подключить Google Календарь",
-    "connecting": "Подключение...",
-    "disconnect": "Отключить",
-    "disconnecting": "Отключение...",
-    "sync": "Синхронизировать",
-    "syncing": "Синхронизация...",
-    "calendarsTitle": "Календари",
-    "upcomingTitle": "Предстоящие",
-    "noUpcoming": "Нет предстоящих событий",
-    "meetingStarting": "Встреча начинается сейчас",
-    "today": "Сегодня",
-    "tomorrow": "Завтра",
-    "detection": {
-      "title": "Обнаружение встреч",
-      "description": "Автоматически определять, когда вы на встрече",
-      "processDetection": "Обнаружение приложений",
-      "processDescription": "Определить, какое приложение вы используете при обнаружении встречи",
-      "audioDetection": "Обнаружение аудио",
-      "audioDescription": "Уведомление при обнаружении продолжительной активности микрофона"
-    }
-  },
   "upcoming": {
     "title": "Предстоящие встречи",
     "transcriptions": "Транскрипции",
@@ -2282,30 +1609,6 @@
     "connectCalendarDescription": "Свяжите Google Календарь, чтобы видеть предстоящие встречи и автоматически записывать заметки.",
     "notABot": "OpenWhispr записывает через системный звук — он никогда не присоединяется к встречам как бот.",
     "connectCalendarButton": "Подключить календарь"
-  },
-  "notesView": {
-    "searchPlaceholder": "Поиск заметок…",
-    "newNote": "Новая заметка",
-    "empty": {
-      "title": "Заметок пока нет",
-      "description": "Создайте первую заметку, чтобы начать."
-    },
-    "searchEmpty": {
-      "title": "Нет результатов",
-      "description": "По запросу «{{query}}» заметки не найдены."
-    },
-    "noteType": {
-      "personal": "личная",
-      "meeting": "встреча",
-      "upload": "загрузка"
-    }
-  },
-  "noteEditor": {
-    "saved": "Сохранено",
-    "deleteNote": "Удалить заметку",
-    "deleteConfirmTitle": "Удалить заметку?",
-    "deleteConfirmDescription": "Эта заметка будет удалена безвозвратно.",
-    "deleteConfirm": "Удалить"
   },
   "commandSearch": {
     "title": "Поиск",
@@ -2328,70 +1631,6 @@
     "title": "Доступно обновление OpenWhispr",
     "body": "Версия {{version}} готова к загрузке",
     "cta": "Обновить"
-  },
-  "permissionsGate": {
-    "title": "Требуются разрешения",
-    "description": "OpenWhispr нужны некоторые разрешения для работы на этом компьютере.",
-    "continue": "Продолжить"
-  },
-  "apiKeysSection": {
-    "title": "API-ключи",
-    "description": "Создавайте ключи для программного доступа к API OpenWhispr.",
-    "docsLink": "Документация API",
-    "empty": "API-ключей пока нет",
-    "createButton": "Создать API-ключ",
-    "create": {
-      "title": "Создать API-ключ",
-      "nameLabel": "Название ключа",
-      "namePlaceholder": "напр. Моя интеграция",
-      "scopesLabel": "Разрешения",
-      "expiryLabel": "Срок действия",
-      "expiryOptions": {
-        "never": "Бессрочно",
-        "30days": "30 дней",
-        "60days": "60 дней",
-        "90days": "90 дней",
-        "1year": "1 год"
-      },
-      "submit": "Создать",
-      "cancel": "Отмена"
-    },
-    "created": {
-      "title": "API-ключ создан",
-      "warning": "Скопируйте этот ключ сейчас. Он больше не будет показан.",
-      "copied": "Скопировано!",
-      "copyButton": "Скопировать в буфер обмена",
-      "done": "Готово"
-    },
-    "scopes": {
-      "notesRead": "Чтение заметок",
-      "notesWrite": "Создание и редактирование заметок",
-      "transcriptionsRead": "Чтение транскрипций"
-    },
-    "revoke": {
-      "button": "Отозвать",
-      "confirm": "Отозвать этот ключ? Интеграции, использующие его, перестанут работать.",
-      "success": "API-ключ отозван"
-    },
-    "neverUsed": "Не использовался",
-    "lastUsed": "Последнее использование {{time}}",
-    "maxKeysReached": "Максимум {{max}} ключей разрешено",
-    "errors": {
-      "loadFailed": "Не удалось загрузить API-ключи",
-      "createFailed": "Не удалось создать API-ключ",
-      "revokeFailed": "Не удалось отозвать API-ключ"
-    }
-  },
-  "embeddedChat": {
-    "askPlaceholder": "Спросите что-нибудь...",
-    "send": "Отправить",
-    "title": "Чат",
-    "emptyState": "Задайте вопрос об этой заметке",
-    "dock": "Закрепить на боковой панели",
-    "undock": "Открепить от боковой панели",
-    "close": "Закрыть чат",
-    "newChat": "Новый чат",
-    "conversationSelector": "Сменить беседу"
   },
   "transcriptionPreview": {
     "label": "Предпросмотр",

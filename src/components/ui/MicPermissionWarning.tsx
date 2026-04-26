@@ -14,7 +14,7 @@ type Platform = "darwin" | "win32" | "linux";
 
 const getPlatform = (): Platform => {
   if (typeof window !== "undefined" && window.electronAPI?.getPlatform) {
-    const p = window.electronAPI.getPlatform();
+    const p = window.electronAPI?.getPlatform();
     if (p === "darwin" || p === "win32" || p === "linux") return p;
   }
   // Fallback to user agent
