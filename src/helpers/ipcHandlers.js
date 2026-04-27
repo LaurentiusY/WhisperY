@@ -38,12 +38,14 @@ class IPCHandlers {
     const DEFAULT_RETENTION_DAYS = 30;
     const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
 
-    // Run initial cleanup with default retention
-    try {
-      this.audioStorageManager.cleanupExpiredAudio(DEFAULT_RETENTION_DAYS, this.databaseManager);
-    } catch (error) {
-      debugLogger.error("Initial audio cleanup failed", { error: error.message }, "audio-storage");
-    }
+    // Defer initial cleanup until after app is fully started to avoid blocking startup
+    setTimeout(() => {
+      try {
+        this.audioStorageManager.cleanupExpiredAudio(DEFAULT_RETENTION_DAYS, this.databaseManager);
+      } catch (error) {
+        debugLogger.error("Initial audio cleanup failed", { error: error.message }, "audio-storage");
+      }
+    }, 5000);
 
     // Set up periodic cleanup every 6 hours
     this._audioCleanupInterval = setInterval(() => {

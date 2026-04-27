@@ -320,12 +320,16 @@ async function startApp() {
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
 
-  // Create windows FIRST so the user sees UI as soon as possible
+  // Create windows in parallel so both Chromium instances load simultaneously
   const startMinimized = environmentManager.getStartMinimized();
   if (debugLogger) debugLogger.info("Start minimized", { enabled: startMinimized });
-  await windowManager.createMainWindow();
   if (!startMinimized) {
-    await windowManager.createControlPanelWindow();
+    await Promise.all([
+      windowManager.createMainWindow(),
+      windowManager.createControlPanelWindow(),
+    ]);
+  } else {
+    await windowManager.createMainWindow();
   }
 
   // Phase 2: Initialize remaining managers after windows are visible
@@ -451,7 +455,6 @@ async function startApp() {
       if (!isLiveWindow(windowManager.mainWindow)) return;
 
       const activationMode = windowManager.getActivationMode();
-      if (textEditMonitor) textEditMonitor.captureTargetPid();
       if (activationMode === "push") {
         const now = Date.now();
         if (now - rightModLastStopTime < POST_STOP_COOLDOWN_MS) return;
