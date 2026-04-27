@@ -11,7 +11,6 @@ export const useAudioRecording = (toast, options = {}) => {
   const { t } = useTranslation();
   const [isRecording, setIsRecording] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [isStreaming, setIsStreaming] = useState(false);
   const [transcript, setTranscript] = useState("");
   const [partialTranscript, setPartialTranscript] = useState("");
   const audioManagerRef = useRef(null);
@@ -28,17 +27,7 @@ export const useAudioRecording = (toast, options = {}) => {
       const currentState = audioManagerRef.current.getState();
       if (currentState.isRecording || currentState.isProcessing) return false;
 
-      // Retry STT config fetch if it wasn't loaded on mount (e.g. auth wasn't ready)
-      if (!audioManagerRef.current.sttConfig) {
-        const config = await window.electronAPI?.getSttConfig?.();
-        if (config?.success) {
-          audioManagerRef.current.setSttConfig(config);
-        }
-      }
-
-      const didStart = audioManagerRef.current.shouldUseStreaming()
-        ? await audioManagerRef.current.startStreamingRecording()
-        : await audioManagerRef.current.startRecording();
+      const didStart = await audioManagerRef.current.startRecording();
 
       if (didStart) {
         if (getSettings().pauseMediaOnDictation) {
@@ -61,14 +50,9 @@ export const useAudioRecording = (toast, options = {}) => {
       if (!audioManagerRef.current) return false;
 
       const currentState = audioManagerRef.current.getState();
-      if (!currentState.isRecording && !currentState.isStreamingStartInProgress) return false;
+      if (!currentState.isRecording) return false;
 
       window.electronAPI?.unregisterCancelHotkey?.();
-
-      if (currentState.isStreaming || currentState.isStreamingStartInProgress) {
-        void playStopCue();
-        return await audioManagerRef.current.stopStreamingRecording();
-      }
 
       const didStop = audioManagerRef.current.stopRecording();
 
@@ -86,14 +70,11 @@ export const useAudioRecording = (toast, options = {}) => {
     audioManagerRef.current = new AudioManager();
 
     audioManagerRef.current.setCallbacks({
-      onStateChange: ({ isRecording, isProcessing, isStreaming }) => {
+      onStateChange: ({ isRecording, isProcessing }) => {
         if (!isRecording) window.electronAPI?.unregisterCancelHotkey?.();
         setIsRecording(isRecording);
         setIsProcessing(isProcessing);
-        setIsStreaming(isStreaming ?? false);
-        if (!isStreaming) {
-          setPartialTranscript("");
-        }
+        setPartialTranscript("");
       },
       onError: (error) => {
         if (error?.title !== "Paste Error") {
@@ -159,42 +140,11 @@ export const useAudioRecording = (toast, options = {}) => {
 
           audioManagerRef.current.saveTranscription(result.text, result.rawText ?? result.text);
 
-          if (result.source === "openai" && getSettings().useLocalWhisper) {
-            toast({
-              title: t("hooks.audioRecording.fallback.title"),
-              description: t("hooks.audioRecording.fallback.description"),
-              variant: "default",
-            });
-          }
-
-          // Cloud usage: limit reached after this transcription
-          if (result.source === "openwhispr" && result.limitReached) {
-            // Notify control panel to show UpgradePrompt dialog
-            window.electronAPI?.notifyLimitReached?.({
-              wordsUsed: result.wordsUsed,
-              limit:
-                result.wordsRemaining !== undefined
-                  ? result.wordsUsed + result.wordsRemaining
-                  : 2000,
-            });
-          }
-
-          if (audioManagerRef.current.shouldUseStreaming()) {
-            audioManagerRef.current.warmupStreamingConnection();
-          }
         }
       },
     });
 
     audioManagerRef.current.setContext("dictation");
-    window.electronAPI?.getSttConfig?.().then((config) => {
-      if (config?.success && audioManagerRef.current) {
-        audioManagerRef.current.setSttConfig(config);
-        if (audioManagerRef.current.shouldUseStreaming()) {
-          audioManagerRef.current.warmupStreamingConnection();
-        }
-      }
-    });
 
     const handleToggle = async () => {
       if (!audioManagerRef.current) return;
@@ -255,12 +205,8 @@ export const useAudioRecording = (toast, options = {}) => {
   const cancelRecording = useCallback(async () => {
     if (audioManagerRef.current) {
       window.electronAPI?.unregisterCancelHotkey?.();
-      const state = audioManagerRef.current.getState();
       if (getSettings().pauseMediaOnDictation) {
         window.electronAPI?.resumeMediaPlayback?.();
-      }
-      if (state.isStreaming) {
-        return await audioManagerRef.current.stopStreamingRecording();
       }
       return audioManagerRef.current.cancelRecording();
     }
@@ -285,7 +231,6 @@ export const useAudioRecording = (toast, options = {}) => {
   return {
     isRecording,
     isProcessing,
-    isStreaming,
     transcript,
     partialTranscript,
     startRecording: performStartRecording,
