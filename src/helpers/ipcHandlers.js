@@ -882,29 +882,12 @@ class IPCHandlers {
       }
     });
 
-    ipcMain.handle("check-for-updates", async () => {
-      return this.updateManager.checkForUpdates();
-    });
-
-    ipcMain.handle("download-update", async () => {
-      return this.updateManager.downloadUpdate();
-    });
-
-    ipcMain.handle("install-update", async () => {
-      return this.updateManager.installUpdate();
-    });
-
-    ipcMain.handle("get-app-version", async () => {
-      return this.updateManager.getAppVersion();
-    });
-
-    ipcMain.handle("get-update-status", async () => {
-      return this.updateManager.getUpdateStatus();
-    });
-
-    ipcMain.handle("get-update-info", async () => {
-      return this.updateManager.getUpdateInfo();
-    });
+    ipcMain.handle("check-for-updates", async () => null);
+    ipcMain.handle("download-update", async () => null);
+    ipcMain.handle("install-update", async () => null);
+    ipcMain.handle("get-app-version", async () => require("electron").app.getVersion());
+    ipcMain.handle("get-update-status", async () => ({ updateAvailable: false, updateDownloaded: false }));
+    ipcMain.handle("get-update-info", async () => null);
 
   }
 

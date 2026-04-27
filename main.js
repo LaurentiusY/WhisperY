@@ -160,7 +160,7 @@ const DatabaseManager = require("./src/helpers/database");
 const ClipboardManager = require("./src/helpers/clipboard");
 const TrayManager = require("./src/helpers/tray");
 const IPCHandlers = require("./src/helpers/ipcHandlers");
-const UpdateManager = require("./src/updater");
+
 const GlobeKeyManager = require("./src/helpers/globeKeyManager");
 const DevServerManager = require("./src/helpers/devServerManager");
 const WindowsKeyManager = require("./src/helpers/windowsKeyManager");
@@ -176,7 +176,7 @@ let hotkeyManager = null;
 let databaseManager = null;
 let clipboardManager = null;
 let trayManager = null;
-let updateManager = null;
+const updateManager = null;
 let globeKeyManager = null;
 let windowsKeyManager = null;
 let linuxKeyManager = null;
@@ -222,8 +222,6 @@ function initializeCoreManagers() {
   hotkeyManager = windowManager.hotkeyManager;
   databaseManager = new DatabaseManager();
   clipboardManager = new ClipboardManager();
-  updateManager = new UpdateManager();
-  updateManager.setWindowManager(windowManager);
   windowsKeyManager = new WindowsKeyManager();
   linuxKeyManager = new LinuxKeyManager();
   // IPC handlers must be registered before window content loads
@@ -232,7 +230,6 @@ function initializeCoreManagers() {
     databaseManager,
     clipboardManager,
     windowManager,
-    updateManager,
     windowsKeyManager,
     linuxKeyManager,
     getTrayManager: () => trayManager,
@@ -343,9 +340,6 @@ async function startApp() {
   trayManager.setWindowManager(windowManager);
   trayManager.setCreateControlPanelCallback(() => windowManager.createControlPanelWindow());
   await trayManager.createTray();
-
-  updateManager.setWindows(windowManager.mainWindow, windowManager.controlPanelWindow);
-  updateManager.checkForUpdatesOnStartup();
 
   if (process.platform === "darwin") {
     const { isGlobeLikeHotkey } = require("./src/helpers/hotkeyManager");
@@ -872,9 +866,6 @@ if (gotSingleInstanceLock) {
     }
     if (linuxKeyManager) {
       linuxKeyManager.stop();
-    }
-    if (updateManager) {
-      updateManager.cleanup();
     }
   });
 }
