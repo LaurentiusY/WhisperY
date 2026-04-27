@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import {
-  FolderOpen,
   Sun,
   Moon,
   Monitor,
@@ -233,12 +232,6 @@ export default function SettingsPage({
   const { t } = useTranslation();
   const { toast } = useToast();
 
-  const [isRemovingModels, setIsRemovingModels] = useState(false);
-  const cachePathHint =
-    typeof navigator !== "undefined" && /Windows/i.test(navigator.userAgent)
-      ? "%USERPROFILE%\\.cache\\openwhispr"
-      : "~/.cache/openwhispr";
-
   useClipboard(showAlertDialog);
 
   // ydotool status for Wayland paste diagnostics
@@ -371,51 +364,6 @@ export default function SettingsPage({
     });
     return () => cleanup?.();
   }, [toast, t, setActivationMode]);
-
-  const handleRemoveModels = useCallback(() => {
-    if (isRemovingModels) return;
-
-    showConfirmDialog({
-      title: t("settingsPage.developer.removeModels.title"),
-      description: t("settingsPage.developer.removeModels.description", { path: cachePathHint }),
-      confirmText: t("settingsPage.developer.removeModels.confirmText"),
-      variant: "destructive",
-      onConfirm: async () => {
-        setIsRemovingModels(true);
-        try {
-          const results = await Promise.allSettled([
-            window.electronAPI?.deleteAllWhisperModels?.(),
-            window.electronAPI?.modelDeleteAll?.(),
-          ]);
-
-          const anyFailed = results.some(
-            (r) =>
-              r.status === "rejected" || (r.status === "fulfilled" && r.value && !r.value.success)
-          );
-
-          if (anyFailed) {
-            showAlertDialog({
-              title: t("settingsPage.developer.removeModels.failedTitle"),
-              description: t("settingsPage.developer.removeModels.failedDescription"),
-            });
-          } else {
-            window.dispatchEvent(new Event("openwhispr-models-cleared"));
-            showAlertDialog({
-              title: t("settingsPage.developer.removeModels.successTitle"),
-              description: t("settingsPage.developer.removeModels.successDescription"),
-            });
-          }
-        } catch {
-          showAlertDialog({
-            title: t("settingsPage.developer.removeModels.failedTitle"),
-            description: t("settingsPage.developer.removeModels.failedDescriptionShort"),
-          });
-        } finally {
-          setIsRemovingModels(false);
-        }
-      },
-    });
-  }, [isRemovingModels, cachePathHint, showConfirmDialog, showAlertDialog, t]);
 
   const renderSectionContent = () => {
     switch (activeSection) {
@@ -660,16 +608,16 @@ export default function SettingsPage({
               </SettingsPanel>
             </div>
 
-            {/* History Display Limit */}
+            {/* History Limit */}
             <div>
               <SectionHeader
-                title={t("settingsPage.general.historyLimit.title", { defaultValue: "History display limit" })}
-                description={t("settingsPage.general.historyLimit.description", { defaultValue: "Maximum number of recent transcriptions shown on the home page." })}
+                title={t("settingsPage.general.historyLimit.title", { defaultValue: "History limit" })}
+                description={t("settingsPage.general.historyLimit.description", { defaultValue: "Maximum number of recent transcriptions to keep. Older entries and their recordings are permanently deleted." })}
               />
               <SettingsPanel>
                 <SettingsPanelRow>
                   <SettingsRow
-                    label={t("settingsPage.general.historyLimit.label", { defaultValue: "Entries to show" })}
+                    label={t("settingsPage.general.historyLimit.label", { defaultValue: "Entries to keep" })}
                   >
                     <input
                       type="number"
@@ -678,7 +626,10 @@ export default function SettingsPage({
                       value={historyDisplayLimit}
                       onChange={(e) => {
                         const v = parseInt(e.target.value, 10);
-                        if (!isNaN(v) && v >= 1) setHistoryDisplayLimit(v);
+                        if (!isNaN(v) && v >= 1) {
+                          setHistoryDisplayLimit(v);
+                          window.electronAPI?.pruneTranscriptions?.(v).catch(() => {});
+                        }
                       }}
                       className="h-7 w-20 rounded border border-border/70 bg-surface-1/80 px-2.5 text-xs font-medium text-foreground shadow-sm backdrop-blur-sm hover:border-border-hover focus:outline-none focus:ring-2 focus:ring-ring/30 focus:ring-offset-1 transition-colors duration-200"
                     />
@@ -1238,36 +1189,6 @@ EOF`,
               />
 
               <div className="space-y-4">
-                <SettingsPanel>
-                  <SettingsPanelRow>
-                    <SettingsRow
-                      label={t("settingsPage.developer.modelCache")}
-                      description={cachePathHint}
-                    >
-                      <div className="flex items-center gap-2">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => window.electronAPI?.openWhisperModelsFolder?.()}
-                        >
-                          <FolderOpen className="mr-1.5 h-3.5 w-3.5" />
-                          {t("settingsPage.developer.open")}
-                        </Button>
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          onClick={handleRemoveModels}
-                          disabled={isRemovingModels}
-                        >
-                          {isRemovingModels
-                            ? t("settingsPage.developer.removing")
-                            : t("settingsPage.developer.clearCache")}
-                        </Button>
-                      </div>
-                    </SettingsRow>
-                  </SettingsPanelRow>
-                </SettingsPanel>
-
                 <SettingsPanel>
                   <SettingsPanelRow>
                     <SettingsRow

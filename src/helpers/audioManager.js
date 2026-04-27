@@ -1086,6 +1086,10 @@ class AudioManager {
         this.lastAudioMetadata = null;
       }
 
+      const limit = getSettings().historyDisplayLimit;
+      if (typeof limit === "number" && limit >= 1) {
+        window.electronAPI?.pruneTranscriptions?.(limit).catch(() => {});
+      }
       return true;
     } catch (error) {
       return false;

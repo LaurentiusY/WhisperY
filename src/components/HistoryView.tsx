@@ -32,20 +32,14 @@ export default function HistoryView({
 }: HistoryViewProps) {
   const { t } = useTranslation();
   const dataRetentionEnabled = useSettingsStore((s) => s.dataRetentionEnabled);
-  const historyDisplayLimit = useSettingsStore((s) => s.historyDisplayLimit);
-
-  const limitedHistory = useMemo(
-    () => history.slice(0, historyDisplayLimit),
-    [history, historyDisplayLimit]
-  );
 
   const groupedHistory = useMemo(() => {
-    if (limitedHistory.length === 0) return [];
+    if (history.length === 0) return [];
 
     const groups: { label: string; items: TranscriptionItemType[] }[] = [];
     let currentLabel: string | null = null;
 
-    for (const item of limitedHistory) {
+    for (const item of history) {
       const label = formatDateGroup(item.timestamp, t);
 
       if (label !== currentLabel) {
@@ -57,7 +51,7 @@ export default function HistoryView({
     }
 
     return groups;
-  }, [limitedHistory, t]);
+  }, [history, t]);
 
   return (
     <div className="px-4 pt-4 pb-6">
@@ -78,7 +72,7 @@ export default function HistoryView({
                   <span className="text-sm text-muted-foreground">{t("controlPanel.loading")}</span>
                 </div>
               </div>
-            ) : limitedHistory.length === 0 ? (
+            ) : history.length === 0 ? (
               <div className="rounded-lg border border-border bg-card/50 dark:bg-card/60 backdrop-blur-sm">
                 <div className="flex flex-col items-center justify-center py-16 px-4">
                   <svg

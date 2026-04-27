@@ -36,6 +36,7 @@ contextBridge.exposeInMainWorld("electronAPI", {
   getTranscriptions: (limit) => ipcRenderer.invoke("db-get-transcriptions", limit),
   clearTranscriptions: () => ipcRenderer.invoke("db-clear-transcriptions"),
   deleteTranscription: (id) => ipcRenderer.invoke("db-delete-transcription", id),
+  pruneTranscriptions: (keepCount) => ipcRenderer.invoke("db-prune-transcriptions", keepCount),
 
   // Audio storage functions
   saveTranscriptionAudio: (id, audioBuffer, metadata) =>

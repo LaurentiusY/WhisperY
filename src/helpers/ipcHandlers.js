@@ -179,6 +179,24 @@ class IPCHandlers {
       return result;
     });
 
+    ipcMain.handle("db-prune-transcriptions", async (event, keepCount) => {
+      if (typeof keepCount !== "number" || keepCount < 1) {
+        return { deleted: [], success: false };
+      }
+      const deletedIds = this.databaseManager.pruneTranscriptions(keepCount);
+      for (const id of deletedIds) {
+        this.audioStorageManager.deleteAudio(id);
+      }
+      if (deletedIds.length > 0) {
+        setImmediate(() => {
+          for (const id of deletedIds) {
+            this.broadcastToWindows("transcription-deleted", { id });
+          }
+        });
+      }
+      return { deleted: deletedIds, success: true };
+    });
+
     // Audio storage handlers
     ipcMain.handle("save-transcription-audio", async (event, id, audioBuffer, metadata) => {
       const transcription = this.databaseManager.getTranscriptionById(id);

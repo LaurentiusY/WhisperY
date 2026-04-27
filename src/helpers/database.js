@@ -605,6 +605,25 @@ class DatabaseManager {
     }
   }
 
+  pruneTranscriptions(keepCount) {
+    try {
+      if (!this.db) throw new Error("Database not initialized");
+      const toDelete = this.db
+        .prepare(
+          "SELECT id FROM transcriptions WHERE deleted_at IS NULL ORDER BY timestamp DESC LIMIT -1 OFFSET ?"
+        )
+        .all(keepCount);
+      if (toDelete.length === 0) return [];
+      const deleteStmt = this.db.prepare("DELETE FROM transcriptions WHERE id = ?");
+      const deleteMany = this.db.transaction((rows) => rows.forEach(({ id }) => deleteStmt.run(id)));
+      deleteMany(toDelete);
+      return toDelete.map((r) => r.id);
+    } catch (error) {
+      debugLogger.error("Error pruning transcriptions", { error: error.message }, "database");
+      throw error;
+    }
+  }
+
   deleteTranscription(id) {
     try {
       if (!this.db) {
