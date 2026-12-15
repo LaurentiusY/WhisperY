@@ -7,9 +7,6 @@ import TranscriptionClient from "./transcriptionClient";
 import TranscriptionSaver from "./transcriptionSaver";
 import { getSettings } from "../stores/settingsStore";
 
-// Enough for speech, and a quarter of the upload compared with the browser's default
-const AUDIO_BITS_PER_SECOND = 32000;
-
 class AudioManager {
   constructor() {
     this.mediaRecorder = null;
@@ -53,11 +50,12 @@ class AudioManager {
     // All browser audio processing disabled to avoid OS-level side-effects.
     // AGC off: Chromium's AGC on Windows mutates the system mic volume via WASAPI (#476).
     // Echo cancellation and noise suppression off to avoid latency and speech distortion.
+    // Stereo and the browser's bit rate (128 kbps): quality matters more than a small upload.
     const noProcessing = {
       echoCancellation: false,
       noiseSuppression: false,
       autoGainControl: false,
-      channelCount: 1,
+      channelCount: 2,
     };
 
     if (preferBuiltIn) {
@@ -134,9 +132,7 @@ class AudioManager {
         this._localSpeechGateState = null;
       }
 
-      this.mediaRecorder = new MediaRecorder(micStream, {
-        audioBitsPerSecond: AUDIO_BITS_PER_SECOND,
-      });
+      this.mediaRecorder = new MediaRecorder(micStream);
       this.audioChunks = [];
       this.recordingStartTime = Date.now();
       this.recordingMimeType = this.mediaRecorder.mimeType || "audio/webm";

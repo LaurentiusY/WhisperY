@@ -79,6 +79,8 @@ The default is `Control+Super`. Tap mode with a normal combination uses Electron
 
 **Custom endpoints.** `src/utils/transcriptionEndpoint.ts` throws `ENDPOINT_INVALID` for an unusable URL. Never fall back to another server: that would send the recording and the custom key to a place the user did not choose. With `npm run dev` the page comes from `http://127.0.0.1:5183`, so a custom server must send CORS headers there. Builds load from `file://` and do not need them.
 
+**Recording quality.** Recordings are unprocessed stereo with the browser's bit rate, about 128 kbps. Do not reduce this to make uploads smaller or faster. `audioManagerRecording.test.js` checks it.
+
 **Secrets.** Never log API keys or transcribed text, not even parts of them. The settings page promises this, and `audioManagerRequest.test.js` checks it for transcription requests. Keep `.env` out of `electron-builder.json`.
 
 ## Leftover upstream names
