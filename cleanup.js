@@ -18,19 +18,21 @@ dirsToClean.forEach((dir) => {
 // Clean development database
 console.log("🗄️ Cleaning development database...");
 try {
-  // Use the same logic as the database.js file to determine the user data path
-  const userDataPath =
+  // Same folder as configureChannelUserDataPath() in main.js for the development channel
+  const appDataPath =
     process.platform === "darwin"
-      ? path.join(os.homedir(), "Library", "Application Support", "open-whispr")
+      ? path.join(os.homedir(), "Library", "Application Support")
       : process.platform === "win32"
-      ? path.join(process.env.APPDATA || os.homedir(), "open-whispr")
-      : path.join(os.homedir(), ".config", "open-whispr");
+      ? process.env.APPDATA || path.join(os.homedir(), "AppData", "Roaming")
+      : path.join(os.homedir(), ".config");
 
-  const devDbPath = path.join(userDataPath, "transcriptions-dev.db");
+  const devDbPath = path.join(appDataPath, "WhisperY-development", "transcriptions-dev.db");
 
-  // Clean development database
   if (fs.existsSync(devDbPath)) {
-    fs.unlinkSync(devDbPath);
+    // SQLite keeps recent writes in the -wal and -shm files next to the database
+    for (const suffix of ["", "-wal", "-shm"]) {
+      fs.rmSync(devDbPath + suffix, { force: true });
+    }
     console.log(`✅ Development database cleaned: ${devDbPath}`);
   } else {
     console.log("ℹ️ No development database found to clean");
