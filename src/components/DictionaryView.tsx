@@ -84,7 +84,7 @@ export default function DictionaryView() {
           </div>
 
           <div className="flex items-center gap-1.5 mt-3">
-            {["OpenWhispr", "Dr. Smith", "gRPC"].map((ex) => (
+            {["WhisperY", "Dr. Smith", "gRPC"].map((ex) => (
               <span
                 key={ex}
                 className="text-xs font-medium text-foreground/50 px-1.5 py-0.5 rounded-[4px] border border-dashed border-foreground/20 dark:border-white/15"
