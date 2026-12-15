@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const { isBuiltin } = require("node:module");
 const path = require("node:path");
 
 const ROOT = path.join(__dirname, "../..");
@@ -15,6 +16,34 @@ test("the project .env is never packed into the app", () => {
   assert.deepEqual(
     patterns.filter((pattern) => pattern.includes(".env")),
     []
+  );
+});
+
+test("every library that the main process loads is packed into the app", () => {
+  const { dependencies } = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
+  const helpers = path.join(ROOT, "src/helpers");
+  const files = [
+    ...["main.js", "preload.js"].map((name) => path.join(ROOT, name)),
+    ...fs.readdirSync(helpers).map((name) => path.join(helpers, name)),
+  ];
+  const loaded = files
+    .flatMap((file) => [...fs.readFileSync(file, "utf8").matchAll(/require\("([^."][^"]*)"\)/g)])
+    .map(([, name]) => name)
+    .filter((name) => name !== "electron" && !isBuiltin(name));
+
+  assert.deepEqual([...new Set(loaded)].sort(), Object.keys(dependencies).sort());
+});
+
+test("Electron keeps its own texts for every language of the user interface", () => {
+  const uiLanguages = fs
+    .readdirSync(path.join(ROOT, "src/locales"), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name);
+  const regions = { en: "en-US", pt: "pt-BR" };
+
+  assert.deepEqual(
+    uiLanguages.map((language) => regions[language] ?? language).sort(),
+    [...config.electronLanguages].sort()
   );
 });
 
