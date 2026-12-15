@@ -231,7 +231,7 @@ async function startApp() {
 
   debugLogger.debug("[Push-to-Talk] Windows Push-to-Talk setup starting");
 
-  const { needsNativeListener } = require("./src/helpers/hotkeyManager");
+  const { needsNativeListener } = require("./src/helpers/hotkeyFormat");
 
   windowsKeyManager.on("key-down", (_key) => {
     if (!isLiveWindow(windowManager.mainWindow)) return;

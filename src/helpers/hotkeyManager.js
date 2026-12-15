@@ -1,65 +1,15 @@
 const { globalShortcut, BrowserWindow } = require("electron");
 const debugLogger = require("./debugLogger");
 const { i18nMain } = require("./i18nMain");
+const {
+  DEFAULT_HOTKEY,
+  getSuggestions,
+  normalizeToAccelerator,
+  usesNativeListener,
+} = require("./hotkeyFormat");
 
 // Fallback hotkeys tried when primary hotkey registration fails on startup
 const FALLBACK_HOTKEYS = ["F8", "F9", "Control+Shift+Space"];
-
-// Default hotkey for dictation if no saved value exists
-const DEFAULT_HOTKEY = "Control+Super";
-
-// Right-side single modifiers are handled by native listeners, not globalShortcut
-const RIGHT_SIDE_MODIFIER_PATTERN =
-  /^Right(Control|Ctrl|Alt|Option|Shift|Command|Cmd|Super|Meta|Win)$/i;
-
-function isRightSideModifier(hotkey) {
-  return RIGHT_SIDE_MODIFIER_PATTERN.test(hotkey);
-}
-
-// Modifier-only combos (e.g. "Control+Super") bypass globalShortcut on Windows
-// and use the native low-level keyboard hook instead.
-const MODIFIER_NAMES = new Set([
-  "control",
-  "ctrl",
-  "alt",
-  "option",
-  "shift",
-  "super",
-  "meta",
-  "win",
-  "command",
-  "cmd",
-  "commandorcontrol",
-  "cmdorctrl",
-]);
-
-function isModifierOnlyHotkey(hotkey) {
-  if (!hotkey || !hotkey.includes("+")) return false;
-  return hotkey.split("+").every((part) => MODIFIER_NAMES.has(part.toLowerCase()));
-}
-
-function usesNativeListener(hotkey) {
-  return isRightSideModifier(hotkey) || isModifierOnlyHotkey(hotkey);
-}
-
-/** Electron's globalShortcut cannot detect key-up and cannot register these hotkeys */
-function needsNativeListener(hotkey, activationMode) {
-  return Boolean(hotkey) && (activationMode === "push" || usesNativeListener(hotkey));
-}
-
-function normalizeToAccelerator(hotkey) {
-  return hotkey
-    .replace(/\bRight(Command|Cmd)\b/g, "Command")
-    .replace(/\bRight(Control|Ctrl)\b/g, "Control")
-    .replace(/\bRight(Alt|Option)\b/g, "Alt")
-    .replace(/\bRightShift\b/g, "Shift");
-}
-
-// Suggested alternative hotkeys when registration fails
-const SUGGESTED_HOTKEYS = {
-  single: ["F8", "F9", "F10", "Pause", "ScrollLock"],
-  compound: ["Control+Super", "Control+Alt", "Control+Shift+Space", "Alt+F7"],
-};
 
 class HotkeyManager {
   constructor() {
@@ -104,26 +54,15 @@ class HotkeyManager {
       return {
         reason: "already_registered",
         message: i18nMain.t("hotkey.errors.alreadyRegistered", { hotkey }),
-        suggestions: this.getSuggestions(hotkey),
+        suggestions: getSuggestions(hotkey),
       };
     }
 
     return {
       reason: "registration_failed",
       message: i18nMain.t("hotkey.errors.registrationFailed", { hotkey }),
-      suggestions: this.getSuggestions(hotkey),
+      suggestions: getSuggestions(hotkey),
     };
-  }
-
-  getSuggestions(failedHotkey) {
-    const isCompound = failedHotkey.includes("+");
-    let suggestions = isCompound ? [...SUGGESTED_HOTKEYS.compound] : [...SUGGESTED_HOTKEYS.single];
-
-    if (isCompound) {
-      suggestions = ["Control+Super", "Control+Alt", "Control+Shift+K"];
-    }
-
-    return suggestions.filter((s) => s !== failedHotkey).slice(0, 3);
   }
 
   async registerSlot(slotName, hotkey, callback) {
@@ -540,6 +479,3 @@ class HotkeyManager {
 }
 
 module.exports = HotkeyManager;
-module.exports.DEFAULT_HOTKEY = DEFAULT_HOTKEY;
-module.exports.usesNativeListener = usesNativeListener;
-module.exports.needsNativeListener = needsNativeListener;

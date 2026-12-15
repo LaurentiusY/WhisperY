@@ -1,6 +1,6 @@
 const { ipcMain, globalShortcut } = require("electron");
 const debugLogger = require("../debugLogger");
-const { usesNativeListener, needsNativeListener } = require("../hotkeyManager");
+const { usesNativeListener, needsNativeListener } = require("../hotkeyFormat");
 
 /** Registering hotkeys, and capturing a new one */
 function registerHotkeyHandlers({ windowManager, windowsKeyManager }) {
