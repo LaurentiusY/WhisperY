@@ -3,11 +3,8 @@ import logger from "../utils/logger";
 import { isBuiltInMicrophone } from "../utils/audioDeviceUtils";
 import { isSecureEndpoint } from "../utils/urlUtils";
 import { getBaseLanguageCode } from "../utils/languageSupport";
-import {
-  createLocalSpeechGateState,
-  getLocalSpeechGateDecision,
-  recordLocalSpeechWindow,
-} from "./localSpeechGate";
+import { getLocalSpeechGateDecision } from "./localSpeechGate";
+import { startSpeechGateMonitor } from "./speechGateMonitor";
 import { getSettings } from "../stores/settingsStore";
 
 const PLACEHOLDER_KEYS = {
@@ -47,6 +44,7 @@ class AudioManager {
     this.lastAudioBlob = null;
     this.lastAudioMetadata = null;
     this._localSpeechGateState = null;
+    this._speechGateMonitor = null;
   }
 
   getCustomDictionaryPrompt() {
@@ -170,26 +168,8 @@ class AudioManager {
       }
 
       try {
-        this._silenceCtx = new AudioContext();
-        this._silenceAnalyser = this._silenceCtx.createAnalyser();
-        this._silenceAnalyser.fftSize = 2048;
-        const sourceNode = this._silenceCtx.createMediaStreamSource(micStream);
-        sourceNode.connect(this._silenceAnalyser);
-        this._localSpeechGateState = createLocalSpeechGateState();
-        const dataArray = new Uint8Array(this._silenceAnalyser.fftSize);
-        this._silenceInterval = setInterval(() => {
-          this._silenceAnalyser.getByteTimeDomainData(dataArray);
-          let sum = 0;
-          let peak = 0;
-          for (let i = 0; i < dataArray.length; i++) {
-            const v = (dataArray[i] - 128) / 128;
-            sum += v * v;
-            const abs = Math.abs(v);
-            if (abs > peak) peak = abs;
-          }
-          const rms = Math.sqrt(sum / dataArray.length);
-          recordLocalSpeechWindow(this._localSpeechGateState, rms, peak);
-        }, 100);
+        this._speechGateMonitor = startSpeechGateMonitor(micStream);
+        this._localSpeechGateState = this._speechGateMonitor.state;
       } catch (e) {
         logger.warn("Audio level gate setup failed, skipping", { error: e.message }, "audio");
         this._localSpeechGateState = null;
@@ -205,13 +185,7 @@ class AudioManager {
       };
 
       this.mediaRecorder.onstop = async () => {
-        if (this._silenceInterval) {
-          clearInterval(this._silenceInterval);
-          this._silenceInterval = null;
-        }
-        this._silenceCtx?.close().catch(() => {});
-        this._silenceCtx = null;
-        this._silenceAnalyser = null;
+        this._stopSpeechGateMonitor();
 
         this.isRecording = false;
         this.isProcessing = true;
@@ -246,6 +220,8 @@ class AudioManager {
 
       return true;
     } catch (error) {
+      this._stopSpeechGateMonitor();
+
       let errorTitle = "Recording Error";
       let errorDescription = `Failed to access microphone: ${error.message}`;
 
@@ -278,8 +254,16 @@ class AudioManager {
     return false;
   }
 
+  _stopSpeechGateMonitor() {
+    this._speechGateMonitor?.stop();
+    this._speechGateMonitor = null;
+  }
+
   cancelRecording() {
     if (this.mediaRecorder && this.mediaRecorder.state === "recording") {
+      this._stopSpeechGateMonitor();
+      this._localSpeechGateState = null;
+
       this.mediaRecorder.onstop = () => {
         this.isRecording = false;
         this.isProcessing = false;

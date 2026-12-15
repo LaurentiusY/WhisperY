@@ -137,6 +137,14 @@ class IPCHandlers {
       return this.environmentManager.saveOpenAIKey(key);
     });
 
+    ipcMain.handle("get-custom-transcription-key", async () => {
+      return this.environmentManager.getCustomTranscriptionKey();
+    });
+
+    ipcMain.handle("save-custom-transcription-key", async (_event, key) => {
+      return this.environmentManager.saveCustomTranscriptionKey(key);
+    });
+
     ipcMain.handle("create-production-env-file", async (event, apiKey) => {
       return this.environmentManager.createProductionEnvFile(apiKey);
     });
@@ -228,7 +236,9 @@ class IPCHandlers {
 
     ipcMain.handle("get-audio-buffer", async (event, id) => {
       const buffer = this.audioStorageManager.getAudioBuffer(id);
-      return buffer ? buffer.buffer : null;
+      if (!buffer) return null;
+      // Small files can come from Node's shared Buffer pool, so copy only this file's bytes
+      return buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength);
     });
 
     ipcMain.handle("delete-transcription-audio", async (event, id) => {
@@ -789,7 +799,10 @@ class IPCHandlers {
     ipcMain.handle("update-transcription-text", async (_event, id, text, rawText) => {
       try {
         this.databaseManager.updateTranscriptionText(id, text, rawText);
+        // A failed entry that now has text is no longer failed
+        this.databaseManager.updateTranscriptionStatus(id, "completed");
         const updated = this.databaseManager.getTranscriptionById(id);
+        if (!updated) return { success: false, error: "Transcription not found" };
         return { success: true, transcription: updated };
       } catch (error) {
         debugLogger.error(

@@ -377,6 +377,10 @@ export async function initializeSettings(): Promise<void> {
       if (!state.customTranscriptionApiKey) {
         const envKey = await window.electronAPI?.getCustomTranscriptionKey?.();
         if (envKey) createStringSetter("customTranscriptionApiKey")(envKey);
+      } else if (!(await window.electronAPI?.getCustomTranscriptionKey?.())) {
+        // Back up keys entered before custom keys were written to .env
+        await window.electronAPI?.saveCustomTranscriptionKey?.(state.customTranscriptionApiKey);
+        debouncedPersistToEnv();
       }
     } catch (err) {
       logger.warn(

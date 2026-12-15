@@ -15,7 +15,6 @@ import {
   updateTranscription as updateInStore,
   clearTranscriptions as clearStore,
 } from "../stores/transcriptionStore";
-import { useSettingsStore } from "../stores/settingsStore";
 import ControlPanelSidebar, { type ControlPanelView } from "./ControlPanelSidebar";
 import WindowControls from "./WindowControls";
 
@@ -25,6 +24,8 @@ import {
   isTccResetModalSeen,
   TCC_RESET_MODAL_SEEN_KEY,
 } from "../utils/permissions";
+import AudioManager from "../helpers/audioManager";
+import { retryTranscription as retrySavedRecording } from "../utils/retryTranscription";
 import HistoryView from "./HistoryView";
 
 const platform = getCachedPlatform();
@@ -268,21 +269,23 @@ export default function ControlPanel() {
 
   const retryTranscription = useCallback(
     async (id: number) => {
+      const audioManager = new AudioManager();
       try {
-        const s = useSettingsStore.getState();
-        const result = await window.electronAPI?.retryTranscription(id, {
-          cloudTranscriptionProvider: s.cloudTranscriptionProvider,
-          cloudTranscriptionModel: s.cloudTranscriptionModel,
-          cloudTranscriptionBaseUrl: s.cloudTranscriptionBaseUrl,
+        const transcription = await retrySavedRecording(id, {
+          getAudioBuffer: window.electronAPI.getAudioBuffer,
+          transcribe: (audio) => audioManager.processWithOpenAIAPI(audio),
+          saveText: window.electronAPI.updateTranscriptionText,
         });
-        if (result.success && result.transcription) {
-          updateInStore(result.transcription);
-          toast({ title: t("controlPanel.history.retrySuccess") });
-        } else {
-          toast({ title: t("controlPanel.history.retryFailed"), description: result.error });
-        }
+        updateInStore(transcription);
+        toast({ title: t("controlPanel.history.retrySuccess") });
       } catch (error) {
-        toast({ title: t("controlPanel.history.retryFailed"), description: String(error) });
+        toast({
+          title: t("controlPanel.history.retryError"),
+          description: error instanceof Error ? error.message : String(error),
+          variant: "destructive",
+        });
+      } finally {
+        audioManager.cleanup();
       }
     },
     [toast, t]
