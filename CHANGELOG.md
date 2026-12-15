@@ -4,6 +4,8 @@ WhisperY is a fork of OpenWhispr 1.6.11 with its own version numbers, starting a
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-15
+
 ### Added
 
 - A custom endpoint can be used with `gpt-transcribe`, which takes the language and dictionary in a different form. Model names are still sent as entered

@@ -1,6 +1,6 @@
 {
   "name": "whispery",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "A personal desktop dictation application powered by OpenAI-compatible transcription APIs",
   "main": "main.js",
   "private": true,
