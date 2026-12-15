@@ -14,6 +14,8 @@ WhisperY is a fork of OpenWhispr 1.6.11 with its own version numbers, starting a
 - User-visible text says WhisperY instead of OpenWhispr
 - The microphone is released as soon as recording stops, not after transcription
 - Documentation describes WhisperY instead of the upstream app
+- GitHub releases contain the key listener and paste helper compiled from this repository, not the ones of OpenWhispr
+- The control panel uses the browser's normal web security
 
 ### Fixed
 

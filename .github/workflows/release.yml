@@ -32,26 +32,21 @@ jobs:
       - name: Install platform-specific native binaries
         run: npm install @rollup/rollup-win32-x64-msvc lightningcss-win32-x64-msvc @tailwindcss/oxide-win32-x64-msvc --no-save
 
-      - name: Cache native binaries
+      # Only nircmd.exe is cached. The other helpers are compiled from resources/*.c
+      - name: Cache nircmd.exe
         uses: actions/cache@v4
         with:
-          path: resources/bin
-          key: windows-x64-bin-${{ hashFiles('scripts/download-*.js') }}
+          path: resources/bin/nircmd.exe
+          key: windows-nircmd-${{ hashFiles('scripts/download-nircmd.js') }}
 
       - name: Download nircmd.exe
         run: node scripts/download-nircmd.js
         env:
           GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
 
-      - name: Download windows-fast-paste.exe
-        run: node scripts/download-windows-fast-paste.js
-        env:
-          GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
-
-      - name: Download windows-key-listener.exe
-        run: node scripts/download-windows-key-listener.js
-        env:
-          GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
+      # "npm run build:win" compiles windows-key-listener.exe and windows-fast-paste.exe
+      - name: Set up the C compiler
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
 
       - name: Cache Electron
         uses: actions/cache@v4

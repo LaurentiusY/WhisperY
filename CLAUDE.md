@@ -70,7 +70,7 @@ The default is `Control+Super`. Tap mode with a normal combination uses Electron
 
 **User data.** Development uses `%APPDATA%\WhisperY-development` and a separate database file. Never start a packaged build just to test something: it opens the real data in `%APPDATA%\WhisperY`. For automated runs, start Electron with a main script that sets `appData` and `userData` to a temporary folder before it loads `main.js`.
 
-**Custom endpoints.** `src/utils/transcriptionEndpoint.ts` throws `ENDPOINT_INVALID` for an unusable URL. Never fall back to another server: that would send the recording and the custom key to a place the user did not choose.
+**Custom endpoints.** `src/utils/transcriptionEndpoint.ts` throws `ENDPOINT_INVALID` for an unusable URL. Never fall back to another server: that would send the recording and the custom key to a place the user did not choose. With `npm run dev` the page comes from `http://127.0.0.1:5183`, so a custom server must send CORS headers there. Builds load from `file://` and do not need them.
 
 **Secrets.** Never log API keys or transcribed text, not even parts of them. The settings page promises this, and `audioManagerRequest.test.js` checks it for transcription requests. Keep `.env` out of `electron-builder.json`.
 
@@ -80,7 +80,7 @@ These are deliberate. Renaming them needs a migration or changes outside this re
 
 - The variables `OPENWHISPR_LOG_LEVEL`, `OPENWHISPR_CHANNEL` and `OPENWHISPR_DEV_SERVER_PORT`
 - `src/assets/openwhispr.icon`
-- `scripts/download-windows-*.js`, which fetch prebuilt helpers from the OpenWhispr releases. Local builds use them only if no C compiler is available, but `release.yml` always does. **So changes to `resources/windows-*.c` do not reach a GitHub release.** The `build-windows-*.yml` workflows publish to this repository, but nothing downloads from there.
+- `scripts/download-windows-*.js`, which fetch prebuilt helpers from the OpenWhispr releases. Only local builds without a C compiler use them, **so there, changes to `resources/windows-*.c` have no effect**. In CI, `scripts/lib/windows-helper-build.js` compiles the helpers or stops the build. The `build-windows-*.yml` workflows publish to this repository, but nothing downloads from there.
 - The macOS signing identity in `electron-builder.json`, which belongs to upstream. macOS builds cannot be signed with it.
 
 macOS and Linux code paths (GNOME, KDE, Hyprland, Globe key) are still there but untested. Change them only when necessary, and say that they were not tested.

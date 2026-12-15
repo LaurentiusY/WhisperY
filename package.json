@@ -32,7 +32,7 @@
     "build:mac": "npm run build:renderer && electron-builder --mac",
     "build:mac:arm64": "npm run build:renderer && electron-builder --mac --arm64",
     "build:mac:x64": "npm run build:renderer && electron-builder --mac --x64",
-    "prebuild:win": "npm run compile:native && npm run download:nircmd && npm run download:windows-fast-paste && npm run download:windows-key-listener",
+    "prebuild:win": "npm run compile:native && npm run download:nircmd",
     "build:win": "npm run build:renderer && electron-builder --win",
     "prebuild:linux": "npm run compile:native",
     "build:linux": "npm run build:renderer && electron-builder --linux",
@@ -62,7 +62,6 @@
     "dictation",
     "speech-to-text",
     "whisper",
-    "whisper.cpp",
     "electron",
     "desktop-app"
   ],

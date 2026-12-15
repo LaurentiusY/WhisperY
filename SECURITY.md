@@ -24,6 +24,6 @@ Everything is in `%APPDATA%\WhisperY` and is readable by any program running und
 
 ## Known weaknesses
 
-- **The control panel runs with `webSecurity: false` and without a sandbox.** This is inherited from upstream and probably no longer needed: the dictation window sends the same kind of request without it. There is also no content security policy.
-- **Helper programs may come from upstream.** Builds made by GitHub Actions, and local builds without a C compiler, use `windows-key-listener.exe` and `windows-fast-paste.exe` from the OpenWhispr releases. `nircmd.exe` always comes from nirsoft.net. Checksums are not verified.
+- **The control panel runs without a sandbox**, unlike the dictation window. This is inherited from upstream. There is also no content security policy.
+- **Some helper programs are downloaded, and their checksums are not verified.** `nircmd.exe` always comes from nirsoft.net. Local builds without a C compiler use `windows-key-listener.exe` and `windows-fast-paste.exe` from the OpenWhispr releases. Builds made by GitHub Actions compile these two from this repository.
 - **Builds are not signed**, so Windows shows a warning during installation.
