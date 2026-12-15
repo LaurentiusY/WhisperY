@@ -1,22 +1,22 @@
 # WhisperY
 
-A personal desktop dictation app for Windows. Press a hotkey, speak, release — your words are transcribed and pasted wherever your cursor is.
+A personal dictation app for Windows. Press a hotkey, speak, press it again: your words are transcribed and pasted at your cursor.
 
-Powered by any OpenAI-compatible transcription API (OpenAI Whisper, local endpoints, etc.). No local model downloads, no AI agent, no accounts — just hotkey → voice → text.
-
----
+Transcription runs on the OpenAI API or on any server that speaks the same protocol. WhisperY has no accounts, no AI agent and no built-in speech model.
 
 ## Features
 
-- **Global hotkey dictation** — tap-to-talk or push-to-talk, works in any app
-- **OpenAI-compatible API** — point it at `api.openai.com/v1` or any compatible endpoint
-- **Auto-paste** — transcribed text is pasted directly at your cursor
-- **Transcription history** — browse and search past recordings locally via SQLite
-- **Custom dictionary** — hint words and names to the transcription model
-- **Language selection** — 58 languages or auto-detect
-- **Dark / light theme**
+- **Global hotkey**: works in any app, as tap-to-toggle or hold-to-talk
+- **OpenAI or your own endpoint**: including a server on your own machine or network
+- **Auto-paste**: at the cursor, with the previous clipboard content restored afterwards
+- **History**: searchable, stored locally, with retry from the saved recording
+- **Custom dictionary**: names and terms the model should recognise
+- **About 60 spoken languages**, or automatic detection
+- **Interface in 10 languages**, with light and dark themes
 
 ## Quick start
+
+Requires **Node.js 24 or newer**.
 
 ```bash
 git clone https://github.com/LaurentiusY/WhisperY.git
@@ -25,51 +25,64 @@ npm install
 npm run dev
 ```
 
-Requires **Node.js 24+**.
+The first launch asks for two things:
 
-On first launch, the onboarding wizard will ask for:
-1. Your transcription API base URL (e.g. `https://api.openai.com/v1`)
-2. Your API key
-3. The model name (e.g. `whisper-1`)
-4. Your preferred hotkey
+1. A transcription provider (OpenAI or Custom), its API key and a model
+2. A hotkey, and whether to tap or hold it
 
-## Building
+The default hotkey on Windows is `Ctrl+Win`. Press `Esc` while recording to cancel.
+
+## Settings
+
+| Section | What is there |
+|---------|---------------|
+| Preferences | Theme, languages, sounds, clipboard, floating icon, startup, microphone, history limit |
+| Hotkeys | Dictation hotkey, tap or hold |
+| Speech-to-Text | Provider, API key, endpoint, model |
+| System | Debug logging, reset app data |
+
+History keeps the 10 most recent entries by default. Older entries **and their recordings** are deleted permanently. Recordings are also deleted after 30 days.
+
+## Using your own server
+
+Choose **Custom** under Speech-to-Text and enter the base URL, for example `http://localhost:8000/v1`. WhisperY sends an OpenAI-style request to `<base URL>/audio/transcriptions`. The API key is optional.
+
+Plain `http://` works only for private addresses: localhost, the usual LAN ranges and `.local` names. Any other server needs `https://`.
+
+> **Careful:** if a custom URL is invalid, or is a public `http://` address, the app does not show an error. It sends the recording and the custom API key to `api.openai.com` instead.
+
+## Where data is stored
+
+In `%APPDATA%\WhisperY`:
+
+| Item | Content |
+|------|---------|
+| `transcriptions.db` | History and dictionary |
+| `audio\` | Recordings |
+| `.env` | API keys, hotkey and startup settings, in plain text |
+| `logs\` | Debug logs, only when debug logging is on |
+
+Other settings live in the app's local storage in the same folder. `npm run dev` uses `%APPDATA%\WhisperY-development`, so it never touches your real data.
+
+## Building and releasing
 
 ```bash
-# Windows installer + portable zip
 npm run build:win
 ```
 
-The output goes to `dist/`. Unsigned builds work without any code-signing certificate.
+This writes an unsigned installer, a portable version and a zip to `dist/`.
 
-## Configuration
+> Remove or empty the `.env` file in the project folder before building. If it exists, it is packed into the installer, including any API key in it.
 
-All settings are in the app's Settings page. Key fields:
+Pushing a version tag such as `v1.0.4` makes GitHub Actions build the app and upload it to a draft release. Set the same version in `package.json` first.
 
-| Setting | Description |
-|---------|-------------|
-| API Base URL | Any OpenAI-compatible endpoint |
-| API Key | Your API key for that endpoint |
-| Model | Transcription model name (e.g. `whisper-1`) |
-| Language | Target language or auto-detect |
-| Hotkey | Global hotkey to start/stop recording |
-| Custom Dictionary | Words/names to bias the model toward |
+## More documentation
 
-## Releasing
-
-Push a version tag to trigger the CI build:
-
-```bash
-git tag v1.0.1
-git push origin v1.0.1
-```
-
-GitHub Actions builds the Windows installer and uploads it to a draft release.
+- [TROUBLESHOOTING.md](TROUBLESHOOTING.md): common problems
+- [DEBUG.md](DEBUG.md): debug logs
+- [SECURITY.md](SECURITY.md): how keys and recordings are handled
+- [CLAUDE.md](CLAUDE.md): code structure and conventions
 
 ## Credits
 
-WhisperY is a personal fork of [OpenWhispr](https://github.com/OpenWhispr/openwhispr), stripped down to the core dictation pipeline. Original project by the OpenWhispr team, MIT licensed.
-
-## License
-
-MIT
+WhisperY is a personal fork of [OpenWhispr](https://github.com/OpenWhispr/openwhispr), reduced to the core dictation pipeline. MIT licensed, like the original.

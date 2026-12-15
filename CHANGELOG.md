@@ -1,11 +1,56 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
-
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+WhisperY is a fork of OpenWhispr 1.6.11 with its own version numbers, starting at 1.0.0.
 
 ## [Unreleased]
+
+### Added
+
+- Transcription requests can be cancelled, and time out after 60 seconds plus the length of the recording
+- `npm test`, with tests for the IPC contract, database, settings file, translations, retry and time limits
+
+### Changed
+
+- User-visible text says WhisperY instead of OpenWhispr
+- The microphone is released as soon as recording stops, not after transcription
+- Documentation describes WhisperY instead of the upstream app
+
+### Fixed
+
+- Retrying a failed transcription from the history works again
+- Cancelling a recording releases the audio level monitor
+- The API key for a custom endpoint is saved to `.env`, and line breaks in pasted keys no longer damage that file
+- The debug logging switch survives later settings changes
+- Missing translations: startup error dialog, history limit, relative times in search, model descriptions
+- `npm run clean` deletes WhisperY's development database instead of the one of OpenWhispr
+
+### Removed
+
+- Transcription preview
+- Support menu and links to upstream contacts
+- Code, scripts, dependencies, translations and database tables left over from removed upstream features. Extra tables in existing databases are left untouched
+
+## [1.0.3] - 2026-04-27
+
+- The history limit now deletes older transcriptions, and the model cache settings are gone
+
+## [1.0.2] - 2026-04-27
+
+- Faster startup
+
+## [1.0.1] - 2026-04-27
+
+- Removed the automatic updater
+
+## [1.0.0] - 2026-04-26
+
+- First WhisperY version: reduced OpenWhispr to dictation through OpenAI-compatible transcription APIs
+
+---
+
+# Upstream history (OpenWhispr)
+
+Everything below was written for OpenWhispr, before the fork. Many of these features no longer exist.
 
 ## [1.6.11] - 2026-04-22
 

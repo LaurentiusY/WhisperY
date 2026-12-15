@@ -1,55 +1,29 @@
-# Security Policy
+# Security notes
 
-## Supported Versions
+WhisperY is a personal project for private use. This page describes how it handles sensitive data and which weaknesses are known.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 1.6.x   | :white_check_mark: |
-| < 1.6   | :x:                |
+## What leaves the computer
 
-## Reporting a Vulnerability
+- **Recordings** are sent to the selected transcription server, together with the model, the language and the custom dictionary. Silent recordings are not sent.
+- Nothing else is sent: there is no telemetry, no account and no update check.
 
-**Please do not open public issues for security vulnerabilities.**
+## What is stored locally
 
-Use [GitHub's private vulnerability reporting](https://github.com/OpenWhispr/openwhispr/security/advisories/new)
-to submit a report. You can also email security@openwhispr.com.
+Everything is in `%APPDATA%\WhisperY` and is readable by any program running under the same Windows account.
 
-We will acknowledge your report within **48 hours** and aim to release a fix
-within **7 days** for critical issues.
+- **API keys** are stored in plain text, in `.env` and in the app's local storage
+- **History and recordings** are not encrypted
+- **Debug logs**, when turned on, contain transcribed text and the first 8 characters of the API key
 
-## Scope
+## Protections in place
 
-The following are in scope:
+- The windows use context isolation and have no Node.js access. They reach the main process only through the functions listed in `preload.js`.
+- Plain `http://` is accepted only for private network addresses.
 
-- Remote code execution via crafted audio files or transcription output
-- Privilege escalation through native binaries (key listeners, paste helpers)
-- Credential exposure (API keys, OAuth tokens, database credentials)
-- Cross-site scripting (XSS) in the Electron renderer
-- Insecure IPC between main and renderer processes
-- Supply chain attacks via dependencies or native compilation
+## Known weaknesses
 
-Out of scope:
-
-- Issues requiring physical access to an already-unlocked machine
-- Denial of service against the local application
-- Social engineering
-
-## Security Model
-
-- **Local-first audio processing** — Audio is transcribed on-device using
-  whisper.cpp or nvidia parakeet. Recordings are not sent to external servers unless explicitly
-  configured by the user.
-- **Credential storage** — API keys provided by users (BYOK) are stored in
-  plaintext in the app's `userData` directory (`.env` file and Electron
-  `localStorage`). They are readable by any process running as the current OS
-  user. Migrating to Electron's `safeStorage` API for platform-native
-  encryption is tracked in [#532](https://github.com/OpenWhispr/openwhispr/issues/532).
-- **Native binaries** — Platform-specific helpers (key listeners, paste
-  utilities) are compiled from source during the build process.
-- **Context isolation** — The Electron renderer runs with context isolation
-  enabled and a restricted preload bridge.
-
-## Disclosure Policy
-
-We follow coordinated disclosure. Once a fix is released, we will credit
-reporters in the changelog (unless they prefer to remain anonymous).
+- **A rejected custom URL falls back to OpenAI.** The recording and the custom API key are then sent to `api.openai.com` without a visible error.
+- **The control panel runs with `webSecurity: false` and without a sandbox.** This is inherited from upstream and probably no longer needed: the dictation window sends the same kind of request without it. There is also no content security policy.
+- **`.env` in the project folder is packed into builds.** Empty it before building an installer for someone else.
+- **Helper programs may come from upstream.** Builds made by GitHub Actions, and local builds without a C compiler, use `windows-key-listener.exe` and `windows-fast-paste.exe` from the OpenWhispr releases. `nircmd.exe` always comes from nirsoft.net. Checksums are not verified.
+- **Builds are not signed**, so Windows shows a warning during installation.

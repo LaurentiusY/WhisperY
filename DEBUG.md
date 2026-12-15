@@ -1,79 +1,39 @@
-# Debug Mode
+# Debug logging
 
-Enable verbose logging to diagnose issues like "no audio detected" or transcription failures.
+Debug logging is off by default.
 
-## Enable Debug Logging
+> **Logs contain private data:** the full transcribed text, and the first 8 characters of the API key. Check a log before sharing it.
 
-### Option 1: Command Line
-```bash
-# macOS
-/Applications/OpenWhispr.app/Contents/MacOS/OpenWhispr --log-level=debug
+## Turning it on
 
-# Windows
-OpenWhispr.exe --log-level=debug
-```
+Use Settings → System → Debug mode. It takes effect at once and stays on after a restart.
 
-### Option 2: Environment File
-Add to your `.env` file and restart:
-```
-OPENWHISPR_LOG_LEVEL=debug
-```
+If the app does not start properly, use one of these instead:
 
-**Env file locations:**
-- macOS: `~/Library/Application Support/OpenWhispr/.env`
-- Windows: `%APPDATA%\OpenWhispr\.env`
-- Linux: `~/.config/OpenWhispr/.env`
+- Start it with `WhisperY.exe --log-level=debug`. This applies to that run only.
+- Add `OPENWHISPR_LOG_LEVEL=debug` to `%APPDATA%\WhisperY\.env` and restart. The variable still has its upstream name.
 
-## Log File Locations
+Valid levels are `trace`, `debug`, `info`, `warn`, `error` and `fatal`.
 
-- **macOS**: `~/Library/Application Support/OpenWhispr/logs/debug-*.log`
-- **Windows**: `%APPDATA%\OpenWhispr\logs\debug-*.log`
-- **Linux**: `~/.config/OpenWhispr/logs/debug-*.log`
+## Where the logs are
 
-## What Gets Logged
+`%APPDATA%\WhisperY\logs\debug-<time>.log`, one file per run. When running from source, look in `%APPDATA%\WhisperY-development\logs`. Old logs are not deleted automatically.
 
-| Stage | Details |
-|-------|---------|
-| FFmpeg | Path resolution, permissions, ASAR unpacking |
-| Audio Recording | Permission requests, chunk sizes, audio levels |
-| Audio Processing | File creation, Whisper command, process output |
-| IPC | Messages between renderer and main process |
-| Agent Mode | Streaming responses, conversation management, model selection |
-| Meeting Detection | Process monitoring, audio activity, calendar event matching |
-| Meeting Transcription | WebSocket connection, Realtime API session, audio buffering |
-| Google Calendar | OAuth flow, token refresh, event sync |
-| Media Control | Pause/resume events, player detection (MediaRemote/GSMTC/MPRIS2) |
-| Audio Storage | File retention, cleanup cycles, storage usage |
+## What to look for
 
-## Common Issues
+| Scope or prefix | Covers |
+|-----------------|--------|
+| `[audio]` | Microphone choice, recording start and stop, silence check |
+| `[transcription]` | Endpoint, model, request and response |
+| `[performance]` | Duration of each run, cancelled runs |
+| `[audio-storage]` | Saving and deleting recordings |
+| `[database]` | History and dictionary |
+| `[settings]` | Settings that could not be saved or synchronised |
+| `[HotkeyManager]`, `[Push-to-Talk]` | Hotkey registration and the native key listener |
 
-### "No Audio Detected"
-Look for:
-- `maxLevel < 0.01` → Audio too quiet
-- `Audio appears to be silent` → Microphone issue
-- `FFmpeg not available` → Path resolution failed
+Useful messages:
 
-### Transcription Fails
-Look for:
-- `Whisper stderr:` → whisper.cpp/FFmpeg errors
-- `Process closed with code: [non-zero]` → Process failure
-- `Failed to parse Whisper output` → Invalid JSON
-
-### Permission Issues
-Look for:
-- `Microphone Access Denied`
-- `isExecutable: false` → FFmpeg permission issue
-
-## Sharing Logs
-
-When reporting issues:
-1. Enable debug mode and reproduce the issue
-2. Locate the log file
-3. Redact any sensitive information
-4. Include relevant log sections in your issue report
-
-## Disable Debug Mode
-
-Debug mode is off by default. To ensure it's disabled:
-- Remove `--log-level=debug` from command
-- Remove `OPENWHISPR_LOG_LEVEL` from `.env`
+- `Speech gate skipped transcription`: the recording was silent, so no request was made
+- `STT endpoint resolved`: the address that is really used
+- `HTTPS required, falling back to default`: the custom URL was rejected and OpenAI is used instead
+- `Transcription API error response`: the server's own error text

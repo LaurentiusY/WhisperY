@@ -1,709 +1,96 @@
-# OpenWhispr Technical Reference for AI Assistants
+# WhisperY: notes for AI assistants
 
-This document provides comprehensive technical details about the OpenWhispr project architecture for AI assistants working on the codebase.
+WhisperY is a private-use Windows dictation app built with Electron. It was forked from OpenWhispr 1.6.11 and reduced to one job: hotkey → record → send to a transcription API → paste → keep in history.
 
-## Project Overview
+Upstream features such as local models, AI agents, notes, meetings, calendar, accounts, sync and auto-update have been removed. Do not bring them back or assume that they exist. `README.md` covers features and data locations, `SECURITY.md` the known weaknesses.
 
-OpenWhispr is an Electron-based desktop dictation application that uses whisper.cpp for speech-to-text transcription. It supports both local (privacy-focused) and cloud (OpenAI API) processing modes.
+## Commands
 
-## Architecture Overview
+| Command | Purpose |
+|---------|---------|
+| `npm install` | Needs Node 24+ (enforced). Update the lockfile with Node 24, which CI uses |
+| `npm run dev` | Vite dev server on port 5183 plus Electron |
+| `npm test` | Unit tests (`node:test`). They need no `node_modules` and no Electron |
+| `npm run typecheck`, `npm run lint`, `npm run i18n:check` | Static checks |
+| `npm run build:renderer` | Build only the React part into `src/dist` |
+| `npm run build:win` | Installer, portable version and zip in `dist/` |
 
-### Core Technologies
-- **Frontend**: React 19, TypeScript, Tailwind CSS v4, Vite
-- **Desktop Framework**: Electron 41 with context isolation
-- **Database**: better-sqlite3 for local transcription history
-- **UI Components**: shadcn/ui with Radix primitives
-- **Speech Processing**: whisper.cpp + NVIDIA Parakeet (via sherpa-onnx) + OpenAI API
-- **Audio Processing**: FFmpeg (bundled via ffmpeg-static)
-- **Node.js**: 24 (pinned in `.nvmrc` — CI uses Node 24, do NOT regenerate `package-lock.json` with a different major version)
+Run the tests, type check, lint and i18n check before committing. CI runs none of them: `release.yml` only builds, when a `v*.*.*` tag is pushed.
 
-### Key Architectural Decisions
+## Architecture
 
-1. **Dual Window Architecture**:
-   - Main Window: Minimal overlay for dictation (draggable, always on top)
-   - Control Panel: Full settings interface (normal window)
-   - Both use same React codebase with URL-based routing
+There are two windows. Both load the same React bundle, and `src/AppRouter.jsx` picks the view from the URL:
 
-2. **Process Separation**:
-   - Main Process: Electron main, IPC handlers, database operations
-   - Renderer Process: React app with context isolation
-   - Preload Script: Secure bridge between processes
+- **Dictation overlay** (`src/App.jsx`): small, transparent, always on top. It records and transcribes.
+- **Control panel** (`?panel=true`, `src/components/ControlPanel.tsx`): history, dictionary, search, settings and onboarding. It is not created when "start minimized" is on, so never rely on it being there.
 
-3. **Audio Pipeline**:
-   - MediaRecorder API → Blob → ArrayBuffer → IPC → File → whisper.cpp
-   - Automatic cleanup of temporary files after processing
+The main process (`main.js`, `src/helpers/*.js`, CommonJS) owns the windows, hotkeys, clipboard, database and files. The renderer reaches it only through `window.electronAPI`, defined in `preload.js` and typed in `src/types/electron.ts`.
 
-## File Structure and Responsibilities
+### Dictation flow
 
-### Main Process Files
+1. `hotkeyManager.js` or `windowsKeyManager.js` detects the hotkey, and `windowManager.js` sends `toggle-dictation`, `start-dictation` or `stop-dictation` to the overlay.
+2. `src/hooks/useAudioRecording.js` drives `src/helpers/audioManager.js`, which records WebM with `MediaRecorder`. **`audioManager.js` runs in the renderer**, despite being in `helpers/`. So do `localSpeechGate.js`, `speechGateMonitor.js` and `transcriptionDeadline.js`.
+3. `localSpeechGate.js` skips recordings that are silent.
+4. The audio is sent straight from the renderer with `fetch` to `<base>/audio/transcriptions`. The dictionary goes in as `prompt`, cut at 900 characters. With the OpenAI provider, the `gpt-4o*-transcribe` models are streamed.
+5. The text is pasted by `clipboard.js` in the main process. On Windows it tries `windows-fast-paste.exe`, then `nircmd.exe`, then PowerShell.
+6. Text and audio are saved, and the history is pruned to `historyDisplayLimit` (default 10). Failed runs are saved too, so that they can be retried.
 
-- **main.js**: Application entry point, initializes all managers
-- **preload.js**: Exposes safe IPC methods to renderer via window.api
+Cancel and timeout both go through one `AbortController` per run. Retry runs in the control panel with its own `AudioManager` (`src/utils/retryTranscription.ts`).
 
-### Native Resources (resources/)
+### Hotkeys on Windows
 
-- **windows-key-listener.c**: C source for Windows low-level keyboard hook (Push-to-Talk)
-- **windows-mic-listener.c**: C source for WASAPI mic session monitor (event-driven mic detection)
-- **macos-mic-listener.swift**: Swift source for CoreAudio mic property listener (event-driven mic detection)
-- **globe-listener.swift**: Swift source for macOS Globe/Fn key detection
-- **bin/**: Directory for compiled native binaries (whisper-cpp, nircmd, key/mic listeners)
+The default is `Control+Super`. Tap mode with a normal combination uses Electron's `globalShortcut`. Hold mode, modifier-only hotkeys and right-side modifiers need the native `windows-key-listener.exe`.
 
-### Helper Modules (src/helpers/)
+## Where things are
 
-- **audioManager.js**: Handles audio device management
-- **clipboard.js**: Cross-platform clipboard operations
-  - macOS: AppleScript-based paste with accessibility permission check
-  - Windows: PowerShell SendKeys with nircmd.exe fallback
-  - Linux: Native XTest binary + compositor-aware fallbacks (xdotool, wtype, ydotool)
-- **database.js**: SQLite operations for transcription history
-- **debugLogger.js**: Debug logging system with file output
-- **devServerManager.js**: Vite dev server integration
-- **dragManager.js**: Window dragging functionality
-- **environment.js**: Environment variable and OpenAI API management
-- **hotkeyManager.js**: Global hotkey registration and management
-  - Handles platform-specific defaults (GLOBE on macOS, backtick on Windows/Linux)
-  - Auto-fallback to F8/F9 if default hotkey is unavailable
-  - Notifies renderer via IPC when hotkey registration fails
-  - Integrates with GnomeShortcutManager for GNOME Wayland support
-  - Integrates with HyprlandShortcutManager for Hyprland Wayland support
-- **gnomeShortcut.js**: GNOME Wayland global shortcut integration
-  - Uses D-Bus service to receive hotkey toggle commands
-  - Registers shortcuts via gsettings (visible in GNOME Settings → Keyboard → Shortcuts)
-  - Converts Electron hotkey format to GNOME keysym format
-  - Only active on Linux + Wayland + GNOME desktop
-- **hyprlandShortcut.js**: Hyprland Wayland global shortcut integration
-  - Uses D-Bus service to receive hotkey toggle commands (same `com.openwhispr.App` service)
-  - Registers shortcuts via `hyprctl keyword bind` (runtime keybinding)
-  - Converts Electron hotkey format to Hyprland bind format (`MODS, key`)
-  - Only active on Linux + Wayland + Hyprland (detected via `HYPRLAND_INSTANCE_SIGNATURE`)
-- **ipcHandlers.js**: Centralized IPC handler registration
-- **windowsKeyManager.js**: Windows Push-to-Talk support with native key listener
-  - Spawns native `windows-key-listener.exe` binary for low-level keyboard hooks
-  - Supports compound hotkeys (e.g., `Ctrl+Shift+F11`, `CommandOrControl+Space`)
-  - Emits `key-down` and `key-up` events for push-to-talk functionality
-  - Graceful fallback if binary unavailable
-- **meetingDetectionEngine.js**: Orchestrates meeting detection from all sources
-  - Gates notifications during recording (tap-to-talk and push-to-talk)
-  - Post-recording cooldown (2.5s) before showing queued notifications
-  - Priority-based coalescing (process > audio) — one notification, not three
-- **meetingProcessDetector.js**: Detects running meeting apps
-  - macOS: Event-driven via `systemPreferences.subscribeWorkspaceNotification` (zero CPU)
-  - Windows/Linux: Shared `processListCache` polling (30s interval)
-- **audioActivityDetector.js**: Detects microphone usage for unscheduled meetings
-  - macOS: Event-driven via `macos-mic-listener` binary (CoreAudio property listeners)
-  - Windows: Event-driven via `windows-mic-listener.exe` (WASAPI sessions, self-PID exclusion)
-  - Linux: Event-driven via `pactl subscribe` (PulseAudio source-output events)
-  - All platforms: Graceful fallback to polling if native approach fails
-- **processListCache.js**: Shared singleton process list cache (5s TTL, `ps-list` npm)
-- **googleCalendarManager.js**: Google Calendar sync with exponential backoff
-  - 10s socket timeout on API requests
-  - Backoff: 2min → 4min → 8min → cap 30min on consecutive failures
-  - Reset to normal interval on success
-- **menuManager.js**: Application menu management
-- **tray.js**: System tray icon and menu
-- **whisper.js**: Local whisper.cpp integration and model management
-- **parakeet.js**: NVIDIA Parakeet model management via sherpa-onnx
-- **parakeetServer.js**: sherpa-onnx CLI wrapper for transcription
-- **qdrantManager.js**: Qdrant vector DB sidecar process lifecycle (spawn, health check, shutdown)
-- **localEmbeddings.js**: Local text embedding via ONNX Runtime + all-MiniLM-L6-v2 (384-dim vectors)
-- **vectorIndex.js**: Qdrant collection management — upsert, delete, search, batch reindex
-- **windowConfig.js**: Centralized window configuration
-- **windowManager.js**: Window creation and lifecycle management
+| Path | Content |
+|------|---------|
+| `main.js` | Startup, channels (development, staging, production), platform key handling |
+| `src/helpers/ipcHandlers.js` | Almost all IPC handlers. A few are in `main.js` |
+| `src/helpers/database.js` | SQLite: `transcriptions` and `custom_dictionary` |
+| `src/helpers/audioStorage.js` | Recordings as files. Deleted after 30 days |
+| `src/helpers/environment.js` | Reads and writes the `.env` in userData |
+| `src/stores/settingsStore.ts` | All settings (Zustand, saved to localStorage) |
+| `src/stores/transcriptionStore.ts` | History list in the renderer |
+| `src/components/SettingsPage.tsx` | All settings sections |
+| `src/components/TranscriptionModelPicker.tsx` | Providers and models |
+| `src/locales/<lang>/translation.json` | UI texts in 10 languages |
+| `resources/*.c`, `resources/*.swift` | Native helpers, built by `scripts/build-*.js` into `resources/bin/` |
+| `test/helpers/` | Tests |
 
-### React Components (src/components/)
+## Rules that are easy to break
 
-- **App.jsx**: Main dictation interface with recording states
-- **ControlPanel.tsx**: Settings, history, model management UI
-- **OnboardingFlow.tsx**: 8-step first-time setup wizard
-- **SettingsPage.tsx**: Comprehensive settings interface
-- **WhisperModelPicker.tsx**: Model selection and download UI
-- **ui/**: Reusable UI components (buttons, cards, inputs, etc.)
+**IPC.** A new channel needs a handler, an entry in `preload.js` and a type in `src/types/electron.ts`. `ipcContract.test.js` fails if the preload and handlers do not match.
 
-### React Hooks (src/hooks/)
+**Settings.** The store in localStorage is the main copy. Settings that the main process needs before a window exists are also written to `.env`: they go through `environment.js` and must be in `PERSISTED_KEYS`. `.env` lines that are not in that list are kept as they are.
 
-- **useAudioRecording.js**: MediaRecorder API wrapper with error handling
-- **useClipboard.ts**: Clipboard operations hook
-- **useDialogs.ts**: Electron dialog integration
-- **useHotkey.js**: Hotkey state management
-- **useLocalStorage.ts**: Type-safe localStorage wrapper
-- **usePermissions.ts**: System permission checks and settings access
-  - `openMicPrivacySettings()`: Opens OS microphone privacy settings
-  - `openSoundInputSettings()`: Opens OS sound input device settings
-  - `openAccessibilitySettings()`: Opens OS accessibility settings (macOS only)
-- **useSettings.ts**: Application settings management
-- **useWhisper.ts**: Whisper binary availability check
+**UI texts.** Every text uses `t("...")` and needs a key in all 10 locale files. Tests check that every literal key exists. Keys built at run time are not checked. Main process texts use `i18nMain` with the same files. Do not translate WhisperY, OpenAI or model names.
 
-### Services
+**Database.** The app runs against the user's existing database. Only add to the schema, in the existing "add column, ignore duplicates" style. Old databases still contain unused upstream tables. Leave them alone.
 
-- **ReasoningService.ts**: AI processing for agent-addressed commands
-  - Detects when user addresses their named agent
-  - Routes to appropriate AI provider (OpenAI/Anthropic/Gemini)
-  - Removes agent name from final output
-  - Supports GPT-5, Claude 4.6 (Opus/Sonnet/Haiku), and Gemini 3.1 Pro / 3 Flash models
+**User data.** Development uses `%APPDATA%\WhisperY-development` and a separate database file. Never start a packaged build just to test something: it opens the real data in `%APPDATA%\WhisperY`. For automated runs, start Electron with a main script that sets `appData` and `userData` to a temporary folder before it loads `main.js`.
 
-### whisper.cpp Integration
+**Custom endpoints.** `getTranscriptionEndpoint()` falls back to `api.openai.com` without telling the user if the URL is invalid or a public `http://` address. The custom key is then sent there as well.
 
-- **whisper.js**: Native binary wrapper for local transcription
-  - Bundled binaries in `resources/bin/whisper-cpp-{platform}-{arch}`
-  - Falls back to system installation (`brew install whisper-cpp`)
-  - GGML model downloads from HuggingFace
-  - Models stored in `~/.cache/openwhispr/whisper-models/`
+**Secrets.** Do not log full keys or put keys in the project `.env` before a build: `electron-builder.json` packs that file into the installer.
 
-### NVIDIA Parakeet Integration (via sherpa-onnx)
+## Leftover upstream names
 
-- **parakeet.js**: Model management for NVIDIA Parakeet ASR models
-  - Uses sherpa-onnx runtime for cross-platform ONNX inference
-  - Bundled binaries in `resources/bin/sherpa-onnx-{platform}-{arch}`
-  - INT8 quantized models for efficient CPU inference
-  - Models stored in `~/.cache/openwhispr/parakeet-models/`
-  - Server pre-warming on startup when `LOCAL_TRANSCRIPTION_PROVIDER=nvidia` is set
-  - Provider preference persisted to `.env` via `saveAllKeysToEnvFile()` on server start/stop
+These are deliberate. Renaming them needs a migration or changes outside this repository:
 
-- **Available Models**:
-  - `parakeet-tdt-0.6b-v3`: Multilingual (25 languages), ~680MB
+- The variables `OPENWHISPR_LOG_LEVEL`, `OPENWHISPR_CHANNEL` and `OPENWHISPR_DEV_SERVER_PORT`
+- `src/assets/openwhispr.icon`
+- `scripts/download-windows-*.js`, which fetch prebuilt helpers from the OpenWhispr releases. Local builds use them only if no C compiler is available, but `release.yml` always does. **So changes to `resources/windows-*.c` do not reach a GitHub release.** The `build-windows-*.yml` workflows publish to this repository, but nothing downloads from there.
+- The macOS signing identity in `electron-builder.json`, which belongs to upstream. macOS builds cannot be signed with it.
 
-- **Download URLs**: Models from sherpa-onnx ASR models release on GitHub
+macOS and Linux code paths (GNOME, KDE, Hyprland, Globe key) are still there but untested. Change them only when necessary, and say that they were not tested.
 
-### Local Semantic Search (Qdrant + MiniLM)
+## Conventions
 
-Always-on offline semantic search that finds notes by meaning, not just keywords. Used by the AI agent's `search_notes` tool. Qdrant starts automatically on app launch; embedding model auto-downloads on first run if missing.
-
-**Architecture**:
-- **Qdrant sidecar**: Rust binary spawned as child process (`qdrantManager.js`), port 6333–6350
-- **Embedding model**: `all-MiniLM-L6-v2` via ONNX Runtime (`localEmbeddings.js`), 384-dim vectors
-- **Vector index**: Qdrant collection management (`vectorIndex.js`), cosine distance
-- **Hybrid search**: FTS5 + Qdrant in parallel → Reciprocal Rank Fusion (K=60) with 0.3 cosine score threshold
-
-**Pipeline**:
-1. App launches → Qdrant binary starts → collection created. Embedding model auto-downloads if missing (~22MB)
-2. Note create/update/delete → SQLite write → background vector upsert/delete via `_asyncVectorUpsert()`/`_asyncVectorDelete()`
-3. Agent searches → `db-semantic-search-notes` IPC → parallel FTS5 + vector search → RRF merge → ranked results
-
-**Search fallback chain** (in `searchNotesTool.ts`): cloud search → local semantic → FTS5 keyword
-
-**Storage**:
-- Qdrant data: `~/.cache/openwhispr/qdrant-data/`
-- Qdrant binary: `resources/bin/qdrant-{platform}-{arch}` (bundled — downloaded during `prebuild` / `predev`)
-- Embedding model: `~/.cache/openwhispr/embedding-models/all-MiniLM-L6-v2/` (auto-downloaded on first launch)
-
-**Dependencies**: `@qdrant/js-client-rest`, `onnxruntime-node`
-
-**Dev setup**: The Qdrant binary downloads automatically via `predev`/`prestart`. The embedding model auto-downloads on first app launch. To manually download: `npm run download:qdrant` and `npm run download:embedding-model`.
-
-### Build Scripts (scripts/)
-
-- **download-whisper-cpp.js**: Downloads whisper.cpp binaries from GitHub releases
-- **download-llama-server.js**: Downloads llama.cpp server for local LLM inference
-- **download-nircmd.js**: Downloads nircmd.exe for Windows clipboard operations
-- **download-windows-key-listener.js**: Downloads prebuilt Windows key listener binary
-- **download-windows-mic-listener.js**: Downloads prebuilt Windows mic listener binary
-- **download-sherpa-onnx.js**: Downloads sherpa-onnx binaries for Parakeet support
-- **download-qdrant.js**: Downloads Qdrant vector DB binary for local semantic search
-- **download-minilm.js**: Downloads all-MiniLM-L6-v2 ONNX model + tokenizer for local embeddings
-- **build-globe-listener.js**: Compiles macOS Globe key listener from Swift source
-- **build-macos-mic-listener.js**: Compiles macOS mic listener from Swift source
-- **build-windows-key-listener.js**: Compiles Windows key listener (for local development)
-- **run-electron.js**: Development script to launch Electron with proper environment
-- **lib/download-utils.js**: Shared utilities for downloading and extracting files
-  - `fetchLatestRelease(repo, options)`: Fetches latest release from GitHub API
-  - `downloadFile(url, dest)`: Downloads file with progress and retry logic
-  - `extractZip(zipPath, destDir)`: Cross-platform zip extraction
-  - `parseArgs()`: Parses CLI arguments for platform/arch targeting
-  - Supports `GITHUB_TOKEN` for authenticated requests (higher rate limits)
-
-## Key Implementation Details
-
-### 1. FFmpeg Integration
-
-FFmpeg is bundled with the app and doesn't require system installation:
-```javascript
-// FFmpeg is unpacked from ASAR to app.asar.unpacked/node_modules/ffmpeg-static/
-```
-
-### 2. Audio Recording Flow
-
-1. User presses hotkey → MediaRecorder starts
-2. Audio chunks collected in array
-3. User presses hotkey again → Recording stops
-4. Blob created from chunks → Converted to ArrayBuffer
-5. Sent via IPC
-6. Main process writes to temporary file
-7. whisper.cpp processes file → Result sent back
-8. Temporary file deleted
-
-### 3. Local Whisper Models (GGML format)
-
-Models stored in `~/.cache/openwhispr/whisper-models/`:
-- tiny: ~75MB (fastest, lowest quality)
-- base: ~142MB (recommended balance)
-- small: ~466MB (better quality)
-- medium: ~1.5GB (high quality)
-- large: ~3GB (best quality)
-- turbo: ~1.6GB (fast with good quality)
-
-### 4. Database Schema
-
-```sql
-CREATE TABLE transcriptions (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
-  original_text TEXT NOT NULL,
-  processed_text TEXT,
-  is_processed BOOLEAN DEFAULT 0,
-  processing_method TEXT DEFAULT 'none',
-  agent_name TEXT,
-  error TEXT
-);
-```
-
-### 5. Settings Storage
-
-Settings stored in localStorage with these keys:
-- `whisperModel`: Selected Whisper model
-- `useLocalWhisper`: Boolean for local vs cloud
-- `openaiApiKey`: API key (plaintext)
-- `anthropicApiKey`: API key (plaintext)
-- `geminiApiKey`: API key (plaintext)
-- `language`: Selected language code
-- `agentName`: User's custom agent name
-- `reasoningModel`: Selected AI model for processing
-- `reasoningProvider`: AI provider (openai/anthropic/gemini/local)
-- `hotkey`: Custom hotkey configuration
-- `hasCompletedOnboarding`: Onboarding completion flag
-- `customDictionary`: JSON array of words/phrases for improved transcription accuracy
-
-Environment variables persisted to `.env` (via `saveAllKeysToEnvFile()`):
-- `LOCAL_TRANSCRIPTION_PROVIDER`: Transcription engine (`nvidia` for Parakeet)
-- `PARAKEET_MODEL`: Selected Parakeet model name (e.g., `parakeet-tdt-0.6b-v3`)
-
-### 6. Language Support
-
-58 languages supported (see src/utils/languages.ts):
-- Each language has a two-letter code and label
-- "auto" for automatic detection
-- Passed to whisper.cpp via -l parameter
-
-### 7. Agent Naming System
-
-- User names their agent during onboarding (step 6/8)
-- Name stored in localStorage and database
-- ReasoningService detects "Hey [AgentName]" patterns
-- AI processes command and removes agent reference from output
-- Supports multiple AI providers (all models defined in `src/models/modelRegistryData.json`):
-  - **OpenAI** (Responses API):
-    - GPT-5.2 (`gpt-5.2`) - Latest flagship reasoning model
-    - GPT-5 Mini (`gpt-5-mini`) - Fast and cost-efficient
-    - GPT-5 Nano (`gpt-5-nano`) - Ultra-fast, low latency
-    - GPT-4.1 Series (`gpt-4.1`, `gpt-4.1-mini`, `gpt-4.1-nano`) - Strong baseline with 1M context
-  - **Anthropic** (Via IPC bridge to avoid CORS):
-    - Claude Sonnet 4.6 (`claude-sonnet-4-6`) - Balanced performance
-    - Claude Haiku 4.5 (`claude-haiku-4-5`) - Fast with near-frontier intelligence
-    - Claude Opus 4.6 (`claude-opus-4-6`) - Most capable Claude model
-  - **Google Gemini** (Direct API integration):
-    - Gemini 3.1 Pro (`gemini-3.1-pro-preview`) - Most capable Gemini model
-    - Gemini 3 Flash (`gemini-3-flash-preview`) - Ultra-fast, high-capability next-gen model
-    - Gemini 2.5 Flash Lite (`gemini-2.5-flash-lite`) - Lowest latency and cost
-  - **Local**: GGUF models via llama.cpp (Qwen, Llama, Mistral, GPT-OSS)
-
-### 8. Model Registry Architecture
-
-All AI model definitions are centralized in `src/models/modelRegistryData.json` as the single source of truth:
-```json
-{
-  "cloudProviders": [...],   // OpenAI, Anthropic, Gemini API models
-  "localProviders": [...]    // GGUF models with download URLs
-}
-```
-
-**Key files:**
-- `src/models/modelRegistryData.json` - Single source of truth for all models
-- `src/models/ModelRegistry.ts` - TypeScript wrapper with helper methods
-- `src/config/aiProvidersConfig.ts` - Derives AI_MODES from registry
-- `src/utils/languages.ts` - Derives REASONING_PROVIDERS from registry
-- `src/helpers/modelManagerBridge.js` - Handles local model downloads
-
-**Local model features:**
-- Each model has `hfRepo` for direct HuggingFace download URLs
-- `promptTemplate` defines the chat format (ChatML, Llama, Mistral)
-- Download URLs constructed as: `{baseUrl}/{hfRepo}/resolve/main/{fileName}`
-
-### 9. API Integrations and Updates
-
-**OpenAI Responses API (September 2025)**:
-- Migrated from Chat Completions to new Responses API
-- Endpoint: `https://api.openai.com/v1/responses`
-- Simplified request format with `input` array instead of `messages`
-- New response format with `output` array containing typed items
-- Automatic handling of GPT-5 and o-series model requirements
-- No temperature parameter for newer models (GPT-5, o-series)
-
-**Anthropic Integration**:
-- Routes through IPC handler to avoid CORS issues in renderer process
-- Uses main process for API calls with proper error handling
-- Model IDs use alias format (e.g., `claude-sonnet-4-6` not date-suffixed versions)
-
-**Gemini Integration**:
-- Direct API calls from renderer process
-- Increased token limits for Gemini 3.1 Pro (2000 minimum)
-- Proper handling of thinking process in responses
-- Error handling for MAX_TOKENS finish reason
-
-**API Key Persistence**:
-- All API keys now properly persist to `.env` file
-- Keys stored in environment variables and reloaded on app start
-- Centralized `saveAllKeysToEnvFile()` method ensures consistency
-
-### 10. System Settings Integration
-
-The app can open OS-level settings for microphone permissions, sound input selection, and accessibility:
-
-**IPC Handlers** (in `ipcHandlers.js`):
-- `open-microphone-settings`: Opens microphone privacy settings
-- `open-sound-input-settings`: Opens sound/audio input device settings
-- `open-accessibility-settings`: Opens accessibility privacy settings (macOS only)
-
-**Platform-specific URLs**:
-| Platform | Microphone Privacy | Sound Input | Accessibility |
-|----------|-------------------|-------------|---------------|
-| macOS | `x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone` | `x-apple.systempreferences:com.apple.preference.sound?input` | `x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility` |
-| Windows | `ms-settings:privacy-microphone` | `ms-settings:sound` | N/A |
-| Linux | Manual (no URL scheme) | Manual (e.g., pavucontrol) | N/A |
-
-**UI Component** (`MicPermissionWarning.tsx`):
-- Shows platform-appropriate buttons and messages
-- Linux only shows "Open Sound Settings" (no separate privacy settings)
-- macOS/Windows show both sound and privacy buttons
-
-### 11. Debug Mode
-
-Enable with `--log-level=debug` or `OPENWHISPR_LOG_LEVEL=debug` (can be set in `.env`):
-- Logs saved to platform-specific app data directory
-- Comprehensive logging of audio pipeline
-- FFmpeg path resolution details
-- Audio level analysis
-- Complete reasoning pipeline debugging with stage-by-stage logging
-
-### 12. Windows Push-to-Talk
-
-Native Windows support for true push-to-talk functionality using low-level keyboard hooks:
-
-**Architecture**:
-- `resources/windows-key-listener.c`: Native C program using Windows `SetWindowsHookEx` for keyboard hooks
-- `src/helpers/windowsKeyManager.js`: Node.js wrapper that spawns and manages the native binary
-- Binary outputs `KEY_DOWN` and `KEY_UP` to stdout when target key is pressed/released
-
-**Compound Hotkey Support**:
-- Parses hotkey strings like `CommandOrControl+Shift+F11`
-- Maps modifiers: `CommandOrControl`/`Ctrl` → VK_CONTROL, `Alt`/`Option` → VK_MENU, `Shift` → VK_SHIFT
-- Verifies all required modifiers are held before emitting key events
-
-**Binary Distribution**:
-- Prebuilt binary downloaded from GitHub releases (`windows-key-listener-v*` tags)
-- Download script: `scripts/download-windows-key-listener.js`
-- CI workflow: `.github/workflows/build-windows-key-listener.yml`
-- Fallback to tap mode if binary unavailable
-
-**IPC Events**:
-- `windows-key-listener:key-down`: Fired when hotkey pressed (start recording)
-- `windows-key-listener:key-up`: Fired when hotkey released (stop recording)
-
-### 13. Custom Dictionary
-
-Improve transcription accuracy for specific words, names, or technical terms:
-
-**How it works**:
-- User adds words/phrases through Settings → Custom Dictionary
-- Words stored as JSON array in localStorage (`customDictionary` key)
-- On transcription, words are joined and passed as `prompt` parameter to Whisper
-- Works with both local whisper.cpp and cloud OpenAI Whisper API
-
-**Implementation**:
-- `src/hooks/useSettings.ts`: Manages `customDictionary` state
-- `src/components/SettingsPage.tsx`: UI for adding/removing dictionary words
-- `src/helpers/audioManager.js`: Reads dictionary and adds to transcription options
-- `src/helpers/whisperServer.js`: Includes dictionary as `prompt` in API request
-
-**Whisper Prompt Parameter**:
-- Whisper uses the prompt as context/hints for transcription
-- Words in the prompt are more likely to be recognized correctly
-- Useful for: uncommon names, technical jargon, brand names, domain-specific terms
-
-### 14. GNOME Wayland Global Hotkeys
-
-On GNOME Wayland, Electron's `globalShortcut` API doesn't work due to Wayland's security model. OpenWhispr uses native GNOME shortcuts:
-
-**Architecture**:
-1. `main.js` enables `GlobalShortcutsPortal` feature flag for Wayland
-2. `hotkeyManager.js` detects GNOME + Wayland and initializes `GnomeShortcutManager`
-3. `gnomeShortcut.js` creates D-Bus service at `com.openwhispr.App`
-4. Shortcuts registered via `gsettings` as custom GNOME keybindings
-5. GNOME triggers `dbus-send` command which calls the D-Bus `Toggle()` method
-
-**Key Constants**:
-- D-Bus service: `com.openwhispr.App`
-- D-Bus path: `/com/openwhispr/App`
-- gsettings path: `/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/openwhispr/`
-
-**IPC Integration**:
-- `get-hotkey-mode-info`: Returns `{ isUsingGnome, isUsingHyprland, isUsingNativeShortcut }` to renderer
-- UI hides activation mode selector when `isUsingNativeShortcut` is true
-- Forces tap-to-talk mode (push-to-talk not supported)
-
-**Hotkey Format Conversion**:
-- Electron format: `Alt+R`, `CommandOrControl+Shift+Space`
-- GNOME format: `<Alt>r`, `<Control><Shift>space`
-- Backtick (`) → `grave` in GNOME keysym format
-
-### 15. Hyprland Wayland Global Hotkeys
-
-On Hyprland (wlroots Wayland compositor), Electron's `globalShortcut` API and the `GlobalShortcutsPortal` feature don't work reliably. OpenWhispr uses native Hyprland keybindings:
-
-**Architecture**:
-1. `main.js` enables `GlobalShortcutsPortal` feature flag for Wayland (fallback)
-2. `hotkeyManager.js` detects Hyprland + Wayland and initializes `HyprlandShortcutManager`
-3. `hyprlandShortcut.js` creates D-Bus service at `com.openwhispr.App` (same as GNOME)
-4. Shortcuts registered via `hyprctl keyword bind` (runtime keybinding)
-5. Hyprland triggers `dbus-send` command which calls the D-Bus `Toggle()` method
-
-**Detection**:
-- Primary: `HYPRLAND_INSTANCE_SIGNATURE` environment variable (set by Hyprland)
-- Fallback: `XDG_CURRENT_DESKTOP` contains "hyprland"
-
-**Hotkey Format Conversion**:
-- Electron format: `Alt+R`, `CommandOrControl+Shift+Space`
-- Hyprland format: `ALT, R`, `CTRL SHIFT, space`
-- Modifier-only combos (e.g., `Control+Super`) → `CTRL, Super_L`
-
-**Bind/Unbind Commands**:
-- Register: `hyprctl keyword bind "ALT, R, exec, dbus-send --session ..."`
-- Unregister: `hyprctl keyword unbind "ALT, R"`
-- Bindings are ephemeral (don't survive Hyprland restart) but re-registered on app startup
-
-**Limitations**:
-- Push-to-talk not supported (Hyprland `bind` fires a single exec, not key-down/key-up)
-- Requires `hyprctl` on PATH (ships with Hyprland)
-
-### 16. Meeting Detection (Event-Driven)
-
-Detects meetings via three independent sources, orchestrated by `MeetingDetectionEngine`:
-
-**Architecture**:
-- `MeetingDetectionEngine` listens to events from `MeetingProcessDetector` and `AudioActivityDetector`
-- `GoogleCalendarManager` provides calendar context (imminent events, active meetings)
-- All three sources feed into a unified notification pipeline
-
-**Process Detection** (known meeting apps — Zoom, Teams, Webex, FaceTime):
-- macOS: `systemPreferences.subscribeWorkspaceNotification` — zero CPU, instant detection
-- Windows/Linux: `processListCache` shared polling (30s interval, `ps-list` npm)
-
-**Microphone Detection** (unscheduled/browser meetings like Google Meet):
-- macOS: `macos-mic-listener` binary — CoreAudio `kAudioDevicePropertyDeviceIsRunningSomewhere` property listeners with hot-plug support
-- Windows: `windows-mic-listener.exe` — WASAPI `IAudioSessionManager2` session monitoring, `--exclude-pid` for self-mic exclusion
-- Linux: `pactl subscribe` — PulseAudio source-output events
-- All platforms: Graceful fallback to polling if native binary/command unavailable
-
-**UX Rules**:
-- During recording (tap-to-talk or push-to-talk): ALL notifications suppressed
-- After recording: 2.5s cooldown before showing queued notifications
-- Multiple signals coalesced: process > audio priority, one notification shown
-- Calendar-aware: if imminent calendar event exists, notification shows event name
-- Active calendar meeting recording: all detections suppressed
-
-**Binary Distribution**:
-- macOS: Compiled from Swift source via `scripts/build-macos-mic-listener.js` during `compile:native`
-- Windows: Prebuilt binary downloaded via `scripts/download-windows-mic-listener.js` during `prebuild:win`
-- CI workflow: `.github/workflows/build-windows-mic-listener.yml` auto-builds on push to main
-
-**Calendar Sync Resilience**:
-- 10s socket timeout on all Google Calendar API requests
-- Exponential backoff on consecutive failures: 2min → 4min → 8min → cap 30min
-- Reset to normal 2min interval on any successful sync
-
-## Development Guidelines
-
-### Internationalization (i18n) — REQUIRED
-
-All user-facing strings **must** use the i18n system. Never hardcode UI text in components.
-
-**Setup**: react-i18next (v15) with i18next (v25). Translation files in `src/locales/{lang}/translation.json`.
-
-**Supported languages**: en, es, fr, de, pt, it, ru, zh-CN, zh-TW
-
-**How to use**:
-```tsx
-import { useTranslation } from "react-i18next";
-
-const { t } = useTranslation();
-// Simple: t("notes.list.title")
-// With interpolation: t("notes.upload.using", { model: "Whisper" })
-```
-
-**Rules**:
-1. Every new UI string must have a translation key in `en/translation.json` and all other language files
-2. Use `useTranslation()` hook in components and hooks
-3. Keep `{{variable}}` interpolation syntax for dynamic values
-4. Do NOT translate: brand names (OpenWhispr, Pro), technical terms (Markdown, Signal ID), format names (MP3, WAV), AI system prompts
-5. Group keys by feature area (e.g., `notes.editor.*`, `referral.toasts.*`)
-
-### Adding New Features
-
-1. **New IPC Channel**: Add to both ipcHandlers.js and preload.js
-2. **New Setting**: Update useSettings.ts and SettingsPage.tsx
-3. **New UI Component**: Follow shadcn/ui patterns in src/components/ui
-4. **New Manager**: Create in src/helpers/, initialize in main.js
-5. **New UI Strings**: Add translation keys to all 10 language files (see i18n section above)
-6. **New Sidecar Binary**: Add download script in `scripts/`, add to `prebuild*` scripts in package.json, add manager in `src/helpers/`, initialize in `main.js`, shutdown in `will-quit` handler
-
-### Testing Checklist
-
-- [ ] Test both local and cloud processing modes
-- [ ] Verify hotkey works globally
-- [ ] Check clipboard pasting on all platforms
-- [ ] Test with different audio input devices
-- [ ] Verify whisper.cpp binary detection
-- [ ] Test all Whisper models
-- [ ] Check agent naming functionality
-- [ ] Test custom dictionary with uncommon words
-- [ ] Verify Windows Push-to-Talk with compound hotkeys
-- [ ] Test GNOME Wayland hotkeys (if on GNOME + Wayland)
-- [ ] Test Hyprland Wayland hotkeys (if on Hyprland + Wayland)
-- [ ] Verify activation mode selector is hidden on GNOME Wayland and Hyprland Wayland
-- [ ] Verify meeting detection works with event-driven mode (check debug logs for "event-driven")
-- [ ] Test meeting notification suppression during recording
-- [ ] Test post-recording cooldown (notifications shouldn't flash immediately)
-- [ ] Create a note about "quarterly revenue projections", search via agent for "financial forecast" — should match semantically
-- [ ] Verify Qdrant starts on app launch (check debug logs for "qdrant started successfully")
-- [ ] Kill Qdrant process manually — verify FTS5 keyword search still works as fallback
-
-### Common Issues and Solutions
-
-1. **No Audio Detected**:
-   - Check FFmpeg path resolution
-   - Verify microphone permissions
-   - Check audio levels in debug logs
-
-2. **Transcription Fails**:
-   - Ensure whisper.cpp binary is available
-   - Check model is downloaded
-   - Check temporary file creation
-   - Verify FFmpeg is executable
-
-3. **Clipboard Not Working**:
-   - macOS: Check accessibility permissions (required for AppleScript paste)
-   - Linux: Native `linux-fast-paste` binary (XTest) is tried first, works for X11 and XWayland apps
-     - X11: xdotool fallback if native binary unavailable
-     - GNOME/KDE Wayland: xdotool (XWayland apps) → ydotool (requires ydotoold daemon)
-     - wlroots Wayland (Sway, Hyprland): wtype → xdotool → ydotool
-   - Windows: PowerShell SendKeys (built-in) or nircmd.exe (bundled)
-
-4. **Build Issues**:
-   - Use `npm run pack` for unsigned builds (CSC_IDENTITY_AUTO_DISCOVERY=false)
-   - Signing requires Apple Developer account
-   - ASAR unpacking needed for FFmpeg
-   - Run `npm run download:whisper-cpp` before packaging (current platform)
-   - Use `npm run download:whisper-cpp:all` for multi-platform packaging
-   - afterSign.js automatically skips signing when CSC_IDENTITY_AUTO_DISCOVERY=false
-   - **Lockfile**: Always use Node 24 when running `npm install` (matches CI). If your local Node version differs, use `nvm exec 24 npm install`. Running `npm install` with a different major version will produce an incompatible `package-lock.json` that breaks `npm ci` in CI.
-
-5. **Windows Push-to-Talk Binary**:
-   - Prebuilt binary downloaded automatically on Windows during build
-   - If download fails, push-to-talk falls back to tap mode
-   - To compile locally: install Visual Studio Build Tools or MinGW-w64
-   - CI workflow (`.github/workflows/build-windows-key-listener.yml`) auto-builds on push to main
-
-6. **Meeting Detection Not Working**:
-   - Check debug logs for "event-driven" vs "polling" mode
-   - macOS: Verify `macos-mic-listener` binary exists in `resources/bin/` (compiled during `npm run compile:native`)
-   - Windows: Verify `windows-mic-listener.exe` exists in `resources/bin/` (downloaded during `prebuild:win`)
-   - Linux: Verify `pactl` is installed (`pulseaudio-utils` or `pipewire-pulse` package)
-   - If event-driven binary is missing, detection falls back to polling automatically
-
-7. **Local Semantic Search Not Working**:
-   - Qdrant binary should be in `resources/bin/qdrant-{platform}-{arch}` (auto-downloaded during `predev`/`prebuild`)
-   - Embedding model should be in `~/.cache/openwhispr/embedding-models/all-MiniLM-L6-v2/model.onnx` (auto-downloaded on first app launch)
-   - Run `npm run download:qdrant` and `npm run download:embedding-model` manually if missing
-   - Check debug logs for "qdrant" entries (port, health check, errors)
-   - If Qdrant fails to start, search still works via FTS5 keyword fallback
-   - Semantic search is only available through the AI agent's `search_notes` tool, not the manual search UI
-
-### Platform-Specific Notes
-
-**macOS**:
-- Requires accessibility permissions for clipboard (auto-paste)
-- Requires microphone permission (prompted by system)
-- Uses AppleScript for reliable pasting
-- Notarization needed for distribution
-- Shows in dock with indicator dot when running (LSUIElement: false)
-- whisper.cpp bundled for both arm64 and x64
-- System settings accessible via `x-apple.systempreferences:` URL scheme
-
-**Windows**:
-- No special accessibility permissions needed
-- Microphone privacy settings at `ms-settings:privacy-microphone`
-- Sound settings at `ms-settings:sound`
-- NSIS installer for distribution
-- whisper.cpp bundled for x64
-- **Push-to-Talk**: Native key listener binary (`windows-key-listener.exe`) enables true push-to-talk
-  - Uses Windows Low-Level Keyboard Hook (`WH_KEYBOARD_LL`)
-  - Supports compound hotkeys (e.g., `Ctrl+Shift+F11`)
-  - Prebuilt binary auto-downloaded from GitHub releases
-  - Falls back to tap mode if unavailable
-
-**Linux**:
-- Multiple package manager support
-- Standard XDG directories
-- AppImage for distribution
-- whisper.cpp bundled for x64
-- No standardized URL scheme for system settings (user must open manually)
-- Privacy settings button hidden in UI (not applicable on Linux)
-- Recommend `pavucontrol` for audio device management
-- **Clipboard paste tools** (at least one required for auto-paste):
-  - **X11**: `xdotool` (recommended)
-  - **Wayland** (non-GNOME): `wtype` (requires virtual keyboard protocol) or `xdotool` (works via XWayland, recommended for Electron apps)
-  - **GNOME Wayland**: `xdotool` for XWayland apps only (native Wayland apps require manual paste)
-  - Terminal detection: Auto-detects terminal emulators and uses Ctrl+Shift+V
-  - Fallback: Text copied to clipboard with manual paste instructions
-- **GNOME Wayland global hotkeys**:
-  - Uses native GNOME shortcuts via D-Bus and gsettings (no special permissions needed)
-  - Hotkeys visible in GNOME Settings → Keyboard → Shortcuts → Custom
-  - Default hotkey: `Alt+R` (backtick not supported)
-  - Push-to-talk unavailable (GNOME shortcuts only fire single toggle event)
-  - Falls back to X11/globalShortcut if GNOME integration fails
-  - `dbus-next` npm package used for D-Bus communication
-
-## Code Style and Conventions
-
-- Use TypeScript for new React components
-- Follow existing patterns in helpers/
-- Descriptive error messages for users
-- Comprehensive debug logging
-- Clean up resources (files, listeners)
-- Handle edge cases gracefully
-
-## Performance Considerations
-
-- Whisper model size vs speed tradeoff
-- Audio blob size limits for IPC (10MB)
-- Temporary file cleanup
-- Memory usage with large models
-- Process timeout protection (5 minutes)
-- Meeting detection uses event-driven OS APIs (near-zero CPU) with polling fallback
-- Process list cache shared between detectors to avoid duplicate `tasklist`/`pgrep` calls
-- Google Calendar sync uses exponential backoff to avoid hammering API on network failures
-
-## Security Considerations
-
-- API keys stored in plaintext in userData `.env` and localStorage (not yet encrypted — see #532)
-- Context isolation enabled
-- No remote code execution
-- Sanitized file paths
-- Limited IPC surface area
-
-## Future Enhancements to Consider
-
-- Streaming transcription support
-- Custom wake word detection
-- ~~Multi-language UI~~ (implemented — 9 languages via react-i18next)
-- Cloud model selection
-- Batch transcription
-- Export formats beyond clipboard
+- New components in TypeScript, main process helpers in CommonJS JavaScript
+- UI primitives are in `src/components/ui`, in shadcn style on Radix and Tailwind CSS 4
+- Log with `debugLogger` (main) or `src/utils/logger.ts` (renderer), with a scope as the last argument
+- Put pure logic into small modules so that it can be tested without Electron
+- Commit messages: `<type>: <description>` with feat, fix, refactor, docs, test, chore, perf or ci
+- The working copy uses CRLF. Run Prettier checks with `--end-of-line auto`
+- Add user-visible changes to the `[Unreleased]` section of `CHANGELOG.md`
