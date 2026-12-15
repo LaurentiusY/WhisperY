@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { getCachedPlatform } from "../utils/platform";
+import UpdateCard from "./updates/UpdateCard";
 
 const platform = getCachedPlatform();
 
@@ -76,6 +77,8 @@ export default function ControlPanelSidebar({
       </nav>
 
       <div className="flex-1" />
+
+      <UpdateCard />
 
       {/* Bottom actions */}
       <div className="px-2 pb-3 flex flex-col gap-0.5">

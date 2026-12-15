@@ -13,7 +13,6 @@ export type { SettingsSectionType };
 
 const SECTION_ALIASES: Record<string, SettingsSectionType> = {
   transcription: "speechToText",
-  softwareUpdates: "system",
   privacy: "system",
   permissions: "system",
   privacyData: "system",

@@ -10,6 +10,8 @@ import { useWindowDrag } from "./hooks/useWindowDrag";
 import { useAudioRecording } from "./hooks/useAudioRecording";
 import { useSettingsStore } from "./stores/settingsStore";
 
+const DICTATION_SETTLE_MS = 3000;
+
 // Sound Wave Icon Component (for idle/hover states)
 const SoundWaveIcon = ({ size = 16 }) => {
   return (
@@ -184,6 +186,19 @@ export default function App() {
     });
     return () => unsubscribe?.();
   }, [cancelRecording]);
+
+  // An update must not restart the app during a dictation. Pasting, saving and
+  // restoring the clipboard still go on for a moment after processing ends.
+  const isDictating = isRecording || isProcessing;
+  useEffect(() => {
+    const notify = () => window.electronAPI?.notifyDictationActiveChanged?.(isDictating);
+    if (isDictating) {
+      notify();
+      return;
+    }
+    const timer = setTimeout(notify, DICTATION_SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [isDictating]);
 
   // Auto-hide the floating icon when idle (setting enabled or dictation cycle completed)
   useEffect(() => {

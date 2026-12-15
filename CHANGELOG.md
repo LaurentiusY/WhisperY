@@ -6,11 +6,13 @@ WhisperY is a fork of OpenWhispr 1.6.11 with its own version numbers, starting a
 
 ### Added
 
+- Updates inside the app: WhisperY looks for a new version, and installs it after a click on Update and Restart
 - Transcription requests can be cancelled, and time out after 60 seconds plus the length of the recording
 - `npm test`, with tests for the IPC contract, database, settings file, translations, retry and time limits
 
 ### Changed
 
+- The installer installs for the current user only and asks no questions, so updates need no administrator rights. **Uninstall 1.0.3 or older once before installing this version.** History and settings are kept
 - User-visible text says WhisperY instead of OpenWhispr
 - The microphone is released as soon as recording stops, not after transcription
 - Documentation describes WhisperY instead of the upstream app

@@ -40,6 +40,7 @@ import { useToast } from "./ui/useToast";
 import { useTheme } from "../hooks/useTheme";
 import logger from "../utils/logger";
 import { SettingsRow } from "./ui/SettingsSection";
+import UpdateSettingsRow from "./updates/UpdateSettingsRow";
 import { useSettingsLayout } from "./ui/useSettingsLayout";
 
 
@@ -1151,8 +1152,17 @@ EOF`,
       case "system":
         return (
           <div className="space-y-6">
-            {/* Developer Tools */}
             <div>
+              <SectionHeader title={t("updates.title")} />
+              <SettingsPanel>
+                <SettingsPanelRow>
+                  <UpdateSettingsRow />
+                </SettingsPanelRow>
+              </SettingsPanel>
+            </div>
+
+            {/* Developer Tools */}
+            <div className="border-t border-border/40 pt-6">
               <DeveloperSection />
             </div>
 

@@ -675,5 +675,26 @@
         "reinstallHint": "Try reinstalling WhisperY if the issue persists."
       }
     }
+  },
+  "updates": {
+    "title": "Updates",
+    "currentVersion": "Version {{version}}",
+    "check": "Check for updates",
+    "checking": "Checking for updates...",
+    "upToDate": "You have the latest version",
+    "automatic": "WhisperY checks for updates regularly",
+    "available": "Version {{version}} is available",
+    "update": "Update",
+    "downloading": "Downloading... {{percent}}%",
+    "ready": "Version {{version}} is ready to install",
+    "restart": "Restart and update",
+    "notSupported": "This copy cannot update itself. Download new versions manually",
+    "openDownloads": "Open download page",
+    "errors": {
+      "check": "Could not check for updates. Check your internet connection",
+      "download": "The download failed. Please try again",
+      "install": "The installation could not be started. Please try again",
+      "busy": "A dictation is running. Restart when it is finished"
+    }
   }
 }

@@ -675,5 +675,26 @@
         "reinstallHint": "Reinstale o WhisperY se o problema persistir."
       }
     }
+  },
+  "updates": {
+    "title": "Atualizações",
+    "currentVersion": "Versão {{version}}",
+    "check": "Verificar atualizações",
+    "checking": "A verificar atualizações...",
+    "upToDate": "Tem a versão mais recente",
+    "automatic": "O WhisperY verifica regularmente se há atualizações",
+    "available": "A versão {{version}} está disponível",
+    "update": "Atualizar",
+    "downloading": "A transferir... {{percent}}%",
+    "ready": "A versão {{version}} está pronta para instalar",
+    "restart": "Reiniciar",
+    "notSupported": "Esta cópia não se pode atualizar sozinha. Transfira as novas versões manualmente",
+    "openDownloads": "Abrir página de transferências",
+    "errors": {
+      "check": "Não foi possível verificar atualizações. Verifique a ligação à internet",
+      "download": "A transferência falhou. Tente novamente",
+      "install": "Não foi possível iniciar a instalação. Tente novamente",
+      "busy": "Há um ditado em curso. Reinicie quando terminar"
+    }
   }
 }

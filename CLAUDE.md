@@ -2,7 +2,7 @@
 
 WhisperY is a private-use Windows dictation app built with Electron. It was forked from OpenWhispr 1.6.11 and reduced to one job: hotkey → record → send to a transcription API → paste → keep in history.
 
-Upstream features such as local models, AI agents, notes, meetings, calendar, accounts, sync and auto-update have been removed. Do not bring them back or assume that they exist. `README.md` covers features and data locations, `SECURITY.md` the known weaknesses.
+Upstream features such as local models, AI agents, notes, meetings, calendar, accounts and sync have been removed. Do not bring them back or assume that they exist. `README.md` covers features and data locations, `SECURITY.md` the known weaknesses.
 
 ## Commands
 
@@ -15,7 +15,7 @@ Upstream features such as local models, AI agents, notes, meetings, calendar, ac
 | `npm run build:renderer` | Build only the React part into `src/dist` |
 | `npm run build:win` | Installer, portable version and zip in `dist/` |
 
-Run the tests, type check, lint and i18n check before committing. CI runs none of them: `release.yml` only builds, when a `v*.*.*` tag is pushed.
+Run the tests, type check, lint and i18n check before committing. CI runs none of them: `release.yml` only builds **and publishes to all installed copies**, when a `v*.*.*` tag is pushed.
 
 ## Architecture
 
@@ -36,6 +36,12 @@ The main process (`main.js`, `src/helpers/*.js`, CommonJS) owns the windows, hot
 6. Text and audio are saved, and the history is pruned to `historyDisplayLimit` (default 10). Failed runs are saved too, so that they can be retried.
 
 Cancel and timeout both go through one `AbortController` per run. Retry runs in the control panel with its own `AudioManager` (`src/utils/retryTranscription.ts`).
+
+### Updates
+
+`updateManager.js` holds the state of an update in the main process and sends it to the control panel (`src/components/updates/`). `updaterLoader.js` connects it to `electron-updater`, which reads `latest.yml` from the newest public GitHub release. Nothing is downloaded or installed without a click, and the app does not restart during a dictation. Only copies installed with the Windows installer can update: the portable version, the zip and development runs cannot.
+
+The installer must stay one-click and per-user, and the `appId` must not change. Otherwise updates need administrator rights or install a second copy.
 
 ### Hotkeys on Windows
 

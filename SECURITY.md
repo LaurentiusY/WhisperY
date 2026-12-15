@@ -5,7 +5,8 @@ WhisperY is a personal project for private use. This page describes how it handl
 ## What leaves the computer
 
 - **Recordings** are sent to the selected transcription server, together with the model, the language and the custom dictionary. Silent recordings are not sent.
-- Nothing else is sent: there is no telemetry, no account and no update check.
+- **Update checks**: the installed version asks GitHub for the latest release shortly after startup and every four hours. Updates are downloaded from GitHub only after a click.
+- Nothing else is sent: there is no telemetry and no account.
 
 ## What is stored locally
 
@@ -26,4 +27,4 @@ Everything is in `%APPDATA%\WhisperY` and is readable by any program running und
 
 - **The control panel runs without a sandbox**, unlike the dictation window. This is inherited from upstream. There is also no content security policy.
 - **Some helper programs are downloaded, and their checksums are not verified.** `nircmd.exe` always comes from nirsoft.net. Local builds without a C compiler use `windows-key-listener.exe` and `windows-fast-paste.exe` from the OpenWhispr releases. Builds made by GitHub Actions compile these two from this repository.
-- **Builds are not signed**, so Windows shows a warning during installation.
+- **Builds are not signed**, so Windows shows a warning during installation. Updates are checked against a checksum, but it comes from the same GitHub release. Anyone who can publish releases in this repository can therefore install code on your computer.

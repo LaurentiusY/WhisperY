@@ -99,6 +99,7 @@
     "clsx": "^2.1.1",
     "dbus-next": "^0.10.2",
     "dotenv": "^17.4.1",
+    "electron-updater": "^6.8.11",
     "i18next": "^26.0.4",
     "lucide-react": "^1.7.0",
     "react": "^19.1.0",

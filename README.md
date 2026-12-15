@@ -12,6 +12,7 @@ Transcription runs on the OpenAI API or on any server that speaks the same proto
 - **History**: searchable, stored locally, with retry from the saved recording
 - **Custom dictionary**: names and terms the model should recognise
 - **About 60 spoken languages**, or automatic detection
+- **Updates inside the app**: one click to download, one to restart
 - **Interface in 10 languages**, with light and dark themes
 
 ## Quick start
@@ -39,7 +40,7 @@ The default hotkey on Windows is `Ctrl+Win`. Press `Esc` while recording to canc
 | Preferences | Theme, languages, sounds, clipboard, floating icon, startup, microphone, history limit |
 | Hotkeys | Dictation hotkey, tap or hold |
 | Speech-to-Text | Provider, API key, endpoint, model |
-| System | Debug logging, reset app data |
+| System | Updates, debug logging, reset app data |
 
 History keeps the 10 most recent entries by default. Older entries **and their recordings** are deleted permanently. Recordings are also deleted after 30 days.
 
@@ -70,7 +71,11 @@ npm run build:win
 
 This writes an unsigned installer, a portable version and a zip to `dist/`.
 
-Pushing a version tag such as `v1.0.4` makes GitHub Actions build the app and upload it to a draft release. Set the same version in `package.json` first.
+To release a version, set it in `package.json` and push a tag with the same number, such as `v1.2.0`. GitHub Actions builds the app and publishes the release. Installed copies then offer the update within four hours.
+
+Only the installed version can update itself. The portable version and the zip link to the download page.
+
+Version 1.0.3 and older were installed for all users and have no updater. Uninstall them once before installing a newer version. History and settings are kept.
 
 ## More documentation
 

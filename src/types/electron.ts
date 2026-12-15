@@ -47,6 +47,19 @@ export interface PasteToolsResult {
   recommendedInstall?: string;
 }
 
+/** See src/helpers/updateManager.js */
+export interface AppUpdateState {
+  /** False for the portable version, the zip and development runs */
+  isSupported: boolean;
+  currentVersion: string;
+  status: "idle" | "available" | "downloading" | "ready";
+  newVersion: string | null;
+  percent: number;
+  isChecking: boolean;
+  isUpToDate: boolean;
+  error: "check" | "download" | "install" | "busy" | null;
+}
+
 declare global {
   interface Window {
     electronAPI: {
@@ -230,6 +243,14 @@ declare global {
       onFloatingIconAutoHideChanged?: (callback: (enabled: boolean) => void) => () => void;
       notifyStartMinimizedChanged?: (enabled: boolean) => void;
       notifyPanelStartPositionChanged?: (position: string) => void;
+
+      // App updates
+      getUpdateState: () => Promise<AppUpdateState>;
+      checkForUpdates: () => Promise<void>;
+      downloadUpdate: () => Promise<void>;
+      installUpdate: () => Promise<void>;
+      onUpdateStateChanged: (callback: (state: AppUpdateState) => void) => () => void;
+      notifyDictationActiveChanged?: (isActive: boolean) => void;
 
       // Auto-start at login
       getAutoStartEnabled?: () => Promise<boolean>;

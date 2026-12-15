@@ -675,5 +675,26 @@
         "reinstallHint": "如果问题仍然存在，请尝试重新安装 WhisperY。"
       }
     }
+  },
+  "updates": {
+    "title": "更新",
+    "currentVersion": "版本 {{version}}",
+    "check": "检查更新",
+    "checking": "正在检查更新...",
+    "upToDate": "已是最新版本",
+    "automatic": "WhisperY 会定期检查更新",
+    "available": "新版本 {{version}} 可用",
+    "update": "更新",
+    "downloading": "正在下载... {{percent}}%",
+    "ready": "版本 {{version}} 已下载完成",
+    "restart": "重启并更新",
+    "notSupported": "此版本无法自动更新，请手动下载新版本",
+    "openDownloads": "打开下载页面",
+    "errors": {
+      "check": "无法检查更新，请检查网络连接",
+      "download": "下载失败，请重试",
+      "install": "无法开始安装，请重试",
+      "busy": "正在听写，请在结束后再重启"
+    }
   }
 }

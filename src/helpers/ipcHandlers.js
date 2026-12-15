@@ -15,6 +15,7 @@ class IPCHandlers {
     this.windowManager = managers.windowManager;
     this.windowsKeyManager = managers.windowsKeyManager;
     this.linuxKeyManager = managers.linuxKeyManager;
+    this.updateManager = managers.updateManager;
     this.getTrayManager = managers.getTrayManager;
     this.audioStorageManager = new AudioStorageManager();
     this._audioCleanupInterval = null;
@@ -574,6 +575,11 @@ class IPCHandlers {
         return { success: false, error: error.message };
       }
     });
+
+    ipcMain.handle("get-update-state", () => this.updateManager.getState());
+    ipcMain.handle("check-for-updates", () => this.updateManager.check());
+    ipcMain.handle("download-update", () => this.updateManager.download());
+    ipcMain.handle("install-update", () => this.updateManager.install());
 
     ipcMain.handle("get-auto-start-enabled", async () => {
       try {

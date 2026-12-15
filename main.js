@@ -158,6 +158,8 @@ const DatabaseManager = require("./src/helpers/database");
 const ClipboardManager = require("./src/helpers/clipboard");
 const TrayManager = require("./src/helpers/tray");
 const IPCHandlers = require("./src/helpers/ipcHandlers");
+const UpdateManager = require("./src/helpers/updateManager");
+const { loadUpdater } = require("./src/helpers/updaterLoader");
 
 const GlobeKeyManager = require("./src/helpers/globeKeyManager");
 const WindowsKeyManager = require("./src/helpers/windowsKeyManager");
@@ -176,6 +178,8 @@ let trayManager = null;
 let globeKeyManager = null;
 let windowsKeyManager = null;
 let linuxKeyManager = null;
+let updateManager = null;
+let isDictationActive = false;
 let globeKeyAlertShown = false;
 
 // Set up PATH for production builds to find system tools
@@ -218,6 +222,20 @@ function initializeCoreManagers() {
   clipboardManager = new ClipboardManager();
   windowsKeyManager = new WindowsKeyManager();
   linuxKeyManager = new LinuxKeyManager();
+  updateManager = new UpdateManager({
+    updater: loadUpdater(app, debugLogger),
+    currentVersion: app.getVersion(),
+    isBusy: () =>
+      isDictationActive &&
+      isLiveWindow(windowManager.mainWindow) &&
+      !windowManager.mainWindow.webContents.isCrashed(),
+    onChange: (state) => {
+      if (isLiveWindow(windowManager.controlPanelWindow)) {
+        windowManager.controlPanelWindow.webContents.send("update-state-changed", state);
+      }
+    },
+    logger: debugLogger,
+  });
   // IPC handlers must be registered before window content loads
   new IPCHandlers({
     environmentManager,
@@ -226,6 +244,7 @@ function initializeCoreManagers() {
     windowManager,
     windowsKeyManager,
     linuxKeyManager,
+    updateManager,
     getTrayManager: () => trayManager,
   });
 }
@@ -280,6 +299,10 @@ async function startApp() {
   windowManager.setFloatingIconAutoHide(environmentManager.getFloatingIconAutoHide());
   windowManager.setPanelStartPosition(environmentManager.getPanelStartPosition());
 
+  ipcMain.on("dictation-active-changed", (_event, isActive) => {
+    isDictationActive = Boolean(isActive);
+  });
+
   ipcMain.on("activation-mode-changed", (_event, mode) => {
     windowManager.setActivationModeCache(mode);
     environmentManager.saveActivationMode(mode);
@@ -327,6 +350,7 @@ async function startApp() {
 
   // Phase 2: Initialize remaining managers after windows are visible
   initializeDeferredManagers();
+  updateManager.start();
 
   if (process.platform === "win32") {
     const nircmdStatus = clipboardManager.getNircmdStatus();

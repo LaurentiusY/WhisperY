@@ -193,8 +193,8 @@
     ]
   },
   "nsis": {
-    "oneClick": false,
-    "allowToChangeInstallationDirectory": true,
+    "oneClick": true,
+    "perMachine": false,
     "createDesktopShortcut": true,
     "createStartMenuShortcut": true,
     "include": "resources/nsis/installer.nsh"
@@ -211,7 +211,6 @@
     "provider": "github",
     "owner": "LaurentiusY",
     "repo": "WhisperY",
-    "private": true,
     "releaseType": "draft"
   }
 }

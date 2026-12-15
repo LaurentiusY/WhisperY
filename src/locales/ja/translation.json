@@ -675,5 +675,26 @@
         "reinstallHint": "問題が解決しない場合は、WhisperY を再インストールしてください。"
       }
     }
+  },
+  "updates": {
+    "title": "アップデート",
+    "currentVersion": "バージョン {{version}}",
+    "check": "アップデートを確認",
+    "checking": "アップデートを確認中...",
+    "upToDate": "最新バージョンです",
+    "automatic": "WhisperY は定期的にアップデートを確認します",
+    "available": "バージョン {{version}} が利用可能です",
+    "update": "アップデート",
+    "downloading": "ダウンロード中... {{percent}}%",
+    "ready": "バージョン {{version}} をインストールできます",
+    "restart": "再起動して更新",
+    "notSupported": "このコピーは自動更新できません。新しいバージョンは手動でダウンロードしてください",
+    "openDownloads": "ダウンロードページを開く",
+    "errors": {
+      "check": "アップデートを確認できませんでした。インターネット接続を確認してください",
+      "download": "ダウンロードに失敗しました。もう一度お試しください",
+      "install": "インストールを開始できませんでした。もう一度お試しください",
+      "busy": "音声入力中です。終了後に再起動してください"
+    }
   }
 }
