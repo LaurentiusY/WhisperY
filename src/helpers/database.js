@@ -95,7 +95,8 @@ class DatabaseManager {
       this.db.exec("COMMIT");
       return result;
     } catch (error) {
-      this.db.exec("ROLLBACK");
+      // Some errors have already ended the transaction
+      if (this.db.isTransaction) this.db.exec("ROLLBACK");
       throw error;
     }
   }

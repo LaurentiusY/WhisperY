@@ -4,6 +4,8 @@ const debugLogger = require("./debugLogger");
 const { resolveNativeHelper } = require("./nativeHelper");
 const WindowsPasteHelper = require("./windowsPasteHelper");
 
+// Some programs create what they copied only when it is read, which can take long
+const SAVE_TIMEOUT_MS = 1000;
 // The target app reads the clipboard some time after the key press
 const HELPER_RESTORE_DELAY_MS = 120;
 const POWERSHELL_PASTE_DELAY_MS = 40;
@@ -25,6 +27,14 @@ const PASTE_MANUALLY = "Text is copied to clipboard - please paste manually with
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+function withTimeout(promise, ms) {
+  let timer;
+  const timeout = new Promise((_resolve, reject) => {
+    timer = setTimeout(() => reject(new Error(`No answer after ${ms} ms`)), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
 class ClipboardManager {
   constructor() {
     this.windowsPasteHelper = new WindowsPasteHelper({
@@ -35,16 +45,20 @@ class ClipboardManager {
   // Returns null if there is nothing that could be put back
   async _saveClipboard() {
     try {
-      const items = await clipboard.read();
-      // The content can only be read until the clipboard changes
-      const saved = await Promise.all(items.map((item) => this._readItem(item)));
-      const hadContent = items.some((item) => item.types.length > 0);
-      const contents = saved.filter((content) => Object.keys(content).length > 0);
-      return hadContent && contents.length === 0 ? null : contents;
+      return await withTimeout(this._readClipboard(), SAVE_TIMEOUT_MS);
     } catch (error) {
       debugLogger.warn("Clipboard could not be saved", { error: error.message }, "clipboard");
       return null;
     }
+  }
+
+  async _readClipboard() {
+    const items = await clipboard.read();
+    // The content can only be read until the clipboard changes
+    const saved = await Promise.all(items.map((item) => this._readItem(item)));
+    const hadContent = items.some((item) => item.types.length > 0);
+    const contents = saved.filter((content) => Object.keys(content).length > 0);
+    return hadContent && contents.length === 0 ? null : contents;
   }
 
   async _readItem(item) {

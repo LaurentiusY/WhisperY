@@ -117,6 +117,14 @@ test("pastes even if the clipboard cannot be saved, and then does not clear it",
   assert.equal(state.warnings.length, 1);
 });
 
+test("pastes soon even if another program does not hand over its content", async () => {
+  const startTime = Date.now();
+  const { pasted, after } = await pasteOver({ "text/html": new Promise(() => {}) });
+  assert.equal(pasted, "dictated");
+  assert.deepEqual(after, { "text/plain": "dictated" });
+  assert.ok(Date.now() - startTime < 2000);
+});
+
 test("does not clear a clipboard of which nothing could be saved", async () => {
   const { after } = await pasteOver({ "text/html": new Error("unreadable") });
   assert.deepEqual(after, { "text/plain": "dictated" });
