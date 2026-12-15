@@ -10,11 +10,13 @@ const channelsIn = (source, pattern) => new Set([...source.matchAll(pattern)].ma
 
 const exposedChannels = () =>
   channelsIn(read("preload.js"), /ipcRenderer\.(?:invoke|send)\(\s*"([^"]+)"/g);
+const mainProcessSource = () =>
+  fs
+    .readdirSync(path.join(root, "src/helpers"), { recursive: true })
+    .filter((name) => name.endsWith(".js"))
+    .reduce((source, name) => source + read(path.join("src/helpers", name)), read("main.js"));
 const handledChannels = () =>
-  channelsIn(
-    read("main.js") + read("src/helpers/ipcHandlers.js"),
-    /ipcMain\.(?:handle|on)\(\s*"([^"]+)"/g
-  );
+  channelsIn(mainProcessSource(), /ipcMain\.(?:handle|on)\(\s*"([^"]+)"/g);
 const difference = (a, b) => [...a].filter((channel) => !b.has(channel)).sort();
 
 test("every channel exposed by preload has a main-process handler", () => {

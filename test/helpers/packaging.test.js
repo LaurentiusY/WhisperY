@@ -24,7 +24,10 @@ test("every library that the main process loads is packed into the app", () => {
   const helpers = path.join(ROOT, "src/helpers");
   const files = [
     ...["main.js", "preload.js"].map((name) => path.join(ROOT, name)),
-    ...fs.readdirSync(helpers).map((name) => path.join(helpers, name)),
+    ...fs
+      .readdirSync(helpers, { recursive: true })
+      .filter((name) => name.endsWith(".js"))
+      .map((name) => path.join(helpers, name)),
   ];
   const loaded = files
     .flatMap((file) => [...fs.readFileSync(file, "utf8").matchAll(/require\("([^."][^"]*)"\)/g)])
