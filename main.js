@@ -259,6 +259,7 @@ function initializeDeferredManagers() {
     );
   });
   clipboardManager.preWarmAccessibility();
+  if (process.platform === "win32") clipboardManager.windowsPasteHelper.start();
   trayManager = new TrayManager();
   globeKeyManager = new GlobeKeyManager();
 
@@ -833,6 +834,7 @@ if (gotSingleInstanceLock) {
     if (windowsKeyManager) {
       windowsKeyManager.stop();
     }
+    clipboardManager?.windowsPasteHelper.stop();
     if (linuxKeyManager) {
       linuxKeyManager.stop();
     }

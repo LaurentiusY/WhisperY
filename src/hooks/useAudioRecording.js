@@ -13,6 +13,7 @@ export const useAudioRecording = (toast, options = {}) => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [transcript, setTranscript] = useState("");
   const audioManagerRef = useRef(null);
+  const isWarmRef = useRef(false);
   const startLockRef = useRef(false);
   const stopLockRef = useRef(false);
   const { onToggle } = options;
@@ -67,6 +68,10 @@ export const useAudioRecording = (toast, options = {}) => {
 
   useEffect(() => {
     audioManagerRef.current = new AudioManager();
+    if (!isWarmRef.current) {
+      isWarmRef.current = true;
+      void audioManagerRef.current.warmUp();
+    }
 
     audioManagerRef.current.setCallbacks({
       onStateChange: ({ isRecording, isProcessing }) => {
@@ -129,7 +134,6 @@ export const useAudioRecording = (toast, options = {}) => {
           }
 
           audioManagerRef.current.saveTranscription(result.text, result.rawText ?? result.text);
-
         }
       },
     });

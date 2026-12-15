@@ -1,23 +1,36 @@
 /**
- * Windows Fast Paste for OpenWhispr
+ * Windows paste helper for WhisperY
  *
- * Detects the foreground window, checks if it's a terminal emulator,
- * and simulates the appropriate paste keystroke using Win32 SendInput:
+ * Runs as long as WhisperY does. For every "PASTE" line on stdin it sends the paste
+ * shortcut to the foreground window with SendInput:
  *   - Ctrl+V for normal applications
  *   - Ctrl+Shift+V for terminal emulators
+ * It presses no key before it has read such a line, and ends when stdin closes.
+ *
+ * Answers on stdout, one line each:
+ *   READY            Started, commands are read from now on
+ *   PASTE_OK         The shortcut was sent
+ *   NOT_SENT <code>  No key was pressed
+ *   PASTE_PARTIAL    Only some of the key presses were sent
  *
  * Terminal detection uses two strategies:
  *   1. Window class name (fast, works for native terminals)
  *   2. Executable name (fallback, catches Electron-based terminals like Termius)
  *
- * Compile with: cl /O2 windows-fast-paste.c /Fe:windows-fast-paste.exe user32.lib
- * Or with MinGW: gcc -O2 windows-fast-paste.c -o windows-fast-paste.exe -luser32
+ * Compile with: cl /O2 windows-paste-helper.c /Fe:windows-paste-helper.exe user32.lib
+ * Or with MinGW: gcc -O2 windows-paste-helper.c -o windows-paste-helper.exe -luser32
  */
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
+
+#define PASTE_KEYS_NORMAL 4
+#define PASTE_KEYS_TERMINAL 6
+
+/* Gives clipboard managers time to finish with the text that was just copied */
+#define CLIPBOARD_SETTLE_MS 10
 
 static const char* TERMINAL_CLASSES[] = {
     "ConsoleWindowClass",
@@ -131,8 +144,8 @@ static void RestoreModifiers(WORD* releasedVKs, int count) {
     SendInput((UINT)count, restore, sizeof(INPUT));
 }
 
-static int SendPasteNormal(void) {
-    INPUT inputs[4];
+static UINT SendPasteNormal(void) {
+    INPUT inputs[PASTE_KEYS_NORMAL];
     ZeroMemory(inputs, sizeof(inputs));
 
     SetKey(&inputs[0], VK_LCONTROL, 0);
@@ -140,12 +153,11 @@ static int SendPasteNormal(void) {
     SetKey(&inputs[2], 'V', KEYEVENTF_KEYUP);
     SetKey(&inputs[3], VK_LCONTROL, KEYEVENTF_KEYUP);
 
-    UINT sent = SendInput(4, inputs, sizeof(INPUT));
-    return (sent == 4) ? 0 : 1;
+    return SendInput(PASTE_KEYS_NORMAL, inputs, sizeof(INPUT));
 }
 
-static int SendPasteTerminal(void) {
-    INPUT inputs[6];
+static UINT SendPasteTerminal(void) {
+    INPUT inputs[PASTE_KEYS_TERMINAL];
     ZeroMemory(inputs, sizeof(inputs));
 
     SetKey(&inputs[0], VK_LCONTROL, 0);
@@ -155,52 +167,33 @@ static int SendPasteTerminal(void) {
     SetKey(&inputs[4], VK_LSHIFT, KEYEVENTF_KEYUP);
     SetKey(&inputs[5], VK_LCONTROL, KEYEVENTF_KEYUP);
 
-    UINT sent = SendInput(6, inputs, sizeof(INPUT));
-    return (sent == 6) ? 0 : 1;
+    return SendInput(PASTE_KEYS_TERMINAL, inputs, sizeof(INPUT));
 }
 
-int main(int argc, char* argv[]) {
-    BOOL detectOnly = FALSE;
-
-    for (int i = 1; i < argc; i++) {
-        if (strcmp(argv[i], "--detect-only") == 0) {
-            detectOnly = TRUE;
-        }
+static BOOL IsTerminalWindow(HWND hwnd) {
+    char className[256];
+    if (GetClassNameA(hwnd, className, sizeof(className)) > 0 && IsTerminalClass(className)) {
+        return TRUE;
     }
+
+    char exeName[MAX_PATH] = {0};
+    return GetExeName(hwnd, exeName, sizeof(exeName)) && IsTerminalExe(exeName);
+}
+
+static void Answer(const char* text) {
+    printf("%s\n", text);
+    fflush(stdout);
+}
+
+static void Paste(void) {
+    Sleep(CLIPBOARD_SETTLE_MS);
 
     HWND hwnd = GetForegroundWindow();
     if (!hwnd) {
-        fprintf(stderr, "ERROR: No foreground window found\n");
-        return 2;
+        Answer("NOT_SENT no-window");
+        return;
     }
-
-    char className[256];
-    int classLen = GetClassNameA(hwnd, className, sizeof(className));
-    if (classLen == 0) {
-        fprintf(stderr, "ERROR: Could not get window class name (error %lu)\n", GetLastError());
-        return 1;
-    }
-
-    BOOL isTerminal = IsTerminalClass(className);
-
-    char exeName[MAX_PATH] = {0};
-    BOOL gotExeName = GetExeName(hwnd, exeName, sizeof(exeName));
-
-    if (!isTerminal && gotExeName) {
-        isTerminal = IsTerminalExe(exeName);
-    }
-
-    if (detectOnly) {
-        printf("WINDOW_CLASS %s\n", className);
-        if (gotExeName) {
-            printf("EXE_NAME %s\n", exeName);
-        }
-        printf("IS_TERMINAL %s\n", isTerminal ? "true" : "false");
-        fflush(stdout);
-        return 0;
-    }
-
-    Sleep(10);
+    BOOL isTerminal = IsTerminalWindow(hwnd);
 
     /* Release any modifier keys held by the user's hotkey so they don't
        contaminate the paste keystroke (e.g. Ctrl+Win held → Ctrl+Win+V). */
@@ -209,24 +202,32 @@ int main(int argc, char* argv[]) {
     ZeroMemory(releasedInputs, sizeof(releasedInputs));
     int releasedCount = ReleaseModifiers(releasedInputs, releasedVKs);
 
-    int result;
-    if (isTerminal) {
-        result = SendPasteTerminal();
-    } else {
-        result = SendPasteNormal();
-    }
+    UINT expected = isTerminal ? PASTE_KEYS_TERMINAL : PASTE_KEYS_NORMAL;
+    UINT sent = isTerminal ? SendPasteTerminal() : SendPasteNormal();
+    DWORD error = GetLastError();
 
     RestoreModifiers(releasedVKs, releasedCount);
 
-    if (result != 0) {
-        fprintf(stderr, "ERROR: SendInput failed (error %lu)\n", GetLastError());
-        return 1;
+    if (sent == expected) {
+        Answer("PASTE_OK");
+    } else if (sent == 0) {
+        char text[32];
+        snprintf(text, sizeof(text), "NOT_SENT %lu", error);
+        Answer(text);
+    } else {
+        Answer("PASTE_PARTIAL");
     }
+}
 
-    Sleep(20);
+int main(void) {
+    char line[32];
 
-    printf("PASTE_OK %s %s\n", className, isTerminal ? "ctrl+shift+v" : "ctrl+v");
-    fflush(stdout);
-
+    Answer("READY");
+    while (fgets(line, sizeof(line), stdin)) {
+        line[strcspn(line, "\r\n")] = '\0';
+        if (strcmp(line, "PASTE") == 0) {
+            Paste();
+        }
+    }
     return 0;
 }

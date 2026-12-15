@@ -2,9 +2,10 @@ import logger from "../utils/logger";
 import { isBuiltInMicrophone } from "../utils/audioDeviceUtils";
 import { redactApiKeys } from "../utils/redactApiKeys";
 import { getTranscriptionEndpoint } from "../utils/transcriptionEndpoint";
-import { getBaseLanguageCode } from "../utils/languageSupport";
+import { buildTranscriptionForm } from "../utils/transcriptionRequest";
 import { getLocalSpeechGateDecision } from "./localSpeechGate";
 import { startSpeechGateMonitor } from "./speechGateMonitor";
+import { startAudioService } from "../utils/audioService";
 import { startTranscriptionDeadline } from "./transcriptionDeadline";
 import { getSettings } from "../stores/settingsStore";
 
@@ -12,11 +13,13 @@ const PLACEHOLDER_KEYS = {
   openai: "your_openai_api_key_here",
 };
 
+// Enough for speech, and a quarter of the upload compared with the browser's default
+const AUDIO_BITS_PER_SECOND = 32000;
+
 const isValidApiKey = (key) => {
   if (!key || key.trim() === "") return false;
   return key !== PLACEHOLDER_KEYS.openai;
 };
-
 
 class AudioManager {
   constructor() {
@@ -35,6 +38,10 @@ class AudioManager {
       this.cachedApiKeyProvider = null;
     };
     window.addEventListener("api-key-changed", this._onApiKeyChanged);
+    this._onDeviceChange = () => {
+      this.cachedMicDeviceId = null;
+    };
+    globalThis.navigator?.mediaDevices?.addEventListener("devicechange", this._onDeviceChange);
     this.recordingStartTime = null;
     this.cachedMicDeviceId = null;
     this.lastAudioBlob = null;
@@ -42,11 +49,6 @@ class AudioManager {
     this._localSpeechGateState = null;
     this._speechGateMonitor = null;
     this._activeTranscription = null;
-  }
-
-  getCustomDictionaryPrompt() {
-    const words = getSettings().customDictionary;
-    return words.length > 0 ? words.join(", ") : null;
   }
 
   setCallbacks({
@@ -59,6 +61,14 @@ class AudioManager {
     this.onTranscriptionComplete = onTranscriptionComplete;
   }
 
+  /**
+   * Does the slow parts of a first recording in advance: starting Chromium's audio
+   * service and finding the microphone. Does not open the microphone.
+   */
+  async warmUp() {
+    await Promise.all([startAudioService(), this.getAudioConstraints()]);
+  }
+
   async getAudioConstraints() {
     const { preferBuiltInMic: preferBuiltIn, selectedMicDeviceId: selectedDeviceId } =
       getSettings();
@@ -66,12 +76,11 @@ class AudioManager {
     // All browser audio processing disabled to avoid OS-level side-effects.
     // AGC off: Chromium's AGC on Windows mutates the system mic volume via WASAPI (#476).
     // Echo cancellation and noise suppression off to avoid latency and speech distortion.
-    // Stereo recording required — mono WebM breaks silence detection on Linux/PipeWire (#472).
     const noProcessing = {
       echoCancellation: false,
       noiseSuppression: false,
       autoGainControl: false,
-      channelCount: 2,
+      channelCount: 1,
     };
 
     if (preferBuiltIn) {
@@ -148,7 +157,9 @@ class AudioManager {
         this._localSpeechGateState = null;
       }
 
-      this.mediaRecorder = new MediaRecorder(micStream);
+      this.mediaRecorder = new MediaRecorder(micStream, {
+        audioBitsPerSecond: AUDIO_BITS_PER_SECOND,
+      });
       this.audioChunks = [];
       this.recordingStartTime = Date.now();
       this.recordingMimeType = this.mediaRecorder.mimeType || "audio/webm";
@@ -188,8 +199,9 @@ class AudioManager {
 
       this.mediaRecorder.start();
       this.isRecording = true;
-      this.onStateChange?.({ isRecording: true, isProcessing: false });
 
+      this.onStateChange?.({ isRecording: true, isProcessing: false });
+      this._preconnect();
 
       return true;
     } catch (error) {
@@ -216,6 +228,16 @@ class AudioManager {
         description: errorDescription,
       });
       return false;
+    }
+  }
+
+  /** Opens the connection while the user is still speaking. Sends no request and no key. */
+  _preconnect() {
+    try {
+      const { origin } = new URL(this.getTranscriptionEndpoint());
+      window.electronAPI?.preconnectTranscriptionServer?.(origin)?.catch(() => {});
+    } catch {
+      // An unusable endpoint is reported when the recording is sent
     }
   }
 
@@ -433,164 +455,9 @@ class AudioManager {
     return apiKey;
   }
 
-  shouldStreamTranscription(model, provider) {
-    if (provider !== "openai") {
-      return false;
-    }
-    const normalized = typeof model === "string" ? model.trim() : "";
-    if (!normalized || normalized === "whisper-1") {
-      return false;
-    }
-    if (normalized === "gpt-4o-transcribe" || normalized === "gpt-4o-transcribe-diarize") {
-      return true;
-    }
-    return normalized.startsWith("gpt-4o-mini-transcribe");
-  }
-
-  async readTranscriptionStream(response) {
-    const reader = response.body?.getReader();
-    if (!reader) {
-      logger.error("Streaming response body not available", {}, "transcription");
-      throw new Error("Streaming response body not available");
-    }
-
-    const decoder = new TextDecoder("utf-8");
-    let buffer = "";
-    let collectedText = "";
-    let finalText = null;
-    let eventCount = 0;
-    const eventTypes = {};
-
-    const handleEvent = (payload) => {
-      if (!payload || typeof payload !== "object") {
-        return;
-      }
-      eventCount++;
-      const eventType = payload.type || "unknown";
-      eventTypes[eventType] = (eventTypes[eventType] || 0) + 1;
-
-      logger.debug(
-        "Stream event received",
-        {
-          type: eventType,
-          eventNumber: eventCount,
-          payloadKeys: Object.keys(payload),
-        },
-        "transcription"
-      );
-
-      if (payload.type === "transcript.text.delta" && typeof payload.delta === "string") {
-        collectedText += payload.delta;
-        return;
-      }
-      if (payload.type === "transcript.text.segment" && typeof payload.text === "string") {
-        collectedText += payload.text;
-        return;
-      }
-      if (payload.type === "transcript.text.done" && typeof payload.text === "string") {
-        finalText = payload.text;
-        logger.debug(
-          "Final transcript received",
-          {
-            textLength: payload.text.length,
-          },
-          "transcription"
-        );
-      }
-    };
-
-    logger.debug("Starting to read transcription stream", {}, "transcription");
-
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) {
-        logger.debug(
-          "Stream reading complete",
-          {
-            eventCount,
-            eventTypes,
-            collectedTextLength: collectedText.length,
-            hasFinalText: finalText !== null,
-          },
-          "transcription"
-        );
-        break;
-      }
-      const chunk = decoder.decode(value, { stream: true });
-      buffer += chunk;
-
-      // Log first chunk to see format
-      if (eventCount === 0 && chunk.length > 0) {
-        logger.debug(
-          "First stream chunk received",
-          {
-            chunkLength: chunk.length,
-          },
-          "transcription"
-        );
-      }
-
-      // Process complete lines from the buffer
-      // Each SSE event is "data: <json>\n" followed by empty line
-      const lines = buffer.split("\n");
-      buffer = "";
-
-      for (const line of lines) {
-        const trimmedLine = line.trim();
-
-        // Skip empty lines
-        if (!trimmedLine) {
-          continue;
-        }
-
-        // Extract data from "data: " prefix
-        let data = "";
-        if (trimmedLine.startsWith("data: ")) {
-          data = trimmedLine.slice(6);
-        } else if (trimmedLine.startsWith("data:")) {
-          data = trimmedLine.slice(5).trim();
-        } else {
-          // Not a data line, could be leftover - keep in buffer
-          buffer += line + "\n";
-          continue;
-        }
-
-        // Handle [DONE] marker
-        if (data === "[DONE]") {
-          finalText = finalText ?? collectedText;
-          continue;
-        }
-
-        // Try to parse JSON
-        try {
-          const parsed = JSON.parse(data);
-          handleEvent(parsed);
-        } catch (error) {
-          // Incomplete JSON - put back in buffer for next iteration
-          buffer += line + "\n";
-        }
-      }
-    }
-
-    const result = finalText ?? collectedText;
-    logger.debug(
-      "Stream processing complete",
-      {
-        resultLength: result.length,
-        usedFinalText: finalText !== null,
-        eventCount,
-        eventTypes,
-      },
-      "transcription"
-    );
-
-    return result;
-  }
-
   async processWithOpenAIAPI(audioBlob, metadata = {}) {
     const timings = {};
     const apiSettings = getSettings();
-    const language = getBaseLanguageCode(apiSettings.preferredLanguage);
     const durationSeconds = metadata.durationSeconds ?? null;
     const deadline = startTranscriptionDeadline({ durationSeconds, signal: metadata.signal });
 
@@ -606,74 +473,18 @@ class AudioManager {
           blobSize: audioBlob.size,
           blobType: audioBlob.type,
           durationSeconds,
-          language,
+          language: apiSettings.preferredLanguage,
         },
         "transcription"
       );
 
       const apiKey = await this.getAPIKey();
-      const optimizedAudio = audioBlob;
-
-      const formData = new FormData();
-      // Determine the correct file extension based on the blob type
-      const mimeType = optimizedAudio.type || "audio/webm";
-      const extension = mimeType.includes("webm")
-        ? "webm"
-        : mimeType.includes("ogg")
-          ? "ogg"
-          : mimeType.includes("mp4")
-            ? "mp4"
-            : mimeType.includes("mpeg")
-              ? "mp3"
-              : mimeType.includes("wav")
-                ? "wav"
-                : "webm";
-
-      logger.debug(
-        "FormData preparation",
-        {
-          mimeType,
-          extension,
-          optimizedSize: optimizedAudio.size,
-          hasApiKey: !!apiKey,
-        },
-        "transcription"
-      );
-
-      formData.append("file", optimizedAudio, `audio.${extension}`);
-      formData.append("model", model);
-
-      if (language) {
-        formData.append("language", language);
-      }
-
-      // Add custom dictionary as prompt hint for cloud transcription
-      // Truncate at last comma boundary so we never send a partial word.
-      const MAX_PROMPT_CHARS = 900;
-      let dictionaryPrompt = this.getCustomDictionaryPrompt();
-      if (dictionaryPrompt) {
-        if (dictionaryPrompt.length > MAX_PROMPT_CHARS) {
-          const originalLength = dictionaryPrompt.length;
-          const truncated = dictionaryPrompt.slice(0, MAX_PROMPT_CHARS);
-          const lastComma = truncated.lastIndexOf(",");
-          dictionaryPrompt = lastComma > 0 ? truncated.slice(0, lastComma) : truncated;
-          logger.debug(
-            "Custom dictionary prompt truncated",
-            {
-              originalLength,
-              truncatedLength: dictionaryPrompt.length,
-              maxChars: MAX_PROMPT_CHARS,
-            },
-            "transcription"
-          );
-        }
-        formData.append("prompt", dictionaryPrompt);
-      }
-
-      const shouldStream = this.shouldStreamTranscription(model, provider);
-      if (shouldStream) {
-        formData.append("stream", "true");
-      }
+      const formData = buildTranscriptionForm({
+        audio: audioBlob,
+        model,
+        preferredLanguage: apiSettings.preferredLanguage,
+        dictionary: apiSettings.customDictionary,
+      });
 
       const endpoint = this.getTranscriptionEndpoint();
       const isCustomEndpoint =
@@ -685,7 +496,6 @@ class AudioManager {
         "Making transcription API request",
         {
           endpoint,
-          shouldStream,
           model,
           provider,
           isCustomEndpoint,
@@ -706,12 +516,7 @@ class AudioManager {
           endpoint,
           method: "POST",
           hasAuthHeader: !!apiKey,
-          formDataFields: [
-            "file",
-            "model",
-            language && language !== "auto" ? "language" : null,
-            shouldStream ? "stream" : null,
-          ].filter(Boolean),
+          formDataFields: [...new Set(formData.keys())],
         },
         "transcription"
       );
@@ -753,51 +558,29 @@ class AudioManager {
         throw err;
       }
 
+      const responseText = await response.text();
       let result;
-      const contentType = responseContentType;
-
-      if (shouldStream && contentType.includes("text/event-stream")) {
-        logger.debug("Processing streaming response", { contentType }, "transcription");
-        const streamedText = await this.readTranscriptionStream(response);
-        result = { text: streamedText };
-        logger.debug(
-          "Streaming response parsed",
-          {
-            hasText: !!streamedText,
-            textLength: streamedText?.length,
-          },
+      try {
+        result = JSON.parse(responseText);
+      } catch (parseError) {
+        // The parser's message quotes the response, which may contain the spoken text
+        logger.error(
+          "Failed to parse JSON response",
+          { contentType: responseContentType, length: responseText.length },
           "transcription"
         );
-      } else {
-        const rawText = await response.text();
-        logger.debug(
-          "API response body received",
-          { length: rawText.length },
-          "transcription"
-        );
-
-        try {
-          result = JSON.parse(rawText);
-        } catch (parseError) {
-          // The parser's message quotes the response, which may contain the spoken text
-          logger.error(
-            "Failed to parse JSON response",
-            { contentType, length: rawText.length },
-            "transcription"
-          );
-          throw new Error("Failed to parse API response: not valid JSON", { cause: parseError });
-        }
-
-        logger.debug(
-          "Parsed transcription result",
-          {
-            hasText: !!result.text,
-            textLength: result.text?.length,
-            resultKeys: Object.keys(result),
-          },
-          "transcription"
-        );
+        throw new Error("Failed to parse API response: not valid JSON", { cause: parseError });
       }
+
+      logger.debug(
+        "Parsed transcription result",
+        {
+          hasText: !!result.text,
+          textLength: result.text?.length,
+          resultKeys: Object.keys(result),
+        },
+        "transcription"
+      );
 
       // Check for text - handle both empty string and missing field
       if (result.text && result.text.trim().length > 0) {
@@ -825,8 +608,6 @@ class AudioManager {
             endpoint,
             blobSize: audioBlob.size,
             blobType: audioBlob.type,
-            mimeType,
-            extension,
             resultKeys: Object.keys(result),
           },
           "transcription"
@@ -992,6 +773,7 @@ class AudioManager {
     if (this._onApiKeyChanged) {
       window.removeEventListener("api-key-changed", this._onApiKeyChanged);
     }
+    globalThis.navigator?.mediaDevices?.removeEventListener("devicechange", this._onDeviceChange);
   }
 }
 

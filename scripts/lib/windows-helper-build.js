@@ -86,8 +86,9 @@ function downloadHelper(name, output, log) {
 /**
  * @param {string} name Base name of the C source and the executable
  * @param {string} missingMessage What the app does without this helper
+ * @param {{ canDownload?: boolean }} [options] Whether upstream has a prebuilt version
  */
-function buildWindowsHelper(name, missingMessage) {
+function buildWindowsHelper(name, missingMessage, { canDownload = true } = {}) {
   if (process.platform !== "win32") return;
 
   const log = (message) => console.log(`[${name}] ${message}`);
@@ -101,7 +102,7 @@ function buildWindowsHelper(name, missingMessage) {
       isCi,
       isUpToDate: () => isNewerThan(output, source),
       compile: () => compileHelper({ name, source, output, isCi, log }),
-      download: () => downloadHelper(name, output, log),
+      download: () => canDownload && downloadHelper(name, output, log),
     });
     log(`Result: ${result}`);
     if (result === "missing") {

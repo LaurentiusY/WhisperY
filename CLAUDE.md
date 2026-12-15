@@ -31,8 +31,8 @@ The main process (`main.js`, `src/helpers/*.js`, CommonJS) owns the windows, hot
 1. `hotkeyManager.js` or `windowsKeyManager.js` detects the hotkey, and `windowManager.js` sends `toggle-dictation`, `start-dictation` or `stop-dictation` to the overlay.
 2. `src/hooks/useAudioRecording.js` drives `src/helpers/audioManager.js`, which records WebM with `MediaRecorder`. **`audioManager.js` runs in the renderer**, despite being in `helpers/`. So do `localSpeechGate.js`, `speechGateMonitor.js` and `transcriptionDeadline.js`.
 3. `localSpeechGate.js` skips recordings that are silent.
-4. The audio is sent straight from the renderer with `fetch` to `<base>/audio/transcriptions`. The dictionary goes in as `prompt`, cut at 900 characters. With the OpenAI provider, the `gpt-4o*-transcribe` models are streamed.
-5. The text is pasted by `clipboard.js` in the main process. On Windows it tries `windows-fast-paste.exe`, then `nircmd.exe`, then PowerShell.
+4. The audio is sent straight from the renderer with `fetch` to `<base>/audio/transcriptions`. `src/utils/transcriptionRequest.ts` builds the body: language and dictionary go in as `language` and `prompt`, for `gpt-transcribe` as `languages[]` and `keywords[]`. The dictionary is cut at 900 characters. The model name is the user's and must be sent unchanged.
+5. The text is pasted by `clipboard.js` in the main process. On Windows it uses `windows-paste-helper.exe`, which runs as long as the app (`windowsPasteHelper.js`). `nircmd.exe` and then PowerShell are tried only if no key was pressed, so that nothing is pasted twice.
 6. Text and audio are saved, and the history is pruned to `historyDisplayLimit` (default 10). Failed runs are saved too, so that they can be retried.
 
 Cancel and timeout both go through one `AbortController` per run. Retry runs in the control panel with its own `AudioManager` (`src/utils/retryTranscription.ts`).

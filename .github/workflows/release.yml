@@ -55,7 +55,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
-      # "npm run build:win" compiles windows-key-listener.exe and windows-fast-paste.exe
+      # "npm run build:win" compiles windows-key-listener.exe and windows-paste-helper.exe
       - name: Set up the C compiler
         uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
 

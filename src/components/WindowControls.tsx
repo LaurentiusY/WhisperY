@@ -8,22 +8,11 @@ export default function WindowControls() {
   const [isMaximized, setIsMaximized] = useState(false);
 
   useEffect(() => {
-    let mounted = true;
-
-    const syncIsMaximized = async () => {
-      try {
-        const maximized = await window.electronAPI?.windowIsMaximized?.();
-        if (mounted) setIsMaximized(!!maximized);
-      } catch {}
-    };
-
-    syncIsMaximized();
-    const intervalId = setInterval(syncIsMaximized, 1000);
-
-    return () => {
-      mounted = false;
-      clearInterval(intervalId);
-    };
+    window.electronAPI
+      ?.windowIsMaximized?.()
+      .then((maximized) => setIsMaximized(!!maximized))
+      .catch(() => {});
+    return window.electronAPI?.onWindowMaximizedChanged?.(setIsMaximized);
   }, []);
 
   const handleMinimize = async () => {
@@ -35,8 +24,6 @@ export default function WindowControls() {
   const handleMaximize = async () => {
     try {
       await window.electronAPI?.windowMaximize?.();
-      const maximized = await window.electronAPI?.windowIsMaximized?.();
-      setIsMaximized(!!maximized);
     } catch {}
   };
 

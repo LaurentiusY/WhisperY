@@ -10,6 +10,7 @@ const MAX_GAIN = 0.2;
 const MIN_GAIN = 0.0001;
 
 let audioContext = null;
+let latestCue = null;
 
 const getAudioContext = () => {
   if (typeof window === "undefined") {
@@ -35,9 +36,8 @@ export const resumeContextIfNeeded = async () => {
       return null;
     }
 
-    if (context.state === "suspended") {
-      await context.resume();
-    }
+    // Also while it still says "running": the last cue may just be stopping it
+    await context.resume();
 
     return context.state === "running" ? context : null;
   } catch (error) {
@@ -67,6 +67,7 @@ const scheduleTone = (context, frequency, startTime) => {
 
   oscillator.start(startTime);
   oscillator.stop(stopTime + 0.01);
+  return oscillator;
 };
 
 const isEnabled = () => getSettings().audioCuesEnabled;
@@ -81,10 +82,16 @@ const playCue = async (notes) => {
     }
 
     const baseTime = context.currentTime + 0.005;
-    notes.forEach((frequency, index) => {
+    const tones = notes.map((frequency, index) => {
       const noteStart = baseTime + index * (NOTE_DURATION_SECONDS + NOTE_GAP_SECONDS);
-      scheduleTone(context, frequency, noteStart);
+      return scheduleTone(context, frequency, noteStart);
     });
+
+    // A running context uses CPU all the time, even when it is silent
+    latestCue = tones;
+    tones.at(-1).onended = () => {
+      if (latestCue === tones) context.suspend().catch(() => {});
+    };
   } catch (error) {
     logger.debug(
       "Failed to play dictation cue",

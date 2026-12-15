@@ -612,6 +612,12 @@ class WindowManager {
       }
     });
 
+    for (const event of ["maximize", "unmaximize"]) {
+      this.controlPanelWindow.on(event, () => {
+        this.controlPanelWindow.webContents.send("window-maximized-changed", event === "maximize");
+      });
+    }
+
     this.controlPanelWindow.on("show", () => {
       if (this.controlPanelWindow.webContents.isCrashed()) {
         debugLogger.error("Control panel crashed, reloading on show", undefined, "window");

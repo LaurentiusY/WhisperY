@@ -88,6 +88,10 @@ contextBridge.exposeInMainWorld("electronAPI", {
   windowMaximize: () => ipcRenderer.invoke("window-maximize"),
   windowClose: () => ipcRenderer.invoke("window-close"),
   windowIsMaximized: () => ipcRenderer.invoke("window-is-maximized"),
+  onWindowMaximizedChanged: registerListener(
+    "window-maximized-changed",
+    (callback) => (_event, isMaximized) => callback(isMaximized)
+  ),
   getPlatform: () => process.platform,
 
   // Cleanup function
@@ -107,6 +111,9 @@ contextBridge.exposeInMainWorld("electronAPI", {
 
   // External link opener
   openExternal: (url) => ipcRenderer.invoke("open-external", url),
+
+  preconnectTranscriptionServer: (origin) =>
+    ipcRenderer.invoke("preconnect-transcription-server", origin),
 
   // Custom endpoint API keys
   getCustomTranscriptionKey: () => ipcRenderer.invoke("get-custom-transcription-key"),

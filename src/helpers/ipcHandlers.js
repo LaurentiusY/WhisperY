@@ -696,6 +696,11 @@ class IPCHandlers {
     ipcMain.handle("open-sound-input-settings", () => openSystemSettings("sound"));
     ipcMain.handle("open-accessibility-settings", () => openSystemSettings("accessibility"));
 
+    ipcMain.handle("preconnect-transcription-server", (event, origin) => {
+      if (!/^https?:\/\//.test(origin)) return;
+      event.sender.session.preconnect({ url: origin, numSockets: 1 });
+    });
+
     ipcMain.handle("pause-media-playback", () => {
       const mediaPlayer = require("./mediaPlayer");
       return mediaPlayer.pauseMedia();

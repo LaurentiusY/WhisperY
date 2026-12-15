@@ -1,29 +1,9 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
-const { registerHooks } = require("node:module");
-const { fileURLToPath, pathToFileURL } = require("node:url");
+require("../support/rendererImports");
 
 const API_KEY = "my-custom-key-123456";
 const SPOKEN_TEXT = "the secret meeting is at noon";
-const SETTINGS_STUB =
-  "data:text/javascript,export const getSettings = () => globalThis.testSettings;";
-
-// The renderer code is bundled by Vite, so its imports have no file extensions
-registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (specifier.endsWith("stores/settingsStore")) {
-      return { url: SETTINGS_STUB, shortCircuit: true };
-    }
-    if (specifier.startsWith(".") && !path.extname(specifier) && context.parentURL) {
-      const base = path.resolve(path.dirname(fileURLToPath(context.parentURL)), specifier);
-      const file = [".ts", ".js"].map((ext) => base + ext).find(fs.existsSync);
-      if (file) return nextResolve(pathToFileURL(file).href, context);
-    }
-    return nextResolve(specifier, context);
-  },
-});
 
 const settings = (overrides) => ({
   cloudTranscriptionProvider: "custom",
@@ -46,6 +26,7 @@ const jsonResponse = (body, status = 200) =>
 async function transcribe(overrides, respond = () => jsonResponse({ text: SPOKEN_TEXT })) {
   const logs = [];
   const requests = [];
+  const forms = [];
   globalThis.testSettings = settings(overrides);
   globalThis.window = {
     addEventListener: () => {},
@@ -58,6 +39,7 @@ async function transcribe(overrides, respond = () => jsonResponse({ text: SPOKEN
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url, options) => {
     requests.push({ url, headers: options.headers });
+    forms.push([...options.body].map(([key, value]) => [key, value?.name ?? value]));
     return respond();
   };
 
@@ -71,7 +53,7 @@ async function transcribe(overrides, respond = () => jsonResponse({ text: SPOKEN
         (error) => ({ error })
       );
     await new Promise((resolve) => setImmediate(resolve));
-    return { ...outcome, requests, logs: JSON.stringify(logs) };
+    return { ...outcome, requests, form: forms[0], logs: JSON.stringify(logs) };
   } finally {
     globalThis.fetch = originalFetch;
     delete globalThis.window;
@@ -131,17 +113,94 @@ test("the OpenAI provider ignores a leftover custom URL", async () => {
   assert.equal(requests[0].headers.Authorization, "Bearer sk-openai-key-654321");
 });
 
-const streamResponse = () =>
-  new Response(
-    `data: ${JSON.stringify({ type: "transcript.text.done", text: SPOKEN_TEXT })}\n\ndata: [DONE]\n\n`,
-    { headers: { "content-type": "text/event-stream" } }
+const DICTATION_SETTINGS = {
+  preferredLanguage: "zh-CN",
+  customDictionary: ["WhisperY", "premium plan"],
+};
+
+for (const provider of ["custom", "openai"]) {
+  for (const model of ["gpt-4o-transcribe", "whisper-1", "any/model the-user types"]) {
+    test(`sends "${model}" unchanged with language and prompt (${provider})`, async () => {
+      const { form } = await transcribe({
+        ...DICTATION_SETTINGS,
+        cloudTranscriptionProvider: provider,
+        cloudTranscriptionModel: model,
+      });
+
+      assert.deepEqual(form, [
+        ["file", "audio.webm"],
+        ["model", model],
+        ["language", "zh"],
+        ["prompt", "WhisperY, premium plan"],
+      ]);
+    });
+  }
+}
+
+test("sends neither language nor prompt when none is set", async () => {
+  const { form } = await transcribe({ cloudTranscriptionModel: "gpt-4o-transcribe" });
+
+  assert.deepEqual(form, [
+    ["file", "audio.webm"],
+    ["model", "gpt-4o-transcribe"],
+  ]);
+});
+
+test("cuts a long dictionary prompt between two words", async () => {
+  const customDictionary = Array.from({ length: 100 }, (_, i) => `dictionary-word-${i}`);
+  const { form } = await transcribe({ customDictionary });
+  const prompt = new Map(form).get("prompt");
+
+  assert.ok(prompt.length <= 900);
+  assert.ok(customDictionary.includes(prompt.split(", ").at(-1)));
+});
+
+for (const model of ["gpt-transcribe", "gpt-transcribe-2026-07-28", "openai/gpt-transcribe"]) {
+  test(`sends "${model}" with languages and keywords`, async () => {
+    const { form } = await transcribe({ ...DICTATION_SETTINGS, cloudTranscriptionModel: model });
+
+    assert.deepEqual(form, [
+      ["file", "audio.webm"],
+      ["model", model],
+      ["languages[]", "zh-cn"],
+      ["keywords[]", "WhisperY"],
+      ["keywords[]", "premium plan"],
+    ]);
+  });
+}
+
+test("gpt-transcribe gets the region only for Chinese", async () => {
+  const languageFor = async (preferredLanguage) => {
+    const { form } = await transcribe({
+      preferredLanguage,
+      cloudTranscriptionModel: "gpt-transcribe",
+    });
+    return new Map(form).get("languages[]");
+  };
+
+  assert.equal(await languageFor("zh-TW"), "zh-tw");
+  assert.equal(await languageFor("pt-BR"), "pt");
+  assert.equal(await languageFor("de"), "de");
+  assert.equal(await languageFor("auto"), undefined);
+});
+
+test("leaves out keywords that gpt-transcribe would reject the whole request for", async () => {
+  const { form } = await transcribe({
+    cloudTranscriptionModel: "gpt-transcribe",
+    customDictionary: ["<b>", "a>b", "two\nlines", "two\rlines", "  ", " fine "],
+  });
+
+  assert.deepEqual(
+    form.filter(([key]) => key === "keywords[]"),
+    [["keywords[]", "fine"]]
   );
+});
 
 const LOG_CASES = {
   "a normal response": [{}, undefined],
-  "a streamed response": [
-    { cloudTranscriptionProvider: "openai", cloudTranscriptionModel: "gpt-4o-transcribe" },
-    streamResponse,
+  "a dictionary and gpt-transcribe": [
+    { cloudTranscriptionModel: "gpt-transcribe", customDictionary: [SPOKEN_TEXT] },
+    undefined,
   ],
   "an unreadable response": [{}, () => new Response(`<p>${SPOKEN_TEXT}</p>`)],
   "an error that repeats the key": [

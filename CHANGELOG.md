@@ -4,6 +4,24 @@ WhisperY is a fork of OpenWhispr 1.6.11 with its own version numbers, starting a
 
 ## [Unreleased]
 
+### Added
+
+- A custom endpoint can be used with `gpt-transcribe`, which takes the language and dictionary in a different form. Model names are still sent as entered
+
+### Changed
+
+- The first recording after the start begins about 0.8 seconds sooner
+- Recordings are about a quarter of the size
+- WhisperY connects to the transcription server when a recording starts, so that the upload does not have to wait. No recording and no key are sent before the recording ends
+- Pasting takes about 20 milliseconds instead of 80, because the paste helper keeps running
+- Transcriptions are no longer streamed with the OpenAI provider. The text was pasted only at the end anyway
+
+### Fixed
+
+- WhisperY no longer uses the processor all the time after the first start or stop sound
+- If it is not certain that a text was pasted, it is not pasted a second time. It stays in the clipboard
+- A microphone that is plugged in or removed is noticed without a restart
+
 ## [1.1.1] - 2026-12-15
 
 - No functional changes. First release that is installed through the update inside the app

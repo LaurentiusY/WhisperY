@@ -91,7 +91,7 @@
       "filter": [
         "linux-key-listener*",
         "windows-key-listener*",
-        "windows-fast-paste*"
+        "windows-paste-helper*"
       ]
     }
   ],

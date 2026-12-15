@@ -5,6 +5,7 @@ const path = require("path");
 const fs = require("fs");
 const os = require("os");
 const debugLogger = require("./debugLogger");
+const WindowsPasteHelper = require("./windowsPasteHelper");
 
 const CACHE_TTL_MS = 30000;
 
@@ -47,7 +48,6 @@ const getLinuxSessionInfo = () => {
 
 const PASTE_DELAYS = {
   darwin: 120,
-  win32_fast: 10,
   win32_nircmd: 30,
   win32_pwsh: 40,
   linux: 50,
@@ -55,6 +55,7 @@ const PASTE_DELAYS = {
 
 const RESTORE_DELAYS = {
   darwin: 450,
+  win32_helper: 120,
   win32_nircmd: 80,
   win32_pwsh: 80,
   linux: 200,
@@ -81,6 +82,9 @@ class ClipboardManager {
     this.winFastPasteChecked = false;
     this.linuxFastPastePath = null;
     this.linuxFastPasteChecked = false;
+    this.windowsPasteHelper = new WindowsPasteHelper({
+      resolveBinary: () => this.resolveWindowsPasteHelper(),
+    });
     this.portalDenied = false;
     this._kwinScriptPath = null;
 
@@ -248,9 +252,9 @@ class ClipboardManager {
     );
   }
 
-  resolveWindowsFastPasteBinary() {
+  resolveWindowsPasteHelper() {
     return this._resolveNativeBinary(
-      "windows-fast-paste.exe",
+      "windows-paste-helper.exe",
       "win32",
       "winFastPasteChecked",
       "winFastPastePath"
@@ -627,8 +631,7 @@ class ClipboardManager {
           await this.pasteMacOS(originalClipboard, options);
         }
       } else if (platform === "win32") {
-        const winFastPaste = this.resolveWindowsFastPasteBinary();
-        if (winFastPaste) {
+        if (this.resolveWindowsPasteHelper()) {
           method = "sendinput";
         } else {
           const nircmdPath = this.getNircmdPath();
@@ -785,85 +788,16 @@ class ClipboardManager {
   }
 
   async pasteWindows(originalClipboard) {
-    const fastPastePath = this.resolveWindowsFastPasteBinary();
-
-    if (fastPastePath) {
-      return this.pasteWithFastPaste(fastPastePath, originalClipboard);
+    const outcome = await this.windowsPasteHelper.paste();
+    if (outcome === "not-sent") {
+      return this.pasteWithNircmdOrPowerShell(originalClipboard);
     }
-
-    return this.pasteWithNircmdOrPowerShell(originalClipboard);
-  }
-
-  async pasteWithFastPaste(fastPastePath, originalClipboard) {
-    return new Promise((resolve, reject) => {
-      setTimeout(() => {
-        let hasTimedOut = false;
-        const startTime = Date.now();
-
-        this.safeLog("⚡ Windows fast-paste starting");
-
-        const pasteProcess = spawn(fastPastePath, [], {
-          stdio: ["ignore", "pipe", "pipe"],
-          windowsHide: true,
-        });
-
-        let stdoutData = "";
-        let stderrData = "";
-
-        pasteProcess.stdout.on("data", (data) => {
-          stdoutData += data.toString();
-        });
-
-        pasteProcess.stderr.on("data", (data) => {
-          stderrData += data.toString();
-        });
-
-        pasteProcess.on("close", (code) => {
-          if (hasTimedOut) return;
-          clearTimeout(timeoutId);
-
-          const elapsed = Date.now() - startTime;
-          const output = stdoutData.trim();
-
-          if (code === 0) {
-            this.safeLog("✅ Windows fast-paste success", {
-              elapsedMs: elapsed,
-              output,
-            });
-            if (originalClipboard != null) {
-              setTimeout(() => {
-                this._restoreClipboard(originalClipboard);
-              }, RESTORE_DELAYS.win32_nircmd);
-            }
-            resolve();
-          } else {
-            this.safeLog(
-              `❌ Windows fast-paste failed (code ${code}), falling back to nircmd/PowerShell`,
-              { elapsedMs: elapsed, stderr: stderrData.trim() }
-            );
-            this.pasteWithNircmdOrPowerShell(originalClipboard).then(resolve).catch(reject);
-          }
-        });
-
-        pasteProcess.on("error", (error) => {
-          if (hasTimedOut) return;
-          clearTimeout(timeoutId);
-          this.safeLog("❌ Windows fast-paste error, falling back to nircmd/PowerShell", {
-            elapsedMs: Date.now() - startTime,
-            error: error.message,
-          });
-          this.pasteWithNircmdOrPowerShell(originalClipboard).then(resolve).catch(reject);
-        });
-
-        const timeoutId = setTimeout(() => {
-          hasTimedOut = true;
-          this.safeLog("⏱️ Windows fast-paste timeout, falling back to nircmd/PowerShell");
-          killProcess(pasteProcess, "SIGKILL");
-          pasteProcess.removeAllListeners();
-          this.pasteWithNircmdOrPowerShell(originalClipboard).then(resolve).catch(reject);
-        }, 2000);
-      }, PASTE_DELAYS.win32_fast);
-    });
+    if (outcome === "unknown") {
+      throw new Error("The text may not have been pasted. It is still in the clipboard.");
+    }
+    if (originalClipboard != null) {
+      setTimeout(() => this._restoreClipboard(originalClipboard), RESTORE_DELAYS.win32_helper);
+    }
   }
 
   async pasteWithNircmdOrPowerShell(originalClipboard) {
@@ -1770,7 +1704,7 @@ Would you like to open System Settings now?`;
     }
 
     if (platform === "win32") {
-      const winFastPaste = this.resolveWindowsFastPasteBinary();
+      const winFastPaste = this.resolveWindowsPasteHelper();
       return {
         platform: "win32",
         available: true,
