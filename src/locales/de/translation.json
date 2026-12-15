@@ -183,7 +183,8 @@
       "whisper1": "Originales Whisper-Modell",
       "gpt4oMiniTranscribe": "Schnelle und genaue Transkription",
       "gpt4oTranscribe": "Genaueste Transkription"
-    }
+    },
+    "endpointUrlInvalid": "Verwenden Sie eine https://-Adresse oder http:// mit einer lokalen IP-Adresse."
   },
   "hooks": {
     "audioRecording": {
@@ -191,7 +192,8 @@
         "sessionExpired": "Sitzung abgelaufen",
         "offline": "Sie sind offline",
         "dailyLimitReached": "Tägliches Limit erreicht",
-        "timeout": "Zeitüberschreitung bei der Transkription"
+        "timeout": "Zeitüberschreitung bei der Transkription",
+        "invalidEndpoint": "Ungültige Endpoint-URL"
       },
       "errorDescriptions": {
         "timeout": "Der Transkriptionsdienst hat nicht rechtzeitig geantwortet. Du kannst es im Verlauf erneut versuchen."
@@ -281,7 +283,7 @@
       "label": "Hinweis"
     },
     "sharing": {
-      "footer": "Protokolle enthalten keine API-Schlüssel oder sensiblen Daten",
+      "footer": "Protokolle enthalten weder API-Schlüssel noch transkribierten Text",
       "steps": {
         "0": "Reproduzieren Sie das Problem bei aktiviertem Debug-Modus",
         "1": "Klicken Sie oben auf 'Protokollordner öffnen'",
@@ -325,7 +327,6 @@
         "apiRequests": "API-Anfragen",
         "audioProcessing": "Audioverarbeitung",
         "errorDetails": "Fehlerdetails",
-        "ffmpegOperations": "FFmpeg-Operationen",
         "systemDiagnostics": "Systemdiagnose",
         "transcriptionPipeline": "Transkriptionspipeline"
       },

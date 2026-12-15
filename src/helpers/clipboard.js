@@ -599,7 +599,7 @@ class ClipboardManager {
       } else {
         clipboard.writeText(text);
       }
-      this.safeLog("📋 Text copied to clipboard:", text.substring(0, 50) + "...");
+      this.safeLog("📋 Text copied to clipboard", { length: text.length });
 
       if (platform === "darwin") {
         method = this.resolveFastPasteBinary() ? "cgevent" : "applescript";
@@ -1431,7 +1431,7 @@ class ClipboardManager {
             "Attempting paste",
             {
               cmd: tool.cmd,
-              args: tool.args,
+              args: tool.loggedArgs ?? tool.args,
               delay,
               isWayland,
             },
@@ -1477,7 +1477,7 @@ class ClipboardManager {
                 "Paste command failed",
                 {
                   cmd: tool.cmd,
-                  args: tool.args,
+                  args: tool.loggedArgs ?? tool.args,
                   exitCode: code,
                   stderr: stderr.trim(),
                   stdout: stdout.trim(),
@@ -1545,16 +1545,18 @@ class ClipboardManager {
       const typeArgs = targetWindowId
         ? ["windowactivate", "--sync", targetWindowId, "type", "--clearmodifiers", "--", textToType]
         : ["type", "--clearmodifiers", "--", textToType];
+      // The last argument is the transcribed text, which must not reach the logs
+      const loggedArgs = [...typeArgs.slice(0, -1), "[text]"];
 
       try {
-        await pasteWith({ cmd: "xdotool", args: typeArgs });
+        await pasteWith({ cmd: "xdotool", args: typeArgs, loggedArgs });
         this.safeLog("✅ Paste successful using xdotool type fallback");
         debugLogger.info("Terminal paste successful via xdotool type", {}, "clipboard");
         return "xdotool-type";
       } catch (error) {
         const fallbackFailure = {
           tool: "xdotool type",
-          args: typeArgs,
+          args: loggedArgs,
           error: error?.message || String(error),
         };
         failedAttempts.push(fallbackFailure);

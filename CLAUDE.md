@@ -70,9 +70,9 @@ The default is `Control+Super`. Tap mode with a normal combination uses Electron
 
 **User data.** Development uses `%APPDATA%\WhisperY-development` and a separate database file. Never start a packaged build just to test something: it opens the real data in `%APPDATA%\WhisperY`. For automated runs, start Electron with a main script that sets `appData` and `userData` to a temporary folder before it loads `main.js`.
 
-**Custom endpoints.** `getTranscriptionEndpoint()` falls back to `api.openai.com` without telling the user if the URL is invalid or a public `http://` address. The custom key is then sent there as well.
+**Custom endpoints.** `src/utils/transcriptionEndpoint.ts` throws `ENDPOINT_INVALID` for an unusable URL. Never fall back to another server: that would send the recording and the custom key to a place the user did not choose.
 
-**Secrets.** Do not log full keys or put keys in the project `.env` before a build: `electron-builder.json` packs that file into the installer.
+**Secrets.** Never log API keys or transcribed text, not even parts of them. The settings page promises this, and `audioManagerRequest.test.js` checks it for transcription requests. Keep `.env` out of `electron-builder.json`.
 
 ## Leftover upstream names
 

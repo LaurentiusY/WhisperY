@@ -23,6 +23,7 @@ import {
 } from "../utils/permissions";
 import AudioManager from "../helpers/audioManager";
 import { retryTranscription as retrySavedRecording } from "../utils/retryTranscription";
+import { getRecordingErrorTitle } from "../utils/recordingErrors";
 import HistoryView from "./HistoryView";
 
 const platform = getCachedPlatform();
@@ -235,14 +236,14 @@ export default function ControlPanel() {
         updateInStore(transcription);
         toast({ title: t("controlPanel.history.retrySuccess") });
       } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        const code = (error as { code?: string })?.code;
+        const hasClearTitle = code === "TIMEOUT" || code === "ENDPOINT_INVALID";
         toast({
           title: t("controlPanel.history.retryError"),
-          description:
-            (error as { code?: string })?.code === "TIMEOUT"
-              ? t("hooks.audioRecording.errorTitles.timeout")
-              : error instanceof Error
-                ? error.message
-                : String(error),
+          description: hasClearTitle
+            ? getRecordingErrorTitle({ code, title: message }, t)
+            : message,
           variant: "destructive",
         });
       } finally {

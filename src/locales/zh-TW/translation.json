@@ -183,7 +183,8 @@
       "whisper1": "原始 Whisper 模型",
       "gpt4oMiniTranscribe": "快速且準確的轉錄",
       "gpt4oTranscribe": "最高準確度的轉錄"
-    }
+    },
+    "endpointUrlInvalid": "請使用 https:// 位址，或使用本地 IP 的 http:// 位址。"
   },
   "hooks": {
     "audioRecording": {
@@ -191,7 +192,8 @@
         "sessionExpired": "工作階段已過期",
         "offline": "你目前離線",
         "dailyLimitReached": "已達每日上限",
-        "timeout": "轉錄逾時"
+        "timeout": "轉錄逾時",
+        "invalidEndpoint": "端點 URL 無效"
       },
       "errorDescriptions": {
         "timeout": "轉錄服務未及時回應，你可以在歷史記錄中重試。"
@@ -281,7 +283,7 @@
       "label": "注意"
     },
     "sharing": {
-      "footer": "記錄檔不包含 API Key 或敏感資料",
+      "footer": "記錄檔不包含 API Key 和轉錄內容",
       "steps": {
         "0": "在 Debug 模式啟用的狀態下重現問題",
         "1": "點擊上方的「開啟記錄檔資料夾」",
@@ -325,7 +327,6 @@
         "apiRequests": "API 請求",
         "audioProcessing": "音訊處理",
         "errorDetails": "錯誤詳情",
-        "ffmpegOperations": "FFmpeg 操作",
         "systemDiagnostics": "系統診斷",
         "transcriptionPipeline": "轉錄流程"
       },

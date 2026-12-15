@@ -2,7 +2,7 @@
 export const normalizeBaseUrl = (value?: string | null): string => {
   if (!value) return "";
 
-  let normalized = value.trim();
+  let normalized = value.trim().replace(/\/+$/, "");
   if (!normalized) return "";
 
   // Remove common API endpoint suffixes to get the base URL

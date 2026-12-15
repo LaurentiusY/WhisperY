@@ -13,17 +13,17 @@ Everything is in `%APPDATA%\WhisperY` and is readable by any program running und
 
 - **API keys** are stored in plain text, in `.env` and in the app's local storage
 - **History and recordings** are not encrypted
-- **Debug logs**, when turned on, contain transcribed text and the first 8 characters of the API key
+- **Debug logs**, when turned on, contain no API keys and no transcribed text. They do contain the server address and error messages from the server
 
 ## Protections in place
 
 - The windows use context isolation and have no Node.js access. They reach the main process only through the functions listed in `preload.js`.
-- Plain `http://` is accepted only for private network addresses.
+- Plain `http://` is accepted only for private network addresses. With any other custom URL, nothing is sent.
+- The API key, and anything that looks like a masked key, is removed from server error messages before they are stored or logged.
+- The `.env` file in the project folder is not packed into builds.
 
 ## Known weaknesses
 
-- **A rejected custom URL falls back to OpenAI.** The recording and the custom API key are then sent to `api.openai.com` without a visible error.
 - **The control panel runs with `webSecurity: false` and without a sandbox.** This is inherited from upstream and probably no longer needed: the dictation window sends the same kind of request without it. There is also no content security policy.
-- **`.env` in the project folder is packed into builds.** Empty it before building an installer for someone else.
 - **Helper programs may come from upstream.** Builds made by GitHub Actions, and local builds without a C compiler, use `windows-key-listener.exe` and `windows-fast-paste.exe` from the OpenWhispr releases. `nircmd.exe` always comes from nirsoft.net. Checksums are not verified.
 - **Builds are not signed**, so Windows shows a warning during installation.

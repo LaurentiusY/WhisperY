@@ -2,7 +2,9 @@
 
 Debug logging is off by default.
 
-> **Logs contain private data:** the full transcribed text, and the first 8 characters of the API key. Check a log before sharing it.
+> Logs contain no API keys and no transcribed text, but they do contain the server address and error messages from the server.
+>
+> **Logs written by version 1.0.3 or older** contain the transcribed text and the first 8 characters of the API key. Delete them before sharing the folder.
 
 ## Turning it on
 
@@ -34,6 +36,5 @@ Valid levels are `trace`, `debug`, `info`, `warn`, `error` and `fatal`.
 Useful messages:
 
 - `Speech gate skipped transcription`: the recording was silent, so no request was made
-- `STT endpoint resolved`: the address that is really used
-- `HTTPS required, falling back to default`: the custom URL was rejected and OpenAI is used instead
+- `Making transcription API request`: the address and model that are used
 - `Transcription API error response`: the server's own error text

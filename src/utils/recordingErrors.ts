@@ -5,10 +5,12 @@ const TITLE_KEYS: Record<string, string> = {
   OFFLINE: "hooks.audioRecording.errorTitles.offline",
   LIMIT_REACHED: "hooks.audioRecording.errorTitles.dailyLimitReached",
   TIMEOUT: "hooks.audioRecording.errorTitles.timeout",
+  ENDPOINT_INVALID: "hooks.audioRecording.errorTitles.invalidEndpoint",
 };
 
 const DESCRIPTION_KEYS: Record<string, string> = {
   TIMEOUT: "hooks.audioRecording.errorDescriptions.timeout",
+  ENDPOINT_INVALID: "transcription.endpointUrlInvalid",
 };
 
 export function getRecordingErrorTitle(

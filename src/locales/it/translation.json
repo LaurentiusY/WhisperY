@@ -183,7 +183,8 @@
       "whisper1": "Modello Whisper originale",
       "gpt4oMiniTranscribe": "Trascrizione rapida e accurata",
       "gpt4oTranscribe": "Trascrizione più accurata"
-    }
+    },
+    "endpointUrlInvalid": "Usa un indirizzo https://, oppure http:// con un indirizzo IP locale."
   },
   "hooks": {
     "audioRecording": {
@@ -191,7 +192,8 @@
         "sessionExpired": "Sessione scaduta",
         "offline": "Sei offline",
         "dailyLimitReached": "Limite giornaliero raggiunto",
-        "timeout": "Trascrizione scaduta"
+        "timeout": "Trascrizione scaduta",
+        "invalidEndpoint": "URL endpoint non valido"
       },
       "errorDescriptions": {
         "timeout": "Il servizio di trascrizione non ha risposto in tempo. Puoi riprovare dalla cronologia."
@@ -281,7 +283,7 @@
       "label": "Nota"
     },
     "sharing": {
-      "footer": "I log non contengono chiavi API o dati sensibili",
+      "footer": "I log non contengono chiavi API né testo trascritto",
       "steps": {
         "0": "Riproduci il problema con la modalità debug attiva",
         "1": "Fai clic su \"Apri cartella log\" qui sopra",
@@ -325,7 +327,6 @@
         "apiRequests": "Richieste API",
         "audioProcessing": "Elaborazione audio",
         "errorDetails": "Dettagli errori",
-        "ffmpegOperations": "Operazioni FFmpeg",
         "systemDiagnostics": "Diagnostica di sistema",
         "transcriptionPipeline": "Pipeline di trascrizione"
       },

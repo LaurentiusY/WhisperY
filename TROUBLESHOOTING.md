@@ -29,7 +29,7 @@ Failed recordings stay in the history, where you can retry them.
 | API key missing or invalid | The key is empty or wrong for the selected provider |
 | Limit reached (429) | OpenAI rate limit or no remaining credit |
 | No response after … seconds | The server is too slow or unreachable. The limit is 60 seconds plus the length of the recording |
-| A custom server never receives requests | The URL is invalid or a public `http://` address. WhisperY then uses `api.openai.com` instead. See the README |
+| Invalid endpoint URL | The custom URL is empty, has no `https://` or `http://` in front, contains a user name or password, or is a public `http://` address. Nothing was sent |
 | No text transcribed | The server answered with empty text. The recording may be too short or too quiet |
 
 ## The text is not pasted

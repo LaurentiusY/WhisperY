@@ -47,9 +47,7 @@ History keeps the 10 most recent entries by default. Older entries **and their r
 
 Choose **Custom** under Speech-to-Text and enter the base URL, for example `http://localhost:8000/v1`. WhisperY sends an OpenAI-style request to `<base URL>/audio/transcriptions`. The API key is optional.
 
-Plain `http://` works only for private addresses: localhost, the usual LAN ranges and `.local` names. Any other server needs `https://`.
-
-> **Careful:** if a custom URL is invalid, or is a public `http://` address, the app does not show an error. It sends the recording and the custom API key to `api.openai.com` instead.
+Plain `http://` works only for private addresses: localhost, the usual LAN ranges and `.local` names. Any other server needs `https://`. If the URL is missing or not allowed, WhisperY shows an error and sends nothing.
 
 ## Where data is stored
 
@@ -71,8 +69,6 @@ npm run build:win
 ```
 
 This writes an unsigned installer, a portable version and a zip to `dist/`.
-
-> Remove or empty the `.env` file in the project folder before building. If it exists, it is packed into the installer, including any API key in it.
 
 Pushing a version tag such as `v1.0.4` makes GitHub Actions build the app and upload it to a draft release. Set the same version in `package.json` first.
 

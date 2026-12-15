@@ -183,7 +183,8 @@
       "whisper1": "オリジナル Whisper モデル",
       "gpt4oMiniTranscribe": "高速で正確な文字起こし",
       "gpt4oTranscribe": "最も正確な文字起こし"
-    }
+    },
+    "endpointUrlInvalid": "https:// のアドレス、またはローカル IP アドレスの http:// を使用してください。"
   },
   "hooks": {
     "audioRecording": {
@@ -191,7 +192,8 @@
         "sessionExpired": "セッション期限切れ",
         "offline": "オフラインです",
         "dailyLimitReached": "1 日の上限に達しました",
-        "timeout": "文字起こしがタイムアウトしました"
+        "timeout": "文字起こしがタイムアウトしました",
+        "invalidEndpoint": "エンドポイント URL が無効です"
       },
       "errorDescriptions": {
         "timeout": "文字起こしサービスから時間内に応答がありませんでした。履歴から再試行できます。"
@@ -281,7 +283,7 @@
       "label": "注意"
     },
     "sharing": {
-      "footer": "ログに API キーや機密データは含まれません",
+      "footer": "ログに API キーや文字起こしの内容は含まれません",
       "steps": {
         "0": "デバッグモードを有効にした状態で問題を再現してください",
         "1": "上の「ログフォルダーを開く」をクリックしてください",
@@ -325,7 +327,6 @@
         "apiRequests": "API リクエスト",
         "audioProcessing": "音声処理",
         "errorDetails": "エラーの詳細",
-        "ffmpegOperations": "FFmpeg 操作",
         "systemDiagnostics": "システム診断",
         "transcriptionPipeline": "文字起こしパイプライン"
       },

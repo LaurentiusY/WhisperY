@@ -1,4 +1,4 @@
-import { useEffect, useCallback, useMemo, useRef } from "react";
+import { useEffect, useCallback, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Input } from "./ui/input";
 import { ProviderTabs } from "./ui/ProviderTabs";
@@ -9,6 +9,7 @@ import { useDialogs } from "../hooks/useDialogs";
 import { getProviderIcon, isMonochromeProvider } from "../utils/providerIcons";
 import { API_ENDPOINTS, normalizeBaseUrl } from "../config/constants";
 import { createExternalLinkHandler } from "../utils/externalLinks";
+import { isValidCustomEndpoint } from "../utils/transcriptionEndpoint";
 
 interface TranscriptionModelData {
   id: string;
@@ -93,6 +94,9 @@ export default function TranscriptionModelPicker({
   const { t } = useTranslation();
   const ensureValidCloudSelectionRef = useRef<(() => void) | null>(null);
 
+  const [isEditingUrl, setIsEditingUrl] = useState(false);
+  const showUrlError = !isEditingUrl && !isValidCustomEndpoint(cloudTranscriptionBaseUrl);
+
   const { confirmDialog, hideConfirmDialog } = useDialogs();
   const cloudProviders = useMemo(
     () => (streamingOnly ? getStreamingTranscriptionProviders() : getTranscriptionProviders()),
@@ -170,6 +174,7 @@ export default function TranscriptionModelPicker({
   );
 
   const handleBaseUrlBlur = useCallback(() => {
+    setIsEditingUrl(false);
     if (!setCloudTranscriptionBaseUrl || selectedCloudProvider !== "custom") return;
 
     const trimmed = (cloudTranscriptionBaseUrl || "").trim();
@@ -237,10 +242,17 @@ export default function TranscriptionModelPicker({
               <Input
                 value={cloudTranscriptionBaseUrl}
                 onChange={(e) => setCloudTranscriptionBaseUrl?.(e.target.value)}
+                onFocus={() => setIsEditingUrl(true)}
                 onBlur={handleBaseUrlBlur}
                 placeholder="https://your-api.example.com/v1"
                 className="h-8 text-sm"
+                aria-invalid={showUrlError}
               />
+              {showUrlError && (
+                <p role="alert" className="text-xs text-destructive">
+                  {t("transcription.endpointUrlInvalid")}
+                </p>
+              )}
             </div>
 
             <ApiKeyInput

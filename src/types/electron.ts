@@ -11,6 +11,7 @@ export type TranscriptionErrorCode =
   | "API_KEY_MISSING"
   | "INVALID_KEY"
   | "MODEL_NOT_AVAILABLE"
+  | "ENDPOINT_INVALID"
   | null;
 
 export interface TranscriptionItem {

@@ -205,7 +205,6 @@ export default function DeveloperSection() {
               {[
                 t("developerSection.whatGetsLogged.items.audioProcessing"),
                 t("developerSection.whatGetsLogged.items.apiRequests"),
-                t("developerSection.whatGetsLogged.items.ffmpegOperations"),
                 t("developerSection.whatGetsLogged.items.systemDiagnostics"),
                 t("developerSection.whatGetsLogged.items.transcriptionPipeline"),
                 t("developerSection.whatGetsLogged.items.errorDetails"),

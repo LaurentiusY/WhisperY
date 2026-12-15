@@ -22,7 +22,9 @@ const findKeys = (file) => {
   const source = fs.readFileSync(file, "utf8");
   const calls = source.matchAll(/\bt\(\s*["'`]([\w-]+(?:\.[\w-]+)+)["'`]/g);
   const descriptions = source.matchAll(/descriptionKey: "([^"]+)"/g);
-  return [...calls, ...descriptions].map((match) => match[1]);
+  // Lookup tables such as TIMEOUT: "hooks.audioRecording.errorTitles.timeout"
+  const errorCodes = source.matchAll(/\b[A-Z_]+: "([a-z]\w*(?:\.\w+)+)"/g);
+  return [...calls, ...descriptions, ...errorCodes].map((match) => match[1]);
 };
 
 const readKey = (translation, key) =>

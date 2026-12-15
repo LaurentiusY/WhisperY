@@ -23,6 +23,12 @@ WhisperY is a fork of OpenWhispr 1.6.11 with its own version numbers, starting a
 - The debug logging switch survives later settings changes
 - Missing translations: startup error dialog, history limit, relative times in search, model descriptions
 - `npm run clean` deletes WhisperY's development database instead of the one of OpenWhispr
+- An invalid custom endpoint URL shows an error. Before, the recording and the custom API key were sent to OpenAI
+- Public addresses such as `http://10.example.com` no longer count as local
+- The setup wizard no longer loads a font from Google
+- Logs no longer contain parts of the API key or transcribed text
+- The project's `.env` file is no longer packed into the installer
+- Uninstalling WhisperY no longer deletes models downloaded by OpenWhispr
 
 ### Removed
 

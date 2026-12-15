@@ -183,7 +183,8 @@
       "whisper1": "Modèle Whisper original",
       "gpt4oMiniTranscribe": "Transcription rapide et précise",
       "gpt4oTranscribe": "Transcription la plus précise"
-    }
+    },
+    "endpointUrlInvalid": "Utilisez une adresse https://, ou http:// avec une adresse IP locale."
   },
   "hooks": {
     "audioRecording": {
@@ -191,7 +192,8 @@
         "sessionExpired": "Session expirée",
         "offline": "Vous êtes hors ligne",
         "dailyLimitReached": "Limite quotidienne atteinte",
-        "timeout": "Délai de transcription dépassé"
+        "timeout": "Délai de transcription dépassé",
+        "invalidEndpoint": "URL du endpoint non valide"
       },
       "errorDescriptions": {
         "timeout": "Le service de transcription n'a pas répondu à temps. Vous pouvez réessayer depuis l'historique."
@@ -281,7 +283,7 @@
       "label": "Note"
     },
     "sharing": {
-      "footer": "Les journaux ne contiennent pas de clés API ni de données sensibles",
+      "footer": "Les journaux ne contiennent ni clés API ni texte transcrit",
       "steps": {
         "0": "Reproduisez le problème avec le mode débogage activé",
         "1": "Cliquez sur « Ouvrir le dossier des journaux » ci-dessus",
@@ -325,7 +327,6 @@
         "apiRequests": "Requêtes API",
         "audioProcessing": "Traitement audio",
         "errorDetails": "Détails des erreurs",
-        "ffmpegOperations": "Opérations FFmpeg",
         "systemDiagnostics": "Diagnostics système",
         "transcriptionPipeline": "Pipeline de transcription"
       },

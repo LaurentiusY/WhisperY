@@ -183,7 +183,8 @@
       "whisper1": "原始 Whisper 模型",
       "gpt4oMiniTranscribe": "快速且准确的转录",
       "gpt4oTranscribe": "最准确的转录"
-    }
+    },
+    "endpointUrlInvalid": "请使用 https:// 地址，或使用本地 IP 的 http:// 地址。"
   },
   "hooks": {
     "audioRecording": {
@@ -191,7 +192,8 @@
         "sessionExpired": "会话已过期",
         "offline": "你已离线",
         "dailyLimitReached": "已达到每日上限",
-        "timeout": "转写超时"
+        "timeout": "转写超时",
+        "invalidEndpoint": "端点 URL 无效"
       },
       "errorDescriptions": {
         "timeout": "转写服务未及时响应，你可以在历史记录中重试。"
@@ -281,7 +283,7 @@
       "label": "注意"
     },
     "sharing": {
-      "footer": "日志不包含 API Key 或敏感数据",
+      "footer": "日志不包含 API Key 和转录内容",
       "steps": {
         "0": "在启用 Debug 模式的情况下重现问题",
         "1": "点击上方的“打开日志文件夹”",
@@ -325,7 +327,6 @@
         "apiRequests": "API 请求",
         "audioProcessing": "音频处理",
         "errorDetails": "错误详情",
-        "ffmpegOperations": "FFmpeg 操作",
         "systemDiagnostics": "系统诊断",
         "transcriptionPipeline": "转录管道"
       },

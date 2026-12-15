@@ -9,6 +9,7 @@ import type {
 } from "../../types/electron";
 import { cn } from "../lib/utils";
 import { getCachedPlatform } from "../../utils/platform";
+import { getRecordingErrorDescription } from "../../utils/recordingErrors";
 
 const platform = getCachedPlatform();
 
@@ -68,7 +69,8 @@ export default function TranscriptionItem({
   const isConfigError =
     errorCode === "API_KEY_MISSING" ||
     errorCode === "INVALID_KEY" ||
-    errorCode === "MODEL_NOT_AVAILABLE";
+    errorCode === "MODEL_NOT_AVAILABLE" ||
+    errorCode === "ENDPOINT_INVALID";
   const isLimitError = errorCode === "LIMIT_REACHED";
   const isOfflineError = errorCode === "OFFLINE";
 
@@ -99,7 +101,10 @@ export default function TranscriptionItem({
               </p>
               {item.error_message && (
                 <p className="text-xs text-muted-foreground mt-0.5 truncate">
-                  {item.error_message}
+                  {getRecordingErrorDescription(
+                    { code: errorCode, description: item.error_message },
+                    t
+                  )}
                 </p>
               )}
               {isConfigError && (

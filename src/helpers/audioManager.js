@@ -1,7 +1,7 @@
-import { API_ENDPOINTS, buildApiUrl, normalizeBaseUrl } from "../config/constants";
 import logger from "../utils/logger";
 import { isBuiltInMicrophone } from "../utils/audioDeviceUtils";
-import { isSecureEndpoint } from "../utils/urlUtils";
+import { redactApiKeys } from "../utils/redactApiKeys";
+import { getTranscriptionEndpoint } from "../utils/transcriptionEndpoint";
 import { getBaseLanguageCode } from "../utils/languageSupport";
 import { getLocalSpeechGateDecision } from "./localSpeechGate";
 import { startSpeechGateMonitor } from "./speechGateMonitor";
@@ -35,9 +35,6 @@ class AudioManager {
       this.cachedApiKeyProvider = null;
     };
     window.addEventListener("api-key-changed", this._onApiKeyChanged);
-    this.cachedTranscriptionEndpoint = null;
-    this.cachedEndpointProvider = null;
-    this.cachedEndpointBaseUrl = null;
     this.recordingStartTime = null;
     this.cachedMicDeviceId = null;
     this.lastAudioBlob = null;
@@ -406,8 +403,6 @@ class AudioManager {
         {
           provider,
           hasKey: !!apiKey,
-          keyLength: apiKey?.length || 0,
-          keyPreview: apiKey ? `${apiKey.substring(0, 8)}...` : "(none)",
         },
         "transcription"
       );
@@ -530,7 +525,6 @@ class AudioManager {
           "First stream chunk received",
           {
             chunkLength: chunk.length,
-            chunkPreview: chunk.substring(0, 500),
           },
           "transcription"
         );
@@ -696,7 +690,6 @@ class AudioManager {
           provider,
           isCustomEndpoint,
           hasApiKey: !!apiKey,
-          apiKeyPreview: apiKey ? `${apiKey.substring(0, 8)}...` : "(none)",
         },
         "transcription"
       );
@@ -744,7 +737,7 @@ class AudioManager {
       );
 
       if (!response.ok) {
-        const errorText = await response.text();
+        const errorText = redactApiKeys(await response.text(), apiKey);
         logger.error(
           "Transcription API error response",
           {
@@ -778,26 +771,21 @@ class AudioManager {
       } else {
         const rawText = await response.text();
         logger.debug(
-          "Raw API response body",
-          {
-            rawText: rawText.substring(0, 1000),
-            fullLength: rawText.length,
-          },
+          "API response body received",
+          { length: rawText.length },
           "transcription"
         );
 
         try {
           result = JSON.parse(rawText);
         } catch (parseError) {
+          // The parser's message quotes the response, which may contain the spoken text
           logger.error(
             "Failed to parse JSON response",
-            {
-              parseError: parseError.message,
-              rawText: rawText.substring(0, 500),
-            },
+            { contentType, length: rawText.length },
             "transcription"
           );
-          throw new Error(`Failed to parse API response: ${parseError.message}`);
+          throw new Error("Failed to parse API response: not valid JSON", { cause: parseError });
         }
 
         logger.debug(
@@ -806,7 +794,6 @@ class AudioManager {
             hasText: !!result.text,
             textLength: result.text?.length,
             resultKeys: Object.keys(result),
-            fullResult: result,
           },
           "transcription"
         );
@@ -840,17 +827,13 @@ class AudioManager {
             blobType: audioBlob.type,
             mimeType,
             extension,
-            resultText: result.text,
             resultKeys: Object.keys(result),
           },
           "transcription"
         );
         logger.error(
           "No text in transcription result",
-          {
-            result,
-            resultKeys: Object.keys(result),
-          },
+          { resultKeys: Object.keys(result) },
           "transcription"
         );
         throw new Error(
@@ -882,122 +865,8 @@ class AudioManager {
   }
 
   getTranscriptionEndpoint() {
-    const s = getSettings();
-    const currentProvider = s.cloudTranscriptionProvider || "openai";
-    const currentBaseUrl = s.cloudTranscriptionBaseUrl || "";
-
-    // Only use custom URL when provider is explicitly "custom"
-    const isCustomEndpoint = currentProvider === "custom";
-
-    // Invalidate cache if provider or base URL changed
-    if (
-      this.cachedTranscriptionEndpoint &&
-      (this.cachedEndpointProvider !== currentProvider ||
-        this.cachedEndpointBaseUrl !== currentBaseUrl)
-    ) {
-      logger.debug(
-        "STT endpoint cache invalidated",
-        {
-          previousProvider: this.cachedEndpointProvider,
-          newProvider: currentProvider,
-          previousBaseUrl: this.cachedEndpointBaseUrl,
-          newBaseUrl: currentBaseUrl,
-        },
-        "transcription"
-      );
-      this.cachedTranscriptionEndpoint = null;
-    }
-
-    if (this.cachedTranscriptionEndpoint) {
-      return this.cachedTranscriptionEndpoint;
-    }
-
-    try {
-      // Use custom URL when provider is "custom", otherwise default to OpenAI
-      let base;
-      if (isCustomEndpoint) {
-        base = currentBaseUrl.trim() || API_ENDPOINTS.TRANSCRIPTION_BASE;
-      } else {
-        base = API_ENDPOINTS.TRANSCRIPTION_BASE;
-      }
-
-      const normalizedBase = normalizeBaseUrl(base);
-
-      logger.debug(
-        "STT endpoint resolution",
-        {
-          provider: currentProvider,
-          isCustomEndpoint,
-          rawBaseUrl: currentBaseUrl,
-          normalizedBase,
-          defaultBase: API_ENDPOINTS.TRANSCRIPTION_BASE,
-        },
-        "transcription"
-      );
-
-      const cacheResult = (endpoint) => {
-        this.cachedTranscriptionEndpoint = endpoint;
-        this.cachedEndpointProvider = currentProvider;
-        this.cachedEndpointBaseUrl = currentBaseUrl;
-
-        logger.debug(
-          "STT endpoint resolved",
-          {
-            endpoint,
-            provider: currentProvider,
-            isCustomEndpoint,
-            usingDefault: endpoint === API_ENDPOINTS.TRANSCRIPTION,
-          },
-          "transcription"
-        );
-
-        return endpoint;
-      };
-
-      if (!normalizedBase) {
-        logger.debug(
-          "STT endpoint: using default (normalization failed)",
-          { rawBase: base },
-          "transcription"
-        );
-        return cacheResult(API_ENDPOINTS.TRANSCRIPTION);
-      }
-
-      // Only validate HTTPS for custom endpoints (known providers are already HTTPS)
-      if (isCustomEndpoint && !isSecureEndpoint(normalizedBase)) {
-        logger.warn(
-          "STT endpoint: HTTPS required, falling back to default",
-          { attemptedUrl: normalizedBase },
-          "transcription"
-        );
-        return cacheResult(API_ENDPOINTS.TRANSCRIPTION);
-      }
-
-      let endpoint;
-      if (/\/audio\/(transcriptions|translations)$/i.test(normalizedBase)) {
-        endpoint = normalizedBase;
-        logger.debug("STT endpoint: using full path from config", { endpoint }, "transcription");
-      } else {
-        endpoint = buildApiUrl(normalizedBase, "/audio/transcriptions");
-        logger.debug(
-          "STT endpoint: appending /audio/transcriptions to base",
-          { base: normalizedBase, endpoint },
-          "transcription"
-        );
-      }
-
-      return cacheResult(endpoint);
-    } catch (error) {
-      logger.error(
-        "STT endpoint resolution failed",
-        { error: error.message, stack: error.stack },
-        "transcription"
-      );
-      this.cachedTranscriptionEndpoint = API_ENDPOINTS.TRANSCRIPTION;
-      this.cachedEndpointProvider = currentProvider;
-      this.cachedEndpointBaseUrl = currentBaseUrl;
-      return API_ENDPOINTS.TRANSCRIPTION;
-    }
+    const { cloudTranscriptionProvider, cloudTranscriptionBaseUrl } = getSettings();
+    return getTranscriptionEndpoint(cloudTranscriptionProvider, cloudTranscriptionBaseUrl);
   }
 
   async safePaste(text, options = {}) {
