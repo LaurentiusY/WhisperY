@@ -177,7 +177,12 @@
     "apiKeyOptional": "API Key（可选）",
     "getKey": "获取密钥 ->",
     "endpointUrl": "端点 URL",
-    "customProvider": "自定义"
+    "customProvider": "自定义",
+    "models": {
+      "whisper1": "原始 Whisper 模型",
+      "gpt4oMiniTranscribe": "快速且准确的转录",
+      "gpt4oTranscribe": "最准确的转录"
+    }
   },
   "hooks": {
     "audioRecording": {

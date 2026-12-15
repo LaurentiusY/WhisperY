@@ -177,7 +177,12 @@
     "apiKeyOptional": "API-ключ (необязательно)",
     "getKey": "Получить ключ ->",
     "endpointUrl": "URL конечной точки",
-    "customProvider": "Пользовательский"
+    "customProvider": "Пользовательский",
+    "models": {
+      "whisper1": "Оригинальная модель Whisper",
+      "gpt4oMiniTranscribe": "Быстрая и точная транскрипция",
+      "gpt4oTranscribe": "Максимально точная транскрипция"
+    }
   },
   "hooks": {
     "audioRecording": {

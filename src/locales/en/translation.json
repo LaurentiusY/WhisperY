@@ -177,7 +177,12 @@
     "apiKeyOptional": "API Key (Optional)",
     "getKey": "Get key ->",
     "endpointUrl": "Endpoint URL",
-    "customProvider": "Custom"
+    "customProvider": "Custom",
+    "models": {
+      "whisper1": "Original Whisper model",
+      "gpt4oMiniTranscribe": "Fast and accurate transcription",
+      "gpt4oTranscribe": "Most accurate transcription"
+    }
   },
   "hooks": {
     "audioRecording": {

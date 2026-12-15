@@ -177,7 +177,12 @@
     "apiKeyOptional": "API-Schlüssel (optional)",
     "getKey": "Schlüssel holen ->",
     "endpointUrl": "Endpoint-URL",
-    "customProvider": "Benutzerdefiniert"
+    "customProvider": "Benutzerdefiniert",
+    "models": {
+      "whisper1": "Originales Whisper-Modell",
+      "gpt4oMiniTranscribe": "Schnelle und genaue Transkription",
+      "gpt4oTranscribe": "Genaueste Transkription"
+    }
   },
   "hooks": {
     "audioRecording": {
