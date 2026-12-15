@@ -1316,9 +1316,7 @@
         "description": "辨識會議錄音中的各個說話者",
         "modelsReady": "模型已就緒",
         "deleteModels": "刪除模型"
-      },
-      "transcriptionPreview": "即時轉錄預覽",
-      "transcriptionPreviewDescription": "在浮動視窗中顯示轉錄結果，再進行文字整理"
+      }
     },
     "intelligence": {
       "gpuDevice": {
@@ -1631,15 +1629,6 @@
     "title": "OpenWhispr 有可用更新",
     "body": "版本 {{version}} 已可下載",
     "cta": "立即更新"
-  },
-  "transcriptionPreview": {
-    "label": "預覽",
-    "listening": "正在聆聽...",
-    "polishing": "正在潤飾...",
-    "ready": "就緒",
-    "copy": "複製",
-    "copied": "已複製",
-    "waitingForInput": "說點什麼..."
   },
   "transcript": {
     "speaker": {

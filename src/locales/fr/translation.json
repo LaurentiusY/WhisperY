@@ -1316,9 +1316,7 @@
         "description": "Identifier les intervenants dans les enregistrements de réunions",
         "modelsReady": "Modèles prêts",
         "deleteModels": "Supprimer les modèles"
-      },
-      "transcriptionPreview": "Aperçu en direct",
-      "transcriptionPreviewDescription": "Afficher la transcription dans une fenêtre flottante avant correction"
+      }
     },
     "intelligence": {
       "gpuDevice": {
@@ -1631,15 +1629,6 @@
     "title": "Mise à jour OpenWhispr disponible",
     "body": "La version {{version}} est prête à télécharger",
     "cta": "Mettre à jour"
-  },
-  "transcriptionPreview": {
-    "label": "Aperçu",
-    "listening": "Écoute...",
-    "polishing": "Finalisation...",
-    "ready": "Prêt",
-    "copy": "Copier",
-    "copied": "Copié",
-    "waitingForInput": "Dites quelque chose..."
   },
   "transcript": {
     "speaker": {

@@ -213,8 +213,6 @@ class AudioManager {
         this._silenceCtx = null;
         this._silenceAnalyser = null;
 
-        this.cleanupPreview({ dismiss: false });
-
         this.isRecording = false;
         this.isProcessing = true;
         this.onStateChange?.({ isRecording: false, isProcessing: true });
@@ -283,7 +281,6 @@ class AudioManager {
   cancelRecording() {
     if (this.mediaRecorder && this.mediaRecorder.state === "recording") {
       this.mediaRecorder.onstop = () => {
-        this.cleanupPreview({ dismiss: true });
         this.isRecording = false;
         this.isProcessing = false;
         this.audioChunks = [];
@@ -1162,29 +1159,6 @@ class AudioManager {
     this.persistentAudioContext = new AudioContext({ sampleRate: 16000 });
     this.workletModuleLoaded = false;
     return this.persistentAudioContext;
-  }
-
-  cleanupPreview(options = {}) {
-    const { dismiss = false, showCleanup = false } = options;
-
-    if (this._previewProcessor) {
-      this._previewProcessor.port.postMessage("stop");
-      this._previewProcessor.disconnect();
-      this._previewProcessor = null;
-    }
-    if (this._previewSource) {
-      this._previewSource.disconnect();
-      this._previewSource = null;
-    }
-    if (this._previewAudioContext) {
-      this._previewAudioContext.close().catch(() => {});
-      this._previewAudioContext = null;
-    }
-    if (dismiss) {
-      window.electronAPI?.dismissDictationPreview?.();
-      return;
-    }
-    window.electronAPI?.stopDictationPreview?.({ showCleanup });
   }
 
   cleanup() {

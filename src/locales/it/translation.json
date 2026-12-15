@@ -1316,9 +1316,7 @@
         "description": "Identificare i singoli parlanti nelle registrazioni delle riunioni",
         "modelsReady": "Modelli pronti",
         "deleteModels": "Elimina modelli"
-      },
-      "transcriptionPreview": "Anteprima dal vivo",
-      "transcriptionPreviewDescription": "Mostra la trascrizione in una finestra flottante prima della correzione"
+      }
     },
     "intelligence": {
       "gpuDevice": {
@@ -1631,15 +1629,6 @@
     "title": "Aggiornamento OpenWhispr disponibile",
     "body": "La versione {{version}} è pronta per il download",
     "cta": "Aggiorna ora"
-  },
-  "transcriptionPreview": {
-    "label": "Anteprima",
-    "listening": "In ascolto...",
-    "polishing": "Rifinitura...",
-    "ready": "Pronto",
-    "copy": "Copia",
-    "copied": "Copiato",
-    "waitingForInput": "Di qualcosa..."
   },
   "transcript": {
     "speaker": {

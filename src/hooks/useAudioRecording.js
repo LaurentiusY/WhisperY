@@ -77,9 +77,6 @@ export const useAudioRecording = (toast, options = {}) => {
         setPartialTranscript("");
       },
       onError: (error) => {
-        if (error?.title !== "Paste Error") {
-          window.electronAPI?.hideDictationPreview?.();
-        }
         const title = getRecordingErrorTitle(error, t);
         toast({
           title,
@@ -103,7 +100,6 @@ export const useAudioRecording = (toast, options = {}) => {
           const transcribedText = result.text?.trim();
 
           if (!transcribedText) {
-            window.electronAPI?.hideDictationPreview?.();
             toast({
               title: t("hooks.audioRecording.noAudio.title"),
               description: t("hooks.audioRecording.noAudio.description"),
@@ -113,7 +109,6 @@ export const useAudioRecording = (toast, options = {}) => {
           }
 
           setTranscript(result.text);
-          window.electronAPI?.completeDictationPreview?.({ text: result.text });
 
           const isStreaming = result.source?.includes("streaming");
           const { autoPasteEnabled, keepTranscriptionInClipboard } = getSettings();

@@ -260,28 +260,6 @@ contextBridge.exposeInMainWorld("electronAPI", {
   getAutoStartEnabled: () => ipcRenderer.invoke("get-auto-start-enabled"),
   setAutoStartEnabled: (enabled) => ipcRenderer.invoke("set-auto-start-enabled", enabled),
 
-  onPreviewText: registerListener("preview-text", (callback) => (_event, text) => callback(text)),
-  onPreviewAppend: registerListener(
-    "preview-append",
-    (callback) => (_event, text) => callback(text)
-  ),
-  onPreviewHold: registerListener(
-    "preview-hold",
-    (callback) => (_event, payload) => callback(payload)
-  ),
-  onPreviewResult: registerListener(
-    "preview-result",
-    (callback) => (_event, payload) => callback(payload)
-  ),
-  onPreviewHide: registerListener("preview-hide", (callback) => () => callback()),
-  startDictationPreview: (opts) => ipcRenderer.invoke("start-dictation-preview", opts),
-  stopDictationPreview: (opts) => ipcRenderer.invoke("stop-dictation-preview", opts),
-  dismissDictationPreview: () => ipcRenderer.invoke("dismiss-dictation-preview"),
-  completeDictationPreview: (payload) => ipcRenderer.invoke("complete-dictation-preview", payload),
-  hideDictationPreview: () => ipcRenderer.invoke("hide-dictation-preview"),
-  resizeTranscriptionPreviewWindow: (width, height) =>
-    ipcRenderer.invoke("resize-transcription-preview-window", width, height),
-  sendDictationPreviewAudio: (data) => ipcRenderer.send("dictation-preview-audio", data),
   onUpdateNotificationData: registerListener(
     "update-notification-data",
     (callback) => (_event, data) => callback(data)

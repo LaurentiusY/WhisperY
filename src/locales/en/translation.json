@@ -1333,9 +1333,7 @@
         "description": "Identify individual speakers in meeting recordings",
         "modelsReady": "Models Ready",
         "deleteModels": "Delete Models"
-      },
-      "transcriptionPreview": "Live Transcription Preview",
-      "transcriptionPreviewDescription": "Show transcription in a floating window before cleanup"
+      }
     },
     "intelligence": {
       "gpuDevice": {
@@ -1631,15 +1629,6 @@
     "title": "OpenWhispr Update Available",
     "body": "Version {{version}} is ready to download",
     "cta": "Update Now"
-  },
-  "transcriptionPreview": {
-    "label": "Preview",
-    "listening": "Listening...",
-    "polishing": "Polishing...",
-    "ready": "Ready",
-    "copy": "Copy",
-    "copied": "Copied",
-    "waitingForInput": "Say something..."
   },
   "transcript": {
     "speaker": {

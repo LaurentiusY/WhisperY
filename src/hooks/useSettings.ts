@@ -9,7 +9,6 @@ export interface TranscriptionSettings {
   cloudTranscriptionModel: string;
   cloudTranscriptionBaseUrl?: string;
   customDictionary: string[];
-  showTranscriptionPreview: boolean;
 }
 
 export interface HotkeySettings {
@@ -78,8 +77,6 @@ function useSettingsInternal() {
     setCloudTranscriptionBaseUrl: store.setCloudTranscriptionBaseUrl,
     customDictionary: store.customDictionary,
     setCustomDictionary: store.setCustomDictionary,
-    showTranscriptionPreview: store.showTranscriptionPreview,
-    setShowTranscriptionPreview: store.setShowTranscriptionPreview,
     openaiApiKey: store.openaiApiKey,
     setOpenaiApiKey: store.setOpenaiApiKey,
     customTranscriptionApiKey: store.customTranscriptionApiKey,

@@ -60,7 +60,6 @@ const BOOLEAN_SETTINGS = new Set([
   "autoPasteEnabled",
   "keepTranscriptionInClipboard",
   "dataRetentionEnabled",
-  "showTranscriptionPreview",
 ]);
 
 const ARRAY_SETTINGS = new Set(["customDictionary"]);
@@ -88,7 +87,6 @@ export interface SettingsState
   setCloudTranscriptionModel: (value: string) => void;
   setCloudTranscriptionBaseUrl: (value: string) => void;
   setCustomDictionary: (words: string[]) => void;
-  setShowTranscriptionPreview: (value: boolean) => void;
 
   setOpenaiApiKey: (key: string) => void;
   setCustomTranscriptionApiKey: (key: string) => void;
@@ -161,7 +159,6 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
     API_ENDPOINTS.TRANSCRIPTION_BASE
   ),
   customDictionary: readStringArray("customDictionary", []),
-  showTranscriptionPreview: readBoolean("showTranscriptionPreview", false),
 
   openaiApiKey: readString("openaiApiKey", ""),
   customTranscriptionApiKey: readString("customTranscriptionApiKey", ""),
@@ -329,7 +326,6 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
     }
   },
 
-  setShowTranscriptionPreview: createBooleanSetter("showTranscriptionPreview"),
   setAutoPasteEnabled: createBooleanSetter("autoPasteEnabled"),
   setKeepTranscriptionInClipboard: createBooleanSetter("keepTranscriptionInClipboard"),
 
@@ -344,8 +340,6 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
     if (settings.cloudTranscriptionBaseUrl !== undefined)
       s.setCloudTranscriptionBaseUrl(settings.cloudTranscriptionBaseUrl);
     if (settings.customDictionary !== undefined) s.setCustomDictionary(settings.customDictionary);
-    if (settings.showTranscriptionPreview !== undefined)
-      s.setShowTranscriptionPreview(settings.showTranscriptionPreview);
   },
 
   updateApiKeys: (keys: Partial<ApiKeySettings>) => {

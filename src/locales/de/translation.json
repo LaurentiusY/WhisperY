@@ -1316,9 +1316,7 @@
         "description": "Einzelne Sprecher in Besprechungsaufnahmen identifizieren",
         "modelsReady": "Modelle bereit",
         "deleteModels": "Modelle löschen"
-      },
-      "transcriptionPreview": "Live-Transkriptionsvorschau",
-      "transcriptionPreviewDescription": "Transkription vor der Bereinigung in einem Fenster anzeigen"
+      }
     },
     "intelligence": {
       "gpuDevice": {
@@ -1631,15 +1629,6 @@
     "title": "OpenWhispr-Update verfügbar",
     "body": "Version {{version}} steht zum Download bereit",
     "cta": "Jetzt aktualisieren"
-  },
-  "transcriptionPreview": {
-    "label": "Vorschau",
-    "listening": "Hört zu...",
-    "polishing": "Wird überarbeitet...",
-    "ready": "Bereit",
-    "copy": "Kopieren",
-    "copied": "Kopiert",
-    "waitingForInput": "Sag etwas..."
   },
   "transcript": {
     "speaker": {

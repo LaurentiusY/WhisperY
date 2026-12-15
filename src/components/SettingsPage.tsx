@@ -122,8 +122,6 @@ interface TranscriptionSectionProps {
   setCustomTranscriptionApiKey: (key: string) => void;
   cloudTranscriptionBaseUrl?: string;
   setCloudTranscriptionBaseUrl: (url: string) => void;
-  showTranscriptionPreview: boolean;
-  setShowTranscriptionPreview: (value: boolean) => void;
 }
 
 function TranscriptionSection({
@@ -137,37 +135,21 @@ function TranscriptionSection({
   setCustomTranscriptionApiKey,
   cloudTranscriptionBaseUrl,
   setCloudTranscriptionBaseUrl,
-  showTranscriptionPreview,
-  setShowTranscriptionPreview,
 }: TranscriptionSectionProps) {
-  const { t } = useTranslation();
-
   return (
-    <div className="space-y-4">
-      <TranscriptionModelPicker
-        selectedCloudProvider={cloudTranscriptionProvider}
-        onCloudProviderSelect={setCloudTranscriptionProvider}
-        selectedCloudModel={cloudTranscriptionModel}
-        onCloudModelSelect={setCloudTranscriptionModel}
-        openaiApiKey={openaiApiKey}
-        setOpenaiApiKey={setOpenaiApiKey}
-        customTranscriptionApiKey={customTranscriptionApiKey}
-        setCustomTranscriptionApiKey={setCustomTranscriptionApiKey}
-        cloudTranscriptionBaseUrl={cloudTranscriptionBaseUrl}
-        setCloudTranscriptionBaseUrl={setCloudTranscriptionBaseUrl}
-        variant="settings"
-      />
-      <SettingsPanel>
-        <SettingsPanelRow>
-          <SettingsRow
-            label={t("settingsPage.transcription.transcriptionPreview")}
-            description={t("settingsPage.transcription.transcriptionPreviewDescription")}
-          >
-            <Toggle checked={showTranscriptionPreview} onChange={setShowTranscriptionPreview} />
-          </SettingsRow>
-        </SettingsPanelRow>
-      </SettingsPanel>
-    </div>
+    <TranscriptionModelPicker
+      selectedCloudProvider={cloudTranscriptionProvider}
+      onCloudProviderSelect={setCloudTranscriptionProvider}
+      selectedCloudModel={cloudTranscriptionModel}
+      onCloudModelSelect={setCloudTranscriptionModel}
+      openaiApiKey={openaiApiKey}
+      setOpenaiApiKey={setOpenaiApiKey}
+      customTranscriptionApiKey={customTranscriptionApiKey}
+      setCustomTranscriptionApiKey={setCustomTranscriptionApiKey}
+      cloudTranscriptionBaseUrl={cloudTranscriptionBaseUrl}
+      setCloudTranscriptionBaseUrl={setCloudTranscriptionBaseUrl}
+      variant="settings"
+    />
   );
 }
 
@@ -213,8 +195,6 @@ export default function SettingsPage({
     setAudioCuesEnabled,
     pauseMediaOnDictation,
     setPauseMediaOnDictation,
-    showTranscriptionPreview,
-    setShowTranscriptionPreview,
     autoPasteEnabled,
     setAutoPasteEnabled,
     keepTranscriptionInClipboard,
@@ -1167,8 +1147,6 @@ EOF`,
               setCustomTranscriptionApiKey={setCustomTranscriptionApiKey}
               cloudTranscriptionBaseUrl={cloudTranscriptionBaseUrl}
               setCloudTranscriptionBaseUrl={setCloudTranscriptionBaseUrl}
-              showTranscriptionPreview={showTranscriptionPreview}
-              setShowTranscriptionPreview={setShowTranscriptionPreview}
             />
           </div>
         );

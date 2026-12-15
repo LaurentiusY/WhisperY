@@ -853,9 +853,6 @@ if (gotSingleInstanceLock) {
   });
 
   app.on("will-quit", () => {
-    if (windowManager && isLiveWindow(windowManager.transcriptionPreviewWindow)) {
-      windowManager.transcriptionPreviewWindow.destroy();
-    }
     if (hotkeyManager) {
       hotkeyManager.unregisterAll();
     } else {
