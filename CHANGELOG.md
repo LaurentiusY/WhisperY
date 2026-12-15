@@ -20,7 +20,7 @@ WhisperY is a fork of OpenWhispr 1.6.11 with its own version numbers, starting a
 
 ### Removed
 
-- Files that WhisperY does not use: browser texts in 45 other languages and a shader compiler. The installed program is about 75 MB smaller
+- Files that WhisperY does not use: browser texts in 45 other languages and a shader compiler. The installed program is about 70 MB smaller
 - The macOS and Linux code of OpenWhispr, which was never tested in this fork
 - `nircmd.exe`, which was downloaded without a check. If the paste helper does not work, PowerShell pastes instead
 - Leftover login code
