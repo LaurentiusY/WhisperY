@@ -82,7 +82,10 @@ class EnvironmentManager {
   }
 
   _saveKey(envVarName, key) {
-    process.env[envVarName] = key;
+    // Values are written to .env one per line, so a pasted line break would corrupt the file
+    process.env[envVarName] = String(key ?? "")
+      .replace(/[\r\n]+/g, "")
+      .trim();
     return { success: true };
   }
 
