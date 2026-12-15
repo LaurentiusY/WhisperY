@@ -1,6 +1,5 @@
 const path = require("path");
 const fs = require("fs");
-const fsPromises = require("fs/promises");
 const { app } = require("electron");
 const { normalizeUiLanguage } = require("./i18nMain");
 
@@ -14,6 +13,11 @@ const PERSISTED_KEYS = [
   "START_MINIMIZED",
   "UI_LANGUAGE",
 ];
+
+const ENV_FILE_HEADER = "# WhisperY Environment Variables";
+
+const isManagedLine = (line) =>
+  line === ENV_FILE_HEADER || PERSISTED_KEYS.some((key) => line.startsWith(`${key}=`));
 
 class EnvironmentManager {
   constructor() {
@@ -142,15 +146,19 @@ class EnvironmentManager {
   async saveAllKeysToEnvFile() {
     const envPath = path.join(app.getPath("userData"), ".env");
 
-    let envContent = "# WhisperY Environment Variables\n";
+    // Keep lines this class does not manage, such as the debug logging switch.
+    // Synchronous so that overlapping saves never read a half-written file.
+    const currentContent = fs.existsSync(envPath) ? fs.readFileSync(envPath, "utf8") : "";
+    const otherLines = currentContent
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line && !isManagedLine(line));
+    const managedLines = PERSISTED_KEYS.filter((key) => process.env[key]).map(
+      (key) => `${key}=${process.env[key]}`
+    );
 
-    for (const key of PERSISTED_KEYS) {
-      if (process.env[key]) {
-        envContent += `${key}=${process.env[key]}\n`;
-      }
-    }
-
-    await fsPromises.writeFile(envPath, envContent, "utf8");
+    const envContent = [ENV_FILE_HEADER, ...managedLines, ...otherLines].join("\n");
+    fs.writeFileSync(envPath, `${envContent}\n`, "utf8");
     require("dotenv").config({ path: envPath });
 
     return { success: true, path: envPath };
