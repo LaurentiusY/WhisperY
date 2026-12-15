@@ -41,8 +41,6 @@
     "quit": "Закрыть OpenWhispr",
     "speech": "Речь",
     "settings": "Настройки…",
-    "help": "Справка",
-    "learnMore": "Узнать больше",
     "file": "Файл",
     "closeWindow": "Закрыть окно"
   },
@@ -147,7 +145,7 @@
       "systemAudioDescription": "Транскрибируйте совещания, звонки, лекции, подкасты и другое системное аудио.",
       "optional": "Необязательно",
       "recommended": "Рекомендуется",
-      "accessibilityTroubleshooting": "В Системных настройках → Универсальный доступ выключите переключатель OpenWhispr и снова включите его. Если это не помогло, удалите OpenWhispr из списка и добавьте заново. Всё ещё не работает? Напишите на support@openwhispr.com."
+      "accessibilityTroubleshooting": "В Системных настройках → Универсальный доступ выключите переключатель OpenWhispr и снова включите его. Если это не помогло, удалите OpenWhispr из списка и добавьте заново."
     },
     "transcription": {
       "title": "Настройка транскрипции",
@@ -1443,7 +1441,6 @@
     "dictionary": "Словарь",
     "referral": "Получить бесплатный месяц",
     "settings": "Настройки",
-    "support": "Поддержка",
     "limitReached": "Недельный лимит достигнут",
     "limitReachedDescription": "Перейдите на Pro для безлимитных транскрипций.",
     "viewPlans": "Посмотреть тарифы",
@@ -1476,12 +1473,6 @@
     "searchTitle": "Поиск бесед",
     "searchDescription": "Поиск по всем беседам",
     "newChatEmpty": "Спросите о заметках, транскрипциях или о чём угодно"
-  },
-  "support": {
-    "documentation": "Документация",
-    "joinDiscord": "Присоединиться к Discord",
-    "contactSupport": "Связаться с поддержкой",
-    "submitBug": "Сообщить об ошибке"
   },
   "tccReset": {
     "title": "Повторно предоставьте разрешения для OpenWhispr",

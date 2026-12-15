@@ -41,8 +41,6 @@
     "quit": "OpenWhispr を終了",
     "speech": "スピーチ",
     "settings": "設定...",
-    "help": "ヘルプ",
-    "learnMore": "詳細を見る",
     "file": "ファイル",
     "closeWindow": "ウィンドウを閉じる"
   },
@@ -147,7 +145,7 @@
       "systemAudioDescription": "会議、通話、講義、ポッドキャストなど、システム音声を文字起こしします。",
       "optional": "任意",
       "recommended": "推奨",
-      "accessibilityTroubleshooting": "システム設定 → アクセシビリティで、OpenWhisprのスイッチをオフにしてから再度オンにしてください。それでもうまくいかない場合は、リストからOpenWhisprを削除して再度追加してみてください。それでも解決しませんか？support@openwhispr.com までメールでお問い合わせください。"
+      "accessibilityTroubleshooting": "システム設定 → アクセシビリティで、OpenWhisprのスイッチをオフにしてから再度オンにしてください。それでもうまくいかない場合は、リストからOpenWhisprを削除して再度追加してみてください。"
     },
     "transcription": {
       "title": "文字起こし設定",
@@ -1443,7 +1441,6 @@
     "dictionary": "辞書",
     "referral": "1か月無料を取得",
     "settings": "設定",
-    "support": "サポート",
     "limitReached": "週間の利用上限に達しました",
     "limitReachedDescription": "Pro にアップグレードして無制限の文字起こしをご利用ください。",
     "viewPlans": "プランを見る",
@@ -1476,12 +1473,6 @@
     "searchTitle": "会話を検索",
     "searchDescription": "すべての会話を検索",
     "newChatEmpty": "ノートや文字起こし、その他なんでも聞いてください"
-  },
-  "support": {
-    "documentation": "ドキュメント",
-    "joinDiscord": "Discord に参加",
-    "contactSupport": "サポートに問い合わせ",
-    "submitBug": "バグを報告"
   },
   "tccReset": {
     "title": "OpenWhispr の権限を再付与してください",

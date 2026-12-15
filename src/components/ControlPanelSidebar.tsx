@@ -3,11 +3,9 @@ import {
   Home,
   BookOpen,
   Settings,
-  HelpCircle,
   Search,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import SupportDropdown from "./ui/SupportDropdown";
 import { getCachedPlatform } from "../utils/platform";
 
 const platform = getCachedPlatform();
@@ -98,17 +96,6 @@ export default function ControlPanelSidebar({
           icon={<Settings size={15} />}
           label={t("sidebar.settings")}
           aria-label={t("sidebar.settings")}
-        />
-
-        <SupportDropdown
-          trigger={
-            <NavButton
-              isActive={false}
-              icon={<HelpCircle size={15} />}
-              label={t("sidebar.support")}
-              aria-label={t("sidebar.support")}
-            />
-          }
         />
       </div>
     </div>

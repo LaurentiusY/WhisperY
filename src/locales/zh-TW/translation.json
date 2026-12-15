@@ -41,8 +41,6 @@
     "quit": "結束 OpenWhispr",
     "speech": "語音",
     "settings": "設定...",
-    "help": "說明",
-    "learnMore": "瞭解更多",
     "file": "檔案",
     "closeWindow": "關閉視窗"
   },
@@ -147,7 +145,7 @@
       "systemAudioDescription": "轉錄會議、通話、講座、播客和其他系統音訊。",
       "optional": "可選",
       "recommended": "建議",
-      "accessibilityTroubleshooting": "在系統設定 → 輔助使用中，將 OpenWhispr 的開關關閉再重新開啟。如果無效，請將 OpenWhispr 從清單中移除後重新加入。還是不行？請寄信至 support@openwhispr.com。"
+      "accessibilityTroubleshooting": "在系統設定 → 輔助使用中，將 OpenWhispr 的開關關閉再重新開啟。如果無效，請將 OpenWhispr 從清單中移除後重新加入。"
     },
     "transcription": {
       "title": "轉錄設定",
@@ -1443,7 +1441,6 @@
     "dictionary": "字典",
     "referral": "獲得一個月免費",
     "settings": "設定",
-    "support": "支援",
     "limitReached": "已達每週上限",
     "limitReachedDescription": "升級至 Pro 即可無限轉錄。",
     "viewPlans": "查看方案",
@@ -1476,12 +1473,6 @@
     "searchTitle": "搜尋對話",
     "searchDescription": "搜尋所有對話",
     "newChatEmpty": "詢問關於筆記、轉錄或其他任何內容"
-  },
-  "support": {
-    "documentation": "文件",
-    "joinDiscord": "加入 Discord",
-    "contactSupport": "聯絡支援",
-    "submitBug": "提交 Bug"
   },
   "tccReset": {
     "title": "重新授予 OpenWhispr 權限",
