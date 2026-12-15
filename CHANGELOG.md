@@ -10,6 +10,7 @@ WhisperY is a fork of OpenWhispr 1.6.11 with its own version numbers, starting a
 
 ### Changed
 
+- WhisperY uses less than half of the memory, because it no longer draws its windows with the graphics card
 - Electron 45 instead of 41, which gets no more security updates, and current versions of the other libraries
 - The first recording after the start begins about 0.6 seconds sooner. WhisperY keeps the audio engine of Windows ready while someone uses the computer, without opening the microphone
 - Recordings are about a quarter of the size

@@ -69,6 +69,10 @@ const windowsAppId =
   APP_CHANNEL === "production" ? BASE_WINDOWS_APP_ID : `${BASE_WINDOWS_APP_ID}.${APP_CHANNEL}`;
 app.setAppUserModelId(windowsAppId);
 
+// The windows are small and simple. Drawing them with the GPU takes more than 100 MB of
+// memory, looks the same and is not faster.
+app.disableHardwareAcceleration();
+
 const gotSingleInstanceLock = app.requestSingleInstanceLock();
 
 if (!gotSingleInstanceLock) {
