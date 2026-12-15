@@ -79,7 +79,8 @@
     "loading": "Chargement...",
     "hold": "Maintenir",
     "tap": "Appui",
-    "close": "Fermer"
+    "close": "Fermer",
+    "active": "Actif"
   },
   "onboarding": {
     "steps": {
@@ -413,7 +414,7 @@
         "label": "Raccourcis"
       },
       "speechToText": {
-        "description": "Moteurs pour dictée et enregistrement de notes",
+        "description": "Moteur de dictée",
         "label": "Reconnaissance vocale"
       },
       "system": {
@@ -557,11 +558,16 @@
           }
         },
         "xclipDesc": "Outil de presse-papiers pour le collage KDE Wayland (xclip ou xsel)"
+      },
+      "historyLimit": {
+        "title": "Limite de l'historique",
+        "description": "Nombre maximal de transcriptions récentes à conserver. Les entrées plus anciennes et leurs enregistrements sont supprimés définitivement.",
+        "label": "Entrées à conserver"
       }
     },
     "speechToText": {
       "title": "Reconnaissance vocale",
-      "description": "Choisissez un moteur pour la dictée et l'enregistrement de notes"
+      "description": "Choisissez un moteur pour la dictée"
     }
   },
   "models": {
@@ -633,9 +639,9 @@
   },
   "commandSearch": {
     "title": "Rechercher",
-    "description": "Rechercher dans les notes et transcriptions",
+    "description": "Rechercher dans les transcriptions",
     "shortPlaceholder": "Rechercher",
-    "placeholder": "Rechercher notes et transcriptions…",
+    "placeholder": "Rechercher dans les transcriptions…",
     "sections": {
       "transcripts": "Transcriptions"
     },
@@ -645,6 +651,28 @@
       "navigate": "Naviguer",
       "open": "Ouvrir",
       "dismiss": "Fermer"
+    }
+  },
+  "transcript": {
+    "timeNow": "à l'instant",
+    "minutesAgo": "il y a {{count}}min",
+    "hoursAgo": "il y a {{count}}h",
+    "daysAgo": "il y a {{count}}j"
+  },
+  "startup": {
+    "error": {
+      "title": "Erreur de démarrage WhisperY",
+      "message": "Échec du démarrage de l'application :\n\n{{error}}"
+    },
+    "globeHotkey": {
+      "title": "Raccourci Globe indisponible",
+      "message": "WhisperY n'a pas pu activer la touche Globe.",
+      "details": {
+        "unknown": "Erreur inconnue lors du démarrage de l'écouteur Globe.",
+        "fallback": "Le raccourci Globe restera désactivé ; les raccourcis actuels continueront de fonctionner.",
+        "devHint": "Exécutez `npm run compile:globe` puis reconstruisez l'application pour régénérer le binaire.",
+        "reinstallHint": "Réinstallez WhisperY si le problème persiste."
+      }
     }
   }
 }

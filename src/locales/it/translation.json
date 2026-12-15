@@ -79,7 +79,8 @@
     "loading": "Caricamento...",
     "hold": "Tieni premuto",
     "tap": "Tocca",
-    "close": "Chiudi"
+    "close": "Chiudi",
+    "active": "Attivo"
   },
   "onboarding": {
     "steps": {
@@ -413,7 +414,7 @@
         "label": "Scorciatoie"
       },
       "speechToText": {
-        "description": "Motori per dettatura e registrazione di note",
+        "description": "Motore di dettatura",
         "label": "Riconoscimento vocale"
       },
       "system": {
@@ -557,11 +558,16 @@
           }
         },
         "xclipDesc": "Strumento appunti per incollare in KDE Wayland (xclip o xsel)"
+      },
+      "historyLimit": {
+        "title": "Limite della cronologia",
+        "description": "Numero massimo di trascrizioni recenti da conservare. Le voci più vecchie e le relative registrazioni vengono eliminate definitivamente.",
+        "label": "Voci da conservare"
       }
     },
     "speechToText": {
       "title": "Riconoscimento vocale",
-      "description": "Scegli un motore per dettatura e registrazione di note"
+      "description": "Scegli un motore per la dettatura"
     }
   },
   "models": {
@@ -633,9 +639,9 @@
   },
   "commandSearch": {
     "title": "Cerca",
-    "description": "Cerca tra note e trascrizioni",
+    "description": "Cerca nelle trascrizioni",
     "shortPlaceholder": "Cerca",
-    "placeholder": "Cerca note e trascrizioni…",
+    "placeholder": "Cerca nelle trascrizioni…",
     "sections": {
       "transcripts": "Trascrizioni"
     },
@@ -645,6 +651,28 @@
       "navigate": "Naviga",
       "open": "Apri",
       "dismiss": "Chiudi"
+    }
+  },
+  "transcript": {
+    "timeNow": "adesso",
+    "minutesAgo": "{{count}}m fa",
+    "hoursAgo": "{{count}}h fa",
+    "daysAgo": "{{count}}g fa"
+  },
+  "startup": {
+    "error": {
+      "title": "Errore di avvio di WhisperY",
+      "message": "Impossibile avviare l'applicazione:\n\n{{error}}"
+    },
+    "globeHotkey": {
+      "title": "Tasto Globe non disponibile",
+      "message": "WhisperY non è riuscito ad attivare il tasto Globe.",
+      "details": {
+        "unknown": "Errore sconosciuto durante l'avvio del listener Globe.",
+        "fallback": "La scorciatoia Globe resterà disabilitata; le scorciatoie esistenti continueranno a funzionare.",
+        "devHint": "Esegui `npm run compile:globe` e ricompila l'app per rigenerare il binario.",
+        "reinstallHint": "Reinstalla WhisperY se il problema persiste."
+      }
     }
   }
 }

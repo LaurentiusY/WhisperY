@@ -73,7 +73,8 @@
     "loading": "Carregando...",
     "hold": "Segurar",
     "tap": "Toque",
-    "close": "Fechar"
+    "close": "Fechar",
+    "active": "Ativo"
   },
   "onboarding": {
     "steps": {
@@ -407,7 +408,7 @@
         "label": "Atalhos"
       },
       "speechToText": {
-        "description": "Motores para ditado e gravação de notas",
+        "description": "Motor de ditado",
         "label": "Voz para texto"
       },
       "system": {
@@ -551,11 +552,16 @@
           }
         },
         "xclipDesc": "Ferramenta de área de transferência para colar no KDE Wayland (xclip ou xsel)"
+      },
+      "historyLimit": {
+        "title": "Limite do histórico",
+        "description": "Número máximo de transcrições recentes a manter. As entradas mais antigas e as suas gravações são excluídas permanentemente.",
+        "label": "Entradas a manter"
       }
     },
     "speechToText": {
       "title": "Voz para texto",
-      "description": "Escolha um motor para ditado e gravação de notas"
+      "description": "Escolha um motor para o ditado"
     }
   },
   "models": {
@@ -633,9 +639,9 @@
   },
   "commandSearch": {
     "title": "Pesquisar",
-    "description": "Pesquisar notas e transcrições",
+    "description": "Pesquisar transcrições",
     "shortPlaceholder": "Pesquisar",
-    "placeholder": "Pesquisar notas e transcrições…",
+    "placeholder": "Pesquisar transcrições…",
     "sections": {
       "transcripts": "Transcrições"
     },
@@ -645,6 +651,28 @@
       "navigate": "Navegar",
       "open": "Abrir",
       "dismiss": "Fechar"
+    }
+  },
+  "transcript": {
+    "timeNow": "agora mesmo",
+    "minutesAgo": "há {{count}}min",
+    "hoursAgo": "há {{count}}h",
+    "daysAgo": "há {{count}}d"
+  },
+  "startup": {
+    "error": {
+      "title": "Erro de inicialização do WhisperY",
+      "message": "Falha ao iniciar o aplicativo:\n\n{{error}}"
+    },
+    "globeHotkey": {
+      "title": "Atalho Globe indisponível",
+      "message": "WhisperY não conseguiu ativar o atalho da tecla Globe.",
+      "details": {
+        "unknown": "Erro desconhecido ao iniciar o listener da tecla Globe.",
+        "fallback": "O atalho Globe permanecerá desativado; os atalhos existentes continuarão funcionando.",
+        "devHint": "Execute `npm run compile:globe` e reconstrua o app para regenerar o binário.",
+        "reinstallHint": "Reinstale o WhisperY se o problema persistir."
+      }
     }
   }
 }

@@ -79,7 +79,8 @@
     "loading": "Laden...",
     "hold": "Halten",
     "tap": "Tippen",
-    "close": "Schließen"
+    "close": "Schließen",
+    "active": "Aktiv"
   },
   "onboarding": {
     "steps": {
@@ -413,7 +414,7 @@
         "label": "Hotkeys"
       },
       "speechToText": {
-        "description": "Engines für Diktat & Notizaufnahme",
+        "description": "Engine für Diktat",
         "label": "Spracherkennung"
       },
       "system": {
@@ -557,11 +558,16 @@
           }
         },
         "xclipDesc": "Zwischenablage-Tool für KDE-Wayland-Einfügen (xclip oder xsel)"
+      },
+      "historyLimit": {
+        "title": "Verlaufslimit",
+        "description": "Maximale Anzahl der letzten Transkriptionen, die behalten werden. Ältere Einträge und ihre Aufnahmen werden dauerhaft gelöscht.",
+        "label": "Einträge behalten"
       }
     },
     "speechToText": {
       "title": "Spracherkennung",
-      "description": "Wählen Sie eine Engine für Diktat und Notizaufnahme"
+      "description": "Wähle eine Engine für das Diktat"
     }
   },
   "models": {
@@ -633,9 +639,9 @@
   },
   "commandSearch": {
     "title": "Suche",
-    "description": "In Notizen und Transkripten suchen",
+    "description": "Transkripte durchsuchen",
     "shortPlaceholder": "Suche",
-    "placeholder": "Notizen und Transkripte durchsuchen…",
+    "placeholder": "Transkripte durchsuchen…",
     "sections": {
       "transcripts": "Transkripte"
     },
@@ -645,6 +651,28 @@
       "navigate": "Navigieren",
       "open": "Öffnen",
       "dismiss": "Schließen"
+    }
+  },
+  "transcript": {
+    "timeNow": "gerade eben",
+    "minutesAgo": "vor {{count}} Min.",
+    "hoursAgo": "vor {{count}} Std.",
+    "daysAgo": "vor {{count}} T."
+  },
+  "startup": {
+    "error": {
+      "title": "WhisperY-Startfehler",
+      "message": "Die Anwendung konnte nicht gestartet werden:\n\n{{error}}"
+    },
+    "globeHotkey": {
+      "title": "Globe-Hotkey nicht verfügbar",
+      "message": "WhisperY konnte den Globe-Hotkey nicht aktivieren.",
+      "details": {
+        "unknown": "Unbekannter Fehler beim Starten des Globe-Listeners.",
+        "fallback": "Der Globe-Hotkey bleibt deaktiviert; vorhandene Tastenkürzel funktionieren weiterhin.",
+        "devHint": "Führen Sie `npm run compile:globe` aus und bauen Sie die App neu, um die Binary neu zu erzeugen.",
+        "reinstallHint": "Installieren Sie WhisperY neu, wenn das Problem bestehen bleibt."
+      }
     }
   }
 }

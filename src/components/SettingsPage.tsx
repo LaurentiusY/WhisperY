@@ -590,14 +590,12 @@ export default function SettingsPage({
             {/* History Limit */}
             <div>
               <SectionHeader
-                title={t("settingsPage.general.historyLimit.title", { defaultValue: "History limit" })}
-                description={t("settingsPage.general.historyLimit.description", { defaultValue: "Maximum number of recent transcriptions to keep. Older entries and their recordings are permanently deleted." })}
+                title={t("settingsPage.general.historyLimit.title")}
+                description={t("settingsPage.general.historyLimit.description")}
               />
               <SettingsPanel>
                 <SettingsPanelRow>
-                  <SettingsRow
-                    label={t("settingsPage.general.historyLimit.label", { defaultValue: "Entries to keep" })}
-                  >
+                  <SettingsRow label={t("settingsPage.general.historyLimit.label")}>
                     <input
                       type="number"
                       min={1}

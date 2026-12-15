@@ -23,10 +23,10 @@ function relativeTime(
   const minutes = Math.floor(diff / 60000);
   const hours = Math.floor(diff / 3600000);
   const days = Math.floor(diff / 86400000);
-  if (minutes < 1) return t("transcript.timeNow", { defaultValue: "just now" });
-  if (minutes < 60) return t("transcript.minutesAgo", { count: minutes, defaultValue: `${minutes}m ago` });
-  if (hours < 24) return t("transcript.hoursAgo", { count: hours, defaultValue: `${hours}h ago` });
-  if (days < 7) return t("transcript.daysAgo", { count: days, defaultValue: `${days}d ago` });
+  if (minutes < 1) return t("transcript.timeNow");
+  if (minutes < 60) return t("transcript.minutesAgo", { count: minutes });
+  if (hours < 24) return t("transcript.hoursAgo", { count: hours });
+  if (days < 7) return t("transcript.daysAgo", { count: days });
   return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 

@@ -79,7 +79,8 @@
     "loading": "Loading...",
     "hold": "Hold",
     "tap": "Tap",
-    "close": "Close"
+    "close": "Close",
+    "active": "Active"
   },
   "onboarding": {
     "steps": {
@@ -413,7 +414,7 @@
         "label": "Hotkeys"
       },
       "speechToText": {
-        "description": "Engines for dictation & note recording",
+        "description": "Dictation engine",
         "label": "Speech-to-Text"
       },
       "system": {
@@ -557,11 +558,16 @@
           }
         },
         "xclipDesc": "Clipboard tool for KDE Wayland paste (xclip or xsel)"
+      },
+      "historyLimit": {
+        "title": "History limit",
+        "description": "Maximum number of recent transcriptions to keep. Older entries and their recordings are permanently deleted.",
+        "label": "Entries to keep"
       }
     },
     "speechToText": {
       "title": "Speech-to-Text",
-      "description": "Pick an engine for dictation and note recording"
+      "description": "Pick an engine for dictation"
     }
   },
   "models": {
@@ -633,9 +639,9 @@
   },
   "commandSearch": {
     "title": "Search",
-    "description": "Search across notes and transcripts",
+    "description": "Search transcripts",
     "shortPlaceholder": "Search",
-    "placeholder": "Search notes and transcripts…",
+    "placeholder": "Search transcripts…",
     "sections": {
       "transcripts": "Transcripts"
     },
@@ -645,6 +651,28 @@
       "navigate": "Navigate",
       "open": "Open",
       "dismiss": "Dismiss"
+    }
+  },
+  "transcript": {
+    "timeNow": "just now",
+    "minutesAgo": "{{count}}m ago",
+    "hoursAgo": "{{count}}h ago",
+    "daysAgo": "{{count}}d ago"
+  },
+  "startup": {
+    "error": {
+      "title": "WhisperY Startup Error",
+      "message": "Failed to start the application:\n\n{{error}}"
+    },
+    "globeHotkey": {
+      "title": "Globe Hotkey Unavailable",
+      "message": "WhisperY could not activate the Globe key hotkey.",
+      "details": {
+        "unknown": "Unknown error occurred while starting the Globe listener.",
+        "fallback": "The Globe key shortcut will remain disabled; existing keyboard shortcuts continue to work.",
+        "devHint": "Run `npm run compile:globe` and rebuild the app to regenerate the listener binary.",
+        "reinstallHint": "Try reinstalling WhisperY if the issue persists."
+      }
     }
   }
 }

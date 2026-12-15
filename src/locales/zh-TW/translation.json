@@ -79,7 +79,8 @@
     "loading": "載入中...",
     "hold": "按住",
     "tap": "點按",
-    "close": "關閉"
+    "close": "關閉",
+    "active": "使用中"
   },
   "onboarding": {
     "steps": {
@@ -413,7 +414,7 @@
         "label": "快捷鍵"
       },
       "speechToText": {
-        "description": "聽寫與筆記錄音引擎",
+        "description": "聽寫引擎",
         "label": "語音轉文字"
       },
       "system": {
@@ -557,11 +558,16 @@
           }
         },
         "xclipDesc": "KDE Wayland 貼上用的剪貼簿工具（xclip 或 xsel）"
+      },
+      "historyLimit": {
+        "title": "歷史記錄上限",
+        "description": "最多保留多少筆最近的轉錄。更早的記錄及其錄音會被永久刪除。",
+        "label": "保留筆數"
       }
     },
     "speechToText": {
       "title": "語音轉文字",
-      "description": "為聽寫和筆記錄音選擇一個引擎"
+      "description": "選擇聽寫使用的引擎"
     }
   },
   "models": {
@@ -633,9 +639,9 @@
   },
   "commandSearch": {
     "title": "搜尋",
-    "description": "搜尋筆記與轉錄",
+    "description": "搜尋轉錄",
     "shortPlaceholder": "搜尋",
-    "placeholder": "搜尋筆記與轉錄…",
+    "placeholder": "搜尋轉錄…",
     "sections": {
       "transcripts": "轉錄"
     },
@@ -645,6 +651,28 @@
       "navigate": "導覽",
       "open": "開啟",
       "dismiss": "關閉"
+    }
+  },
+  "transcript": {
+    "timeNow": "剛剛",
+    "minutesAgo": "{{count}}分鐘前",
+    "hoursAgo": "{{count}}小時前",
+    "daysAgo": "{{count}}天前"
+  },
+  "startup": {
+    "error": {
+      "title": "WhisperY 啟動錯誤",
+      "message": "應用程式啟動失敗：\n\n{{error}}"
+    },
+    "globeHotkey": {
+      "title": "Globe 快捷鍵無法使用",
+      "message": "WhisperY 無法啟用 Globe 鍵快捷鍵。",
+      "details": {
+        "unknown": "啟動 Globe 監聽程式時發生未知錯誤。",
+        "fallback": "Globe 鍵快捷鍵將維持停用狀態；現有的鍵盤快捷鍵仍可正常使用。",
+        "devHint": "執行 `npm run compile:globe` 並重新建置應用程式以重新產生監聽程式。",
+        "reinstallHint": "如果問題仍然存在，請嘗試重新安裝 WhisperY。"
+      }
     }
   }
 }

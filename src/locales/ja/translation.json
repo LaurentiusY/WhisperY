@@ -79,7 +79,8 @@
     "loading": "読み込み中...",
     "hold": "ホールド",
     "tap": "タップ",
-    "close": "閉じる"
+    "close": "閉じる",
+    "active": "有効"
   },
   "onboarding": {
     "steps": {
@@ -413,7 +414,7 @@
         "label": "ホットキー"
       },
       "speechToText": {
-        "description": "ディクテーションとノート録音用エンジン",
+        "description": "ディクテーション用エンジン",
         "label": "音声認識"
       },
       "system": {
@@ -557,11 +558,16 @@
           }
         },
         "xclipDesc": "KDE Waylandの貼り付け用クリップボードツール（xclipまたはxsel）"
+      },
+      "historyLimit": {
+        "title": "履歴の上限",
+        "description": "保持する最近の文字起こしの最大件数です。古い項目とその録音は完全に削除されます。",
+        "label": "保持する件数"
       }
     },
     "speechToText": {
       "title": "音声認識",
-      "description": "ディクテーションとノート録音用のエンジンを選択"
+      "description": "ディクテーション用のエンジンを選択"
     }
   },
   "models": {
@@ -633,9 +639,9 @@
   },
   "commandSearch": {
     "title": "検索",
-    "description": "ノートと文字起こしを検索",
+    "description": "文字起こしを検索",
     "shortPlaceholder": "検索",
-    "placeholder": "ノートと文字起こしを検索…",
+    "placeholder": "文字起こしを検索…",
     "sections": {
       "transcripts": "文字起こし"
     },
@@ -645,6 +651,28 @@
       "navigate": "移動",
       "open": "開く",
       "dismiss": "閉じる"
+    }
+  },
+  "transcript": {
+    "timeNow": "たった今",
+    "minutesAgo": "{{count}}分前",
+    "hoursAgo": "{{count}}時間前",
+    "daysAgo": "{{count}}日前"
+  },
+  "startup": {
+    "error": {
+      "title": "WhisperY 起動エラー",
+      "message": "アプリケーションの起動に失敗しました:\n\n{{error}}"
+    },
+    "globeHotkey": {
+      "title": "Globe ホットキーが使用できません",
+      "message": "WhisperY は Globe キーのホットキーを有効にできませんでした。",
+      "details": {
+        "unknown": "Globe リスナーの起動中に不明なエラーが発生しました。",
+        "fallback": "Globe キーのショートカットは無効のままになります。既存のキーボードショートカットは引き続き使用できます。",
+        "devHint": "`npm run compile:globe` を実行し、アプリを再ビルドしてリスナーバイナリを再生成してください。",
+        "reinstallHint": "問題が解決しない場合は、WhisperY を再インストールしてください。"
+      }
     }
   }
 }
