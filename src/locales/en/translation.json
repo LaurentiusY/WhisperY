@@ -19,9 +19,6 @@
     "tooltip": "WhisperY - Voice Dictation"
   },
   "menu": {
-    "appLabel": "WhisperY",
-    "quit": "Quit WhisperY",
-    "speech": "Speech",
     "settings": "Settings...",
     "file": "File",
     "closeWindow": "Close Window"
@@ -49,18 +46,11 @@
   "hotkey": {
     "errors": {
       "callbackRequired": "Callback function is required for hotkey setup",
-      "globeOnlyMac": "The Globe key is only available on macOS.",
       "alreadyRegistered": "\"{{hotkey}}\" is already registered by another application.",
-      "osReserved": "\"{{hotkey}}\" may be reserved by your desktop environment.",
       "registrationFailed": "Could not register \"{{hotkey}}\". It may be in use by another application.",
       "trySuggestions": "Try: {{suggestions}}",
       "slotConflict": "This hotkey is already used for {{slot}}."
     }
-  },
-  "systemSettings": {
-    "microphone": "Please open your system settings to configure microphone permissions.",
-    "sound": "Please open your system sound settings (for example, pavucontrol).",
-    "accessibility": "Accessibility settings are not available on this platform."
   },
   "windowControls": {
     "minimize": "Minimize",
@@ -91,15 +81,6 @@
       "couldNotRegisterTitle": "Couldn't register that hotkey",
       "couldNotRegisterDescription": "That key combination might already be in use. Try a different one."
     },
-    "permissions": {
-      "microphoneTitle": "Microphone",
-      "microphoneDescription": "Captures your voice for transcription",
-      "grantAccess": "Grant Access",
-      "accessibilityTitle": "Accessibility",
-      "accessibilityDescription": "Allows auto-pasting transcribed text into any app",
-      "recommended": "Recommended",
-      "accessibilityTroubleshooting": "In System Settings → Accessibility, switch WhisperY's toggle off and back on. If that doesn't work, remove WhisperY from the list and add it back."
-    },
     "transcription": {
       "title": "Transcription Setup",
       "description": "Choose your mode and provider",
@@ -123,10 +104,6 @@
     }
   },
   "controlPanel": {
-    "accessibilityMissing": {
-      "title": "Accessibility permissions needed",
-      "description": "We've detected that WhisperY needs accessibility permissions to work properly. Please enable them below."
-    },
     "history": {
       "couldNotLoadTitle": "Couldn't load your history",
       "couldNotLoadDescription": "Something went wrong loading your transcriptions. Try closing and reopening the app.",
@@ -150,9 +127,7 @@
       "copyText": "Copy text",
       "deleteItem": "Delete",
       "viewRawTranscript": "View raw transcript",
-      "showInFolder": "Reveal in Finder",
-      "showInFolderWindows": "Show in Explorer",
-      "showInFolderLinux": "Show in File Manager",
+      "showInFolder": "Show in Explorer",
       "retryTranscription": "Re-transcribe",
       "retrySuccess": "Transcription updated",
       "retryError": "Failed to re-transcribe",
@@ -203,12 +178,6 @@
         "description": "The recording contained no detectable audio. Please try again."
       }
     },
-    "clipboard": {
-      "pasteFailed": {
-        "title": "Clipboard Paste Failed",
-        "description": "Could not paste from clipboard. Please try typing or using Cmd+V/Ctrl+V."
-      }
-    },
     "hotkeyRegistration": {
       "titles": {
         "invalidHotkey": "Invalid Hotkey",
@@ -224,48 +193,6 @@
       },
       "messages": {
         "nowUsing": "Now using {{hotkey}} for dictation"
-      }
-    },
-    "permissions": {
-      "paths": {
-        "windowsMicrophone": "Settings -> Privacy -> Microphone",
-        "linuxSound": "your system sound settings",
-        "defaultSound": "System Settings -> Sound -> Input",
-        "linuxPrivacy": "your system privacy settings",
-        "defaultPrivacy": "System Settings -> Privacy & Security -> Microphone"
-      },
-      "micErrors": {
-        "accessFailed": "Microphone access failed. Please try again.",
-        "noMicrophones": "No microphones were detected. Connect or select a microphone in {{settingsPath}}.",
-        "permissionDenied": "Permission was denied. Open {{privacyPath}} and allow WhisperY.",
-        "couldNotStart": "Could not start the selected microphone. Choose an input device in {{settingsPath}}, then rerun the test.",
-        "noActiveInput": "No active audio input was found. Pick a microphone in {{settingsPath}}.",
-        "unknown": "Microphone access failed: {{error}}. Select a different input device and try again.",
-        "unknownFallback": "Unknown error"
-      },
-      "settingsTitles": {
-        "microphone": "Microphone Settings",
-        "sound": "Sound Settings",
-        "accessibility": "Accessibility Settings"
-      },
-      "settingsErrors": {
-        "unableToOpenMicrophone": "Unable to open microphone settings. Please open your system settings manually.",
-        "unableToOpenSound": "Unable to open sound settings. Please open your system settings manually.",
-        "unableToOpenAccessibility": "Unable to open accessibility settings. Please open your system settings manually."
-      },
-      "micUnavailable": "Microphone APIs are unavailable in this environment. Please restart the app.",
-      "titles": {
-        "microphoneUnavailable": "Microphone Unavailable",
-        "microphonePermissionRequired": "Microphone Permission Required"
-      },
-      "warning": {
-        "messages": {
-          "macos": "Check Sound settings to select your input device",
-          "windows": "Check Windows Settings to select your input device",
-          "linux": "Check system sound settings to select your input device"
-        },
-        "soundLabel": "Sound",
-        "privacyLabel": "Privacy"
       }
     }
   },
@@ -343,17 +270,12 @@
     "clickToChange": "Click to change",
     "clickToChangeLower": "click to change",
     "clickToSet": "Click to set hotkey",
-    "fnCaptureHint": "Press a key to combine, or release for Globe",
-    "fnHeldHint": "+ key or release for Globe",
-    "globe": "Globe",
     "hotkeyLabel": "Hotkey",
     "keyHint": "+ key",
     "listening": "Listening...",
     "pressAnyKey": "Press any key or Ctrl+Shift+K",
-    "pressAnyKeyMac": "Press any key or ⌘⇧K",
     "recording": "Recording",
-    "tryShortcut": "Try Ctrl+Shift+K",
-    "tryShortcutMac": "Try ⌘⇧K"
+    "tryShortcut": "Try Ctrl+Shift+K"
   },
   "languageSelector": {
     "noLanguagesFound": "No languages found",
@@ -375,30 +297,6 @@
     "systemDefault": "System Default",
     "unknownDevice": "Unknown Device",
     "using": "Using: {{device}}"
-  },
-  "pasteToolsInfo": {
-    "checking": "Checking system capabilities...",
-    "installCommands": {
-      "archLinux": "# Arch Linux",
-      "debianUbuntu": "# Debian / Ubuntu",
-      "debianUbuntuMint": "# Debian / Ubuntu / Mint",
-      "fedoraRhel": "# Fedora / RHEL"
-    },
-    "installPrefix": "For automatic text pasting, install",
-    "methodReady": "for automatic text pasting",
-    "noteXwaylandAlso": "Note: For XWayland apps, xdotool also works.",
-    "noteXwaylandOnly": "Note: automatic pasting works for XWayland apps only.",
-    "optionalEnableTitle": "Optional: Enable Automatic Pasting",
-    "readyTitle": "Automatic Pasting Ready",
-    "recheck": "Re-check",
-    "recheckChecking": "Checking...",
-    "title": "Automatic Pasting",
-    "usingMethodPrefix": "Using",
-    "waylandClipboardDescription": "Automatic pasting isn't available on this Wayland session. WhisperY will copy text to your clipboard so you can paste manually with Ctrl+V.",
-    "waylandClipboardTitle": "Clipboard Mode on Wayland",
-    "windowsReady": "Windows supports automatic pasting out of the box. No setup required!",
-    "withoutToolPrefix": "Without this tool, WhisperY will copy text to your clipboard. You can then paste manually with Ctrl+V.",
-    "xwaylandAppsOnly": "automatic pasting works for XWayland apps only"
   },
   "settingsModal": {
     "groups": {
@@ -466,12 +364,7 @@
         "activationMode": "Activation Mode",
         "description": "The key combination that starts and stops voice dictation",
         "resetToDefault": "Reset to {{hotkey}}",
-        "title": "Dictation Hotkey",
-        "linuxPttPermissionTitle": "Hold to Speak needs extra setup",
-        "linuxPttPermissionDescription": "Run this command and log out/in: sudo usermod -aG input $USER",
-        "linuxPttSetupTitle": "Hold to Speak needs setup",
-        "linuxPttSetupDescription": "Your user needs access to keyboard input devices.",
-        "linuxPttSetupNote": "After running the command, log out and log back in."
+        "title": "Dictation Hotkey"
       },
       "microphone": {
         "description": "Select which input device to use for dictation",
@@ -498,67 +391,6 @@
         "description": "Control how WhisperY behaves when it launches",
         "startMinimized": "Start minimized",
         "startMinimizedDescription": "Launch without showing the control panel window"
-      },
-      "waylandPaste": {
-        "title": "Wayland Paste Setup",
-        "description": "Auto-paste on Wayland requires ydotool. Check the status of each component below.",
-        "allGoodDesc": "Auto-paste is ready to go.",
-        "recheck": "Re-check",
-        "copy": "Copy",
-        "ydotoolDesc": "Input automation tool for Wayland",
-        "ydotooldDesc": "Daemon for ydotool (separate package on Ubuntu/Pop!_OS)",
-        "uinputDesc": "Kernel input device access",
-        "uinputRuleFound": "Rule present but not active. A reboot should fix it.",
-        "uinputRuleMissing": "no udev rule found",
-        "inputGroup": "input group",
-        "inputGroupDesc": "User must be in the input group (requires re-login)",
-        "service": "systemd service",
-        "serviceDesc": "User service file for auto-starting ydotoold",
-        "daemon": "ydotoold daemon",
-        "daemonDesc": "Background service must be running",
-        "guide": {
-          "open": "Guide",
-          "ydotool": {
-            "step1Title": "Install ydotool",
-            "step1Desc": "Use your distribution's package manager to install ydotool.",
-            "step2Title": "Verify installation",
-            "step2Desc": "Check that ydotool is available in your PATH."
-          },
-          "ydotoold": {
-            "step1Title": "Install ydotoold",
-            "step1Desc": "On Ubuntu and Pop!_OS, ydotoold is a separate package. On Fedora, it's included with ydotool."
-          },
-          "uinput": {
-            "ruleFoundTitle": "udev rule already configured",
-            "ruleFoundDesc": "The udev rule for /dev/uinput is already on your system but hasn't taken effect. Try reloading:",
-            "rebootTitle": "If reloading didn't help, reboot",
-            "rebootDesc": "On some distros, udev changes only apply after a full reboot. Restart your computer and come back to re-check.",
-            "step1Title": "Create a udev rule",
-            "step1Desc": "This rule grants access to /dev/uinput for users in the input group.",
-            "step2Title": "Reload udev rules",
-            "step2Desc": "Apply the new rule without rebooting."
-          },
-          "group": {
-            "step1Title": "Add your user to the input group",
-            "step2Title": "Log out and back in",
-            "step2Desc": "Group changes only take effect after a new login session. Log out of your desktop and log back in, then reopen WhisperY."
-          },
-          "service": {
-            "step1Title": "Create the service directory",
-            "step2Title": "Create the service file",
-            "step2Desc": "This creates a user-level systemd service that starts ydotoold automatically when you log in.",
-            "step3Title": "Reload and enable"
-          },
-          "daemon": {
-            "step1Title": "Start the daemon",
-            "step1Desc": "Start ydotoold and enable it so it runs on every login.",
-            "step2Title": "Verify it's running"
-          },
-          "xclip": {
-            "step1Title": "Install xclip"
-          }
-        },
-        "xclipDesc": "Clipboard tool for KDE Wayland paste (xclip or xsel)"
       },
       "historyLimit": {
         "title": "History limit",
@@ -591,12 +423,6 @@
     "howItWorks": "How it works",
     "howItWorksDetail": "Words are fed as context hints to the speech model, helping it recognize uncommon terms. For difficult words, try adding context like \"The word is Synty\" alongside the word itself.",
     "inputHint": "Separate multiple words with commas. Add context phrases like \"The word is Synty\" for better recognition."
-  },
-  "tccReset": {
-    "title": "Re-grant WhisperY's permissions",
-    "description": "Sorry about this. WhisperY moved to a new Apple Developer account and macOS cleared your permissions. Please grant them again.",
-    "done": "Done",
-    "remindLater": "Remind Me Later"
   },
   "apiKeyInput": {
     "placeholder": "Paste your API key",
@@ -632,10 +458,6 @@
       "stopListening": "Stop listening",
       "startListening": "Start listening",
       "hideForNow": "Hide for now"
-    },
-    "oauth": {
-      "redirectTitle": "Redirecting to app...",
-      "closeTab": "You can close this tab."
     }
   },
   "commandSearch": {
@@ -664,16 +486,6 @@
     "error": {
       "title": "WhisperY Startup Error",
       "message": "Failed to start the application:\n\n{{error}}"
-    },
-    "globeHotkey": {
-      "title": "Globe Hotkey Unavailable",
-      "message": "WhisperY could not activate the Globe key hotkey.",
-      "details": {
-        "unknown": "Unknown error occurred while starting the Globe listener.",
-        "fallback": "The Globe key shortcut will remain disabled; existing keyboard shortcuts continue to work.",
-        "devHint": "Run `npm run compile:globe` and rebuild the app to regenerate the listener binary.",
-        "reinstallHint": "Try reinstalling WhisperY if the issue persists."
-      }
     }
   },
   "updates": {

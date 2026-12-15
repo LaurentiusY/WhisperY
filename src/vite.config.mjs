@@ -41,7 +41,7 @@ export default defineConfig(({ mode }) => {
     server: {
       port: devServerPort,
       strictPort: true,
-      host: '127.0.0.1', // Use IP address instead of localhost for Neon Auth CORS
+      host: '127.0.0.1',
     },
     build: {
       outDir: 'dist',

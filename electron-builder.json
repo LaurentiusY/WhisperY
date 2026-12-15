@@ -1,11 +1,6 @@
 {
   "appId": "com.laurentiusy.whispery",
-  "afterPack": "scripts/afterPack.js",
   "productName": "WhisperY",
-  "protocols": {
-    "name": "WhisperY Protocol",
-    "schemes": ["whispery"]
-  },
   "directories": {
     "output": "dist"
   },
@@ -76,121 +71,18 @@
     "!**/node_modules/**/CHANGELOG*",
     "!**/node_modules/**/.github/**"
   ],
-  "asarUnpack": [
-    "**/node_modules/better-sqlite3/**/*"
-  ],
+  "asarUnpack": ["**/node_modules/better-sqlite3/**/*"],
   "extraResources": [
-    "src/assets/**/*",
-    "resources/bin/macos-globe-listener",
-    "resources/bin/macos-fast-paste",
-    "resources/bin/macos-media-remote",
-    "resources/bin/linux-fast-paste",
+    "src/assets/icon.ico",
     {
       "from": "resources/bin/",
       "to": "bin/",
-      "filter": [
-        "linux-key-listener*",
-        "windows-key-listener*",
-        "windows-paste-helper*"
-      ]
+      "filter": ["windows-key-listener*", "windows-paste-helper*"]
     }
   ],
-  "mac": {
-    "category": "public.app-category.productivity",
-    "target": ["dmg", "zip"],
-    "icon": "src/assets/icon.icns",
-    "gatekeeperAssess": false,
-    "hardenedRuntime": true,
-    "entitlements": "resources/mac/entitlements.mac.plist",
-    "entitlementsInherit": "resources/mac/entitlements.mac.plist",
-    "identity": "Gizmo Labs Inc. (T832773L2J)",
-    "notarize": true,
-    "extraResources": [
-      {
-        "from": "src/assets/Assets.car",
-        "to": "Assets.car"
-      }
-    ],
-    "extendInfo": {
-      "LSUIElement": false,
-      "CFBundleIconName": "whispery",
-      "NSMicrophoneUsageDescription": "WhisperY uses the microphone to capture your voice for transcription.",
-      "NSAccessibilityUsageDescription": "WhisperY needs accessibility permissions to paste transcribed text into other applications."
-    }
-  },
   "win": {
     "target": ["nsis", "portable", "zip"],
-    "icon": "src/assets/icon.ico",
-    "extraResources": [
-      {
-        "from": "resources/bin/nircmd.exe",
-        "to": "bin/nircmd.exe"
-      }
-    ]
-  },
-  "linux": {
-    "target": ["AppImage", "deb", "rpm", "tar.gz"],
-    "icon": "src/assets/icon.png",
-    "category": "Utility",
-    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}"
-  },
-  "flatpak": {
-    "runtime": "org.freedesktop.Platform",
-    "runtimeVersion": "24.08",
-    "sdk": "org.freedesktop.Sdk",
-    "useWaylandFlags": true,
-    "finishArgs": [
-      "--socket=wayland",
-      "--socket=fallback-x11",
-      "--share=network",
-      "--share=ipc",
-      "--device=dri",
-      "--socket=pulseaudio",
-      "--filesystem=home",
-      "--filesystem=xdg-documents",
-      "--filesystem=xdg-download",
-      "--talk-name=org.freedesktop.Notifications",
-      "--talk-name=org.freedesktop.portal.Desktop"
-    ]
-  },
-  "deb": {
-    "afterInstall": "resources/linux/after-install.sh",
-    "afterRemove": "resources/linux/after-remove.sh",
-    "depends": ["ydotool"],
-    "fpm": [
-      "--deb-recommends",
-      "ydotoold",
-      "--deb-suggests",
-      "xdotool",
-      "--deb-suggests",
-      "wtype",
-      "--deb-recommends",
-      "wl-clipboard",
-      "--deb-recommends",
-      "xclip",
-      "--deb-suggests",
-      "xsel"
-    ]
-  },
-  "rpm": {
-    "fpm": [
-      "--after-install",
-      "resources/linux/after-install.sh",
-      "--rpm-rpmbuild-define",
-      "_build_id_links none",
-      "--rpm-tag",
-      "Requires: ydotool",
-      "--rpm-tag",
-      "Suggests: xdotool",
-      "--rpm-tag",
-      "Suggests: wtype",
-      "--rpm-tag",
-      "Recommends: wl-clipboard",
-      "--rpm-tag",
-      "Recommends: xclip",
-      "--rpm-tag",
-      "Suggests: xsel"
-    ]
+    "icon": "src/assets/icon.ico"
   },
   "nsis": {
     "oneClick": true,
@@ -198,14 +90,6 @@
     "createDesktopShortcut": true,
     "createStartMenuShortcut": true,
     "include": "resources/nsis/installer.nsh"
-  },
-  "dmg": {
-    "title": "WhisperY",
-    "icon": "src/assets/icon.icns",
-    "window": {
-      "width": 540,
-      "height": 380
-    }
   },
   "publish": {
     "provider": "github",

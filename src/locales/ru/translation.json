@@ -19,9 +19,6 @@
     "tooltip": "WhisperY — голосовая диктовка"
   },
   "menu": {
-    "appLabel": "WhisperY",
-    "quit": "Закрыть WhisperY",
-    "speech": "Речь",
     "settings": "Настройки…",
     "file": "Файл",
     "closeWindow": "Закрыть окно"
@@ -49,18 +46,11 @@
   "hotkey": {
     "errors": {
       "callbackRequired": "Для настройки горячей клавиши необходима функция обратного вызова",
-      "globeOnlyMac": "Клавиша Globe доступна только на macOS.",
       "alreadyRegistered": "«{{hotkey}}» уже зарегистрирована другим приложением.",
-      "osReserved": "«{{hotkey}}» может быть зарезервирована вашей операционной системой.",
       "registrationFailed": "Не удалось зарегистрировать «{{hotkey}}». Возможно, она используется другим приложением.",
       "trySuggestions": "Попробуйте: {{suggestions}}",
       "slotConflict": "Эта горячая клавиша уже используется для {{slot}}."
     }
-  },
-  "systemSettings": {
-    "microphone": "Откройте системные настройки для настройки разрешений микрофона.",
-    "sound": "Откройте системные настройки звука (например, pavucontrol).",
-    "accessibility": "Настройки универсального доступа недоступны на этой платформе."
   },
   "windowControls": {
     "minimize": "Свернуть",
@@ -91,15 +81,6 @@
       "couldNotRegisterTitle": "Не удалось зарегистрировать горячую клавишу",
       "couldNotRegisterDescription": "Эта комбинация клавиш, возможно, уже используется. Попробуйте другую."
     },
-    "permissions": {
-      "microphoneTitle": "Микрофон",
-      "microphoneDescription": "Записывает ваш голос для транскрипции",
-      "grantAccess": "Предоставить доступ",
-      "accessibilityTitle": "Универсальный доступ",
-      "accessibilityDescription": "Позволяет автоматически вставлять транскрибированный текст в любое приложение",
-      "recommended": "Рекомендуется",
-      "accessibilityTroubleshooting": "В Системных настройках → Универсальный доступ выключите переключатель WhisperY и снова включите его. Если это не помогло, удалите WhisperY из списка и добавьте заново."
-    },
     "transcription": {
       "title": "Настройка транскрипции",
       "description": "Выберите режим и провайдера",
@@ -123,10 +104,6 @@
     }
   },
   "controlPanel": {
-    "accessibilityMissing": {
-      "title": "Необходимы разрешения универсального доступа",
-      "description": "Мы обнаружили, что WhisperY нуждается в разрешениях универсального доступа для корректной работы. Включите их ниже."
-    },
     "history": {
       "couldNotLoadTitle": "Не удалось загрузить историю",
       "couldNotLoadDescription": "Произошла ошибка при загрузке транскрипций. Попробуйте закрыть и снова открыть приложение.",
@@ -162,9 +139,7 @@
       "copyText": "Копировать текст",
       "deleteItem": "Удалить",
       "viewRawTranscript": "Показать исходную расшифровку",
-      "showInFolder": "Показать в Finder",
-      "showInFolderWindows": "Показать в Проводнике",
-      "showInFolderLinux": "Показать в файловом менеджере",
+      "showInFolder": "Показать в Проводнике",
       "retryTranscription": "Повторить расшифровку",
       "retrySuccess": "Расшифровка обновлена",
       "retryError": "Не удалось повторить расшифровку",
@@ -203,12 +178,6 @@
         "description": "В записи не обнаружен звук. Попробуйте ещё раз."
       }
     },
-    "clipboard": {
-      "pasteFailed": {
-        "title": "Ошибка вставки из буфера обмена",
-        "description": "Не удалось вставить из буфера обмена. Попробуйте ввести текст вручную или использовать Cmd+V/Ctrl+V."
-      }
-    },
     "hotkeyRegistration": {
       "titles": {
         "invalidHotkey": "Недопустимая горячая клавиша",
@@ -224,48 +193,6 @@
       },
       "messages": {
         "nowUsing": "Теперь для диктовки используется {{hotkey}}"
-      }
-    },
-    "permissions": {
-      "paths": {
-        "windowsMicrophone": "Параметры -> Конфиденциальность -> Микрофон",
-        "linuxSound": "системные настройки звука",
-        "defaultSound": "Системные настройки -> Звук -> Вход",
-        "linuxPrivacy": "системные настройки конфиденциальности",
-        "defaultPrivacy": "Системные настройки -> Конфиденциальность и безопасность -> Микрофон"
-      },
-      "micErrors": {
-        "accessFailed": "Не удалось получить доступ к микрофону. Попробуйте ещё раз.",
-        "noMicrophones": "Микрофоны не обнаружены. Подключите микрофон или выберите его в {{settingsPath}}.",
-        "permissionDenied": "Разрешение отклонено. Откройте {{privacyPath}} и разрешите доступ для WhisperY.",
-        "couldNotStart": "Не удалось запустить выбранный микрофон. Выберите устройство ввода в {{settingsPath}} и повторите тест.",
-        "noActiveInput": "Активное устройство ввода звука не найдено. Выберите микрофон в {{settingsPath}}.",
-        "unknown": "Ошибка доступа к микрофону: {{error}}. Выберите другое устройство ввода и попробуйте снова.",
-        "unknownFallback": "Неизвестная ошибка"
-      },
-      "settingsTitles": {
-        "microphone": "Настройки микрофона",
-        "sound": "Настройки звука",
-        "accessibility": "Настройки универсального доступа"
-      },
-      "settingsErrors": {
-        "unableToOpenMicrophone": "Не удалось открыть настройки микрофона. Откройте системные настройки вручную.",
-        "unableToOpenSound": "Не удалось открыть настройки звука. Откройте системные настройки вручную.",
-        "unableToOpenAccessibility": "Не удалось открыть настройки универсального доступа. Откройте системные настройки вручную."
-      },
-      "micUnavailable": "API микрофона недоступны в этой среде. Перезапустите приложение.",
-      "titles": {
-        "microphoneUnavailable": "Микрофон недоступен",
-        "microphonePermissionRequired": "Требуется разрешение на использование микрофона"
-      },
-      "warning": {
-        "messages": {
-          "macos": "Проверьте настройки звука, чтобы выбрать устройство ввода",
-          "windows": "Проверьте настройки Windows, чтобы выбрать устройство ввода",
-          "linux": "Проверьте системные настройки звука, чтобы выбрать устройство ввода"
-        },
-        "soundLabel": "Звук",
-        "privacyLabel": "Конфиденциальность"
       }
     }
   },
@@ -343,17 +270,12 @@
     "clickToChange": "Нажмите для изменения",
     "clickToChangeLower": "нажмите для изменения",
     "clickToSet": "Нажмите для назначения горячей клавиши",
-    "fnCaptureHint": "Нажмите клавишу для комбинации или отпустите для Globe",
-    "fnHeldHint": "+ клавиша или отпустите для Globe",
-    "globe": "Globe",
     "hotkeyLabel": "Горячая клавиша",
     "keyHint": "+ клавиша",
     "listening": "Ожидание...",
     "pressAnyKey": "Нажмите любую клавишу или Ctrl+Shift+K",
-    "pressAnyKeyMac": "Нажмите любую клавишу или ⌘⇧K",
     "recording": "Запись",
-    "tryShortcut": "Попробуйте Ctrl+Shift+K",
-    "tryShortcutMac": "Попробуйте ⌘⇧K"
+    "tryShortcut": "Попробуйте Ctrl+Shift+K"
   },
   "languageSelector": {
     "noLanguagesFound": "Языки не найдены",
@@ -375,30 +297,6 @@
     "systemDefault": "Системный по умолчанию",
     "unknownDevice": "Неизвестное устройство",
     "using": "Используется: {{device}}"
-  },
-  "pasteToolsInfo": {
-    "checking": "Проверка системных возможностей...",
-    "installCommands": {
-      "archLinux": "# Arch Linux",
-      "debianUbuntu": "# Debian / Ubuntu",
-      "debianUbuntuMint": "# Debian / Ubuntu / Mint",
-      "fedoraRhel": "# Fedora / RHEL"
-    },
-    "installPrefix": "Для автоматической вставки текста установите",
-    "methodReady": "для автоматической вставки текста",
-    "noteXwaylandAlso": "Примечание: для приложений XWayland также работает xdotool.",
-    "noteXwaylandOnly": "Примечание: автоматическая вставка работает только для приложений XWayland.",
-    "optionalEnableTitle": "Дополнительно: включите автоматическую вставку",
-    "readyTitle": "Автоматическая вставка готова",
-    "recheck": "Проверить снова",
-    "recheckChecking": "Проверка...",
-    "title": "Автоматическая вставка",
-    "usingMethodPrefix": "Используется",
-    "waylandClipboardDescription": "Автоматическая вставка недоступна в этой сессии Wayland. WhisperY скопирует текст в буфер обмена, и вы сможете вставить его вручную с помощью Ctrl+V.",
-    "waylandClipboardTitle": "Режим буфера обмена в Wayland",
-    "windowsReady": "Windows поддерживает автоматическую вставку из коробки. Настройка не требуется!",
-    "withoutToolPrefix": "Без этого инструмента WhisperY скопирует текст в буфер обмена. Вы сможете вставить его вручную с помощью Ctrl+V.",
-    "xwaylandAppsOnly": "автоматическая вставка работает только для приложений XWayland"
   },
   "settingsModal": {
     "groups": {
@@ -466,12 +364,7 @@
         "activationMode": "Режим активации",
         "description": "Комбинация клавиш для запуска и остановки голосовой диктовки",
         "resetToDefault": "Сбросить на {{hotkey}}",
-        "title": "Горячая клавиша диктовки",
-        "linuxPttPermissionTitle": "Для режима «Удерживать для речи» нужна настройка",
-        "linuxPttPermissionDescription": "Выполните команду и перезайдите: sudo usermod -aG input $USER",
-        "linuxPttSetupTitle": "Для режима «Удерживать для речи» нужна настройка",
-        "linuxPttSetupDescription": "Вашему пользователю нужен доступ к устройствам ввода с клавиатуры.",
-        "linuxPttSetupNote": "После выполнения команды выйдите из системы и войдите снова."
+        "title": "Горячая клавиша диктовки"
       },
       "microphone": {
         "description": "Выберите устройство ввода для диктовки",
@@ -498,67 +391,6 @@
         "description": "Управляйте поведением WhisperY при запуске",
         "startMinimized": "Запуск в свёрнутом виде",
         "startMinimizedDescription": "Запускать без отображения окна панели управления"
-      },
-      "waylandPaste": {
-        "title": "Настройка вставки в Wayland",
-        "description": "Автоматическая вставка в Wayland требует ydotool. Проверьте состояние каждого компонента ниже.",
-        "allGoodDesc": "Автоматическая вставка готова к работе.",
-        "recheck": "Проверить снова",
-        "copy": "Копировать",
-        "ydotoolDesc": "Инструмент автоматизации ввода для Wayland",
-        "ydotooldDesc": "Демон ydotool (отдельный пакет в Ubuntu/Pop!_OS)",
-        "uinputDesc": "Доступ к устройству ввода ядра",
-        "uinputRuleFound": "Правило найдено, но не активно. Перезагрузка должна помочь.",
-        "uinputRuleMissing": "правило udev не найдено",
-        "inputGroup": "группа input",
-        "inputGroupDesc": "Пользователь должен состоять в группе input (требуется повторный вход)",
-        "service": "служба systemd",
-        "serviceDesc": "Пользовательский файл службы для автозапуска ydotoold",
-        "daemon": "демон ydotoold",
-        "daemonDesc": "Фоновая служба должна быть запущена",
-        "guide": {
-          "open": "Руководство",
-          "ydotool": {
-            "step1Title": "Установить ydotool",
-            "step1Desc": "Используйте менеджер пакетов вашего дистрибутива для установки ydotool.",
-            "step2Title": "Проверить установку",
-            "step2Desc": "Убедитесь, что ydotool доступен в вашем PATH."
-          },
-          "ydotoold": {
-            "step1Title": "Установить ydotoold",
-            "step1Desc": "В Ubuntu и Pop!_OS ydotoold — отдельный пакет. В Fedora он входит в состав ydotool."
-          },
-          "uinput": {
-            "ruleFoundTitle": "Правило udev уже настроено",
-            "ruleFoundDesc": "Правило udev для /dev/uinput уже есть в системе, но ещё не применено. Попробуйте перезагрузить правила:",
-            "rebootTitle": "Если перезагрузка правил не помогла, перезагрузите компьютер",
-            "rebootDesc": "В некоторых дистрибутивах изменения udev вступают в силу только после полной перезагрузки. Перезагрузите компьютер и проверьте снова.",
-            "step1Title": "Создать правило udev",
-            "step1Desc": "Это правило предоставляет доступ к /dev/uinput пользователям группы input.",
-            "step2Title": "Перезагрузить правила udev",
-            "step2Desc": "Применить новое правило без перезагрузки."
-          },
-          "group": {
-            "step1Title": "Добавить пользователя в группу input",
-            "step2Title": "Выйти и войти снова",
-            "step2Desc": "Изменения групп вступают в силу только после нового входа в систему. Выйдите из рабочего стола, войдите снова и откройте WhisperY."
-          },
-          "service": {
-            "step1Title": "Создать каталог службы",
-            "step2Title": "Создать файл службы",
-            "step2Desc": "Создаёт пользовательскую службу systemd, которая автоматически запускает ydotoold при входе в систему.",
-            "step3Title": "Перезагрузить и включить"
-          },
-          "daemon": {
-            "step1Title": "Запустить демон",
-            "step1Desc": "Запустите ydotoold и включите его автозапуск при каждом входе.",
-            "step2Title": "Проверить, что он работает"
-          },
-          "xclip": {
-            "step1Title": "Установить xclip"
-          }
-        },
-        "xclipDesc": "Инструмент буфера обмена для вставки в KDE Wayland (xclip или xsel)"
       },
       "historyLimit": {
         "title": "Лимит истории",
@@ -591,12 +423,6 @@
     "home": "Главная",
     "dictionary": "Словарь",
     "settings": "Настройки"
-  },
-  "tccReset": {
-    "title": "Повторно предоставьте разрешения для WhisperY",
-    "description": "Извините за неудобства. WhisperY перешёл на новую учётную запись Apple Developer, и macOS сбросил ваши разрешения. Пожалуйста, предоставьте их заново.",
-    "done": "Готово",
-    "remindLater": "Напомнить позже"
   },
   "apiKeyInput": {
     "placeholder": "Введите ваш API-ключ",
@@ -632,10 +458,6 @@
       "stopListening": "Остановить запись",
       "startListening": "Начать запись",
       "hideForNow": "Скрыть"
-    },
-    "oauth": {
-      "redirectTitle": "Перенаправление в приложение...",
-      "closeTab": "Можете закрыть эту вкладку."
     }
   },
   "commandSearch": {
@@ -664,16 +486,6 @@
     "error": {
       "title": "Ошибка запуска WhisperY",
       "message": "Не удалось запустить приложение:\n\n{{error}}"
-    },
-    "globeHotkey": {
-      "title": "Клавиша Globe недоступна",
-      "message": "WhisperY не смог активировать горячую клавишу Globe.",
-      "details": {
-        "unknown": "Неизвестная ошибка при запуске слушателя клавиши Globe.",
-        "fallback": "Сочетание с клавишей Globe будет отключено; остальные горячие клавиши продолжат работать.",
-        "devHint": "Выполните `npm run compile:globe` и пересоберите приложение для генерации бинарного файла слушателя.",
-        "reinstallHint": "Попробуйте переустановить WhisperY, если проблема сохраняется."
-      }
     }
   },
   "updates": {

@@ -1,8 +1,7 @@
 import React, { useState, useCallback, useRef, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle } from "lucide-react";
-import { formatHotkeyLabel, isGlobeLikeHotkey } from "../../utils/hotkeys";
-import { getPlatform } from "../../utils/platform";
+import { formatHotkeyLabel } from "../../utils/hotkeys";
 
 const CODE_TO_KEY: Record<string, string> = {
   Backquote: "`",
@@ -99,7 +98,6 @@ const CODE_TO_KEY: Record<string, string> = {
   End: "End",
   PageUp: "PageUp",
   PageDown: "PageDown",
-  // Additional keys (useful on Windows/Linux)
   Pause: "Pause",
   ScrollLock: "Scrolllock",
   PrintScreen: "PrintScreen",
@@ -159,17 +157,9 @@ function mapKeyboardEventToHotkey(e: KeyboardEvent): string | null {
     return null;
   }
 
-  const platform = getPlatform();
   const modifiers: string[] = [];
-
-  if (platform === "darwin") {
-    if (e.ctrlKey) modifiers.push("Control");
-    if (e.metaKey) modifiers.push("Command");
-  } else {
-    if (e.ctrlKey) modifiers.push("Control");
-    if (e.metaKey) modifiers.push("Super");
-  }
-
+  if (e.ctrlKey) modifiers.push("Control");
+  if (e.metaKey) modifiers.push("Super");
   if (e.altKey) modifiers.push("Alt");
   if (e.shiftKey) modifiers.push("Shift");
 
@@ -193,13 +183,10 @@ export function HotkeyInput({
   const [isCapturing, setIsCapturing] = useState(false);
   const [activeModifiers, setActiveModifiers] = useState<Set<string>>(new Set());
   const [validationWarning, setValidationWarning] = useState<string | null>(null);
-  const [isFnHeld, setIsFnHeld] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const lastCapturedHotkeyRef = useRef<string | null>(null);
   const keyDownTimeRef = useRef<number>(0);
   const warningTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const fnHeldRef = useRef(false);
-  const fnCapturedKeyRef = useRef(false);
   const heldModifiersRef = useRef<{
     ctrl: boolean;
     meta: boolean;
@@ -212,9 +199,6 @@ export function HotkeyInput({
     alt?: string;
     shift?: string;
   }>({});
-  const platform = getPlatform();
-  const isMac = platform === "darwin";
-  const isWindows = platform === "win32";
 
   const MODIFIER_HOLD_THRESHOLD_MS = 200;
 
@@ -226,8 +210,8 @@ export function HotkeyInput({
       // Check for right-side single modifier first
       const rightSidePressed: string[] = [];
       if (codes.ctrl === "ControlRight") rightSidePressed.push("RightControl");
-      if (codes.meta === "MetaRight") rightSidePressed.push(isMac ? "RightCommand" : "RightSuper");
-      if (codes.alt === "AltRight") rightSidePressed.push(isMac ? "RightOption" : "RightAlt");
+      if (codes.meta === "MetaRight") rightSidePressed.push("RightSuper");
+      if (codes.alt === "AltRight") rightSidePressed.push("RightAlt");
       if (codes.shift === "ShiftRight") rightSidePressed.push("RightShift");
 
       // If exactly one right-side modifier, allow it as single-key hotkey
@@ -243,7 +227,7 @@ export function HotkeyInput({
       // Otherwise require 2+ modifiers (existing logic)
       const parts: string[] = [];
       if (modifiers.ctrl) parts.push("Control");
-      if (modifiers.meta) parts.push(isMac ? "Command" : "Super");
+      if (modifiers.meta) parts.push("Super");
       if (modifiers.alt) parts.push("Alt");
       if (modifiers.shift) parts.push("Shift");
 
@@ -252,14 +236,8 @@ export function HotkeyInput({
       }
       return null;
     },
-    [isMac]
+    []
   );
-
-  const clearFnHeld = useCallback(() => {
-    setIsFnHeld(false);
-    fnHeldRef.current = false;
-    fnCapturedKeyRef.current = false;
-  }, []);
 
   const finalizeCapture = useCallback(
     (hotkey: string) => {
@@ -277,7 +255,6 @@ export function HotkeyInput({
           modifierCodesRef.current = {};
           setActiveModifiers(new Set());
           keyDownTimeRef.current = 0;
-          clearFnHeld();
           return;
         }
       }
@@ -287,10 +264,9 @@ export function HotkeyInput({
       onChange(hotkey);
       setIsCapturing(false);
       setActiveModifiers(new Set());
-      clearFnHeld();
       containerRef.current?.blur();
     },
-    [validate, onChange, clearFnHeld]
+    [validate, onChange]
   );
 
   const handleKeyDown = useCallback(
@@ -325,32 +301,21 @@ export function HotkeyInput({
       }
 
       const mods = new Set<string>();
-      if (isMac) {
-        if (e.metaKey) mods.add("Cmd");
-        if (e.ctrlKey) mods.add("Ctrl");
-      } else {
-        if (e.ctrlKey) mods.add("Ctrl");
-        if (e.metaKey) mods.add(isWindows ? "Win" : "Super");
-      }
-      if (e.altKey) mods.add(isMac ? "Option" : "Alt");
+      if (e.ctrlKey) mods.add("Ctrl");
+      if (e.metaKey) mods.add("Win");
+      if (e.altKey) mods.add("Alt");
       if (e.shiftKey) mods.add("Shift");
-      if (fnHeldRef.current) mods.add("Fn");
       setActiveModifiers(mods);
 
       // Try to get non-modifier hotkey first
       const hotkey = mapKeyboardEventToHotkey(e.nativeEvent);
       if (hotkey) {
         keyDownTimeRef.current = 0;
-        if (fnHeldRef.current) {
-          fnCapturedKeyRef.current = true;
-          finalizeCapture(`Fn+${hotkey}`);
-        } else {
-          finalizeCapture(hotkey);
-        }
+        finalizeCapture(hotkey);
       }
       // If no base key, modifiers are held - don't finalize yet
     },
-    [disabled, isMac, isWindows, finalizeCapture]
+    [disabled, finalizeCapture]
   );
 
   const handleKeyUp = useCallback(
@@ -376,12 +341,7 @@ export function HotkeyInput({
           );
           if (modifierHotkey) {
             attempted = true;
-            if (fnHeldRef.current) {
-              fnCapturedKeyRef.current = true;
-              finalizeCapture(`Fn+${modifierHotkey}`);
-            } else {
-              finalizeCapture(modifierHotkey);
-            }
+            finalizeCapture(modifierHotkey);
           }
         }
       }
@@ -389,7 +349,7 @@ export function HotkeyInput({
       if (!attempted) {
         heldModifiersRef.current = { ctrl: false, meta: false, alt: false, shift: false };
         modifierCodesRef.current = {};
-        setActiveModifiers(fnHeldRef.current ? new Set(["Fn"]) : new Set());
+        setActiveModifiers(new Set());
         keyDownTimeRef.current = 0;
       }
     },
@@ -400,20 +360,18 @@ export function HotkeyInput({
     if (!disabled) {
       setIsCapturing(true);
       setValidationWarning(null);
-      clearFnHeld();
       window.electronAPI?.setHotkeyListeningMode?.(true);
     }
-  }, [disabled, clearFnHeld]);
+  }, [disabled]);
 
   const handleBlur = useCallback(() => {
     setIsCapturing(false);
     setActiveModifiers(new Set());
     setValidationWarning(null);
-    clearFnHeld();
     window.electronAPI?.setHotkeyListeningMode?.(false, lastCapturedHotkeyRef.current);
     lastCapturedHotkeyRef.current = null;
     onBlur?.();
-  }, [onBlur, clearFnHeld]);
+  }, [onBlur]);
 
   useEffect(() => {
     if (autoFocus && containerRef.current) {
@@ -428,34 +386,7 @@ export function HotkeyInput({
     };
   }, []);
 
-  useEffect(() => {
-    if (!isCapturing || !isMac) return;
-
-    const disposeDown = window.electronAPI?.onGlobeKeyPressed?.(() => {
-      setValidationWarning(null);
-      setIsFnHeld(true);
-      fnHeldRef.current = true;
-      fnCapturedKeyRef.current = false;
-      setActiveModifiers((prev) => new Set([...prev, "Fn"]));
-    });
-
-    const disposeUp = window.electronAPI?.onGlobeKeyReleased?.(() => {
-      if (fnHeldRef.current && !fnCapturedKeyRef.current) {
-        finalizeCapture("GLOBE");
-      }
-      setIsFnHeld(false);
-      fnHeldRef.current = false;
-      fnCapturedKeyRef.current = false;
-    });
-
-    return () => {
-      disposeDown?.();
-      disposeUp?.();
-    };
-  }, [isCapturing, isMac, finalizeCapture]);
-
   const displayValue = formatHotkeyLabel(value);
-  const isGlobe = isGlobeLikeHotkey(value);
   const hotkeyParts = value?.includes("+") ? displayValue.split("+") : [];
 
   // Hero variant: large centered key display for onboarding
@@ -504,16 +435,9 @@ export function HotkeyInput({
                   ))}
                   <span className="text-primary/50 text-sm font-medium">+</span>
                 </div>
-                {isFnHeld && (
-                  <span className="text-xs text-muted-foreground">
-                    {t("hotkeyInput.fnHeldHint")}
-                  </span>
-                )}
               </div>
             ) : (
-              <span className="text-xs text-muted-foreground">
-                {isMac ? t("hotkeyInput.pressAnyKeyMac") : t("hotkeyInput.pressAnyKey")}
-              </span>
+              <span className="text-xs text-muted-foreground">{t("hotkeyInput.pressAnyKey")}</span>
             )}
             {validationWarning && (
               <div className="flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-md bg-warning/8 border border-warning/20 dark:bg-warning/12 dark:border-warning/25">
@@ -539,10 +463,6 @@ export function HotkeyInput({
                     </kbd>
                   </React.Fragment>
                 ))
-              ) : isGlobe ? (
-                <kbd className="px-3 py-1.5 bg-surface-raised border border-border rounded-sm text-lg shadow-sm">
-                  🌐
-                </kbd>
               ) : (
                 <kbd className="px-3 py-1.5 bg-surface-raised border border-border rounded-sm text-sm font-semibold text-foreground shadow-sm">
                   {displayValue}
@@ -611,13 +531,11 @@ export function HotkeyInput({
                       {mod}
                     </kbd>
                   ))}
-                  <span className="text-primary/40 text-xs">
-                    {isFnHeld ? t("hotkeyInput.fnCaptureHint") : t("hotkeyInput.keyHint")}
-                  </span>
+                  <span className="text-primary/40 text-xs">{t("hotkeyInput.keyHint")}</span>
                 </div>
               ) : (
                 <span className="text-xs text-muted-foreground">
-                  {isMac ? t("hotkeyInput.tryShortcutMac") : t("hotkeyInput.tryShortcut")}
+                  {t("hotkeyInput.tryShortcut")}
                 </span>
               )}
             </div>
@@ -646,13 +564,6 @@ export function HotkeyInput({
                       </kbd>
                     </React.Fragment>
                   ))}
-                </div>
-              ) : isGlobe ? (
-                <div className="flex items-center gap-1.5">
-                  <kbd className="px-2 py-0.5 bg-surface-raised border border-border rounded-sm text-base">
-                    🌐
-                  </kbd>
-                  <span className="text-xs text-muted-foreground">{t("hotkeyInput.globe")}</span>
                 </div>
               ) : (
                 <kbd className="px-2.5 py-1 bg-surface-raised border border-border rounded-sm text-xs font-semibold text-foreground">

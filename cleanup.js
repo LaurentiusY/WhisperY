@@ -19,12 +19,7 @@ dirsToClean.forEach((dir) => {
 console.log("🗄️ Cleaning development database...");
 try {
   // Same folder as configureChannelUserDataPath() in main.js for the development channel
-  const appDataPath =
-    process.platform === "darwin"
-      ? path.join(os.homedir(), "Library", "Application Support")
-      : process.platform === "win32"
-      ? process.env.APPDATA || path.join(os.homedir(), "AppData", "Roaming")
-      : path.join(os.homedir(), ".config");
+  const appDataPath = process.env.APPDATA || path.join(os.homedir(), "AppData", "Roaming");
 
   const devDbPath = path.join(appDataPath, "WhisperY-development", "transcriptions-dev.db");
 

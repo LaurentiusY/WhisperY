@@ -5,7 +5,6 @@ import logger from "../utils/logger";
 import { playStartCue, playStopCue } from "../utils/dictationCues";
 import { getSettings } from "../stores/settingsStore";
 import { getRecordingErrorDescription, getRecordingErrorTitle } from "../utils/recordingErrors";
-import { isAccessibilitySkipped } from "../utils/permissions";
 
 export const useAudioRecording = (toast, options = {}) => {
   const { t } = useTranslation();
@@ -110,15 +109,12 @@ export const useAudioRecording = (toast, options = {}) => {
 
           setTranscript(result.text);
 
-          const isStreaming = result.source?.includes("streaming");
           const { autoPasteEnabled, keepTranscriptionInClipboard } = getSettings();
 
           if (autoPasteEnabled) {
             const pasteStart = performance.now();
             await audioManagerRef.current.safePaste(result.text, {
-              ...(isStreaming ? { fromStreaming: true } : {}),
               restoreClipboard: !keepTranscriptionInClipboard,
-              allowClipboardFallback: isAccessibilitySkipped(),
             });
             logger.info(
               "Paste timing",
@@ -127,7 +123,7 @@ export const useAudioRecording = (toast, options = {}) => {
                 source: result.source,
                 textLength: result.text.length,
               },
-              "streaming"
+              "clipboard"
             );
           } else if (keepTranscriptionInClipboard) {
             await navigator.clipboard.writeText(result.text);

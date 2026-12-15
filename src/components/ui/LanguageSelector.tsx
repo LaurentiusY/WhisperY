@@ -149,7 +149,7 @@ export default function LanguageSelector({
 
   return (
     <div className={`relative ${className}`} ref={setContainerNode}>
-      {/* Trigger button - premium, tight, tactile macOS-style */}
+      {/* Trigger button - premium, tight, tactile */}
       <button
         ref={triggerRef}
         type="button"

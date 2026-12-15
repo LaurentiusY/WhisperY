@@ -1,15 +1,7 @@
 import React from "react";
-import {
-  Home,
-  BookOpen,
-  Settings,
-  Search,
-} from "lucide-react";
+import { Home, BookOpen, Settings, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { getCachedPlatform } from "../utils/platform";
 import UpdateCard from "./updates/UpdateCard";
-
-const platform = getCachedPlatform();
 
 export type ControlPanelView = "home" | "dictionary";
 
@@ -55,7 +47,7 @@ export default function ControlPanelSidebar({
       {/* Search bar */}
       {onOpenSearch && (
         <div className="px-2 pt-1 pb-2">
-          <SearchButton platform={platform} onClick={onOpenSearch} label={t("commandSearch.shortPlaceholder")} />
+          <SearchButton onClick={onOpenSearch} label={t("commandSearch.shortPlaceholder")} />
         </div>
       )}
 
@@ -113,18 +105,12 @@ function NavButton({
     <button
       onClick={onClick}
       className={`group relative flex items-center gap-2.5 w-full h-8 px-2.5 rounded-md outline-none transition-colors duration-150 text-left${isActive ? " nav-active" : ""}`}
-      style={
-        isActive
-          ? undefined
-          : { background: "transparent", color: "var(--ink-3)" }
-      }
+      style={isActive ? undefined : { background: "transparent", color: "var(--ink-3)" }}
       onMouseEnter={(e) => {
-        if (!isActive)
-          (e.currentTarget as HTMLElement).style.background = "var(--color-surface-3)";
+        if (!isActive) (e.currentTarget as HTMLElement).style.background = "var(--color-surface-3)";
       }}
       onMouseLeave={(e) => {
-        if (!isActive)
-          (e.currentTarget as HTMLElement).style.background = "transparent";
+        if (!isActive) (e.currentTarget as HTMLElement).style.background = "transparent";
       }}
       {...rest}
     >
@@ -144,15 +130,7 @@ function NavButton({
   );
 }
 
-function SearchButton({
-  platform,
-  onClick,
-  label,
-}: {
-  platform: string;
-  onClick: () => void;
-  label: string;
-}) {
+function SearchButton({ onClick, label }: { onClick: () => void; label: string }) {
   return (
     <button
       onClick={onClick}
@@ -174,7 +152,7 @@ function SearchButton({
         {label}
       </span>
       <div className="flex items-center gap-0.5 shrink-0">
-        <Kbd>{platform === "darwin" ? "⌘" : "Ctrl"}</Kbd>
+        <Kbd>Ctrl</Kbd>
         <Kbd>K</Kbd>
       </div>
     </button>

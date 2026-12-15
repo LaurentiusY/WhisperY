@@ -19,9 +19,6 @@
     "tooltip": "WhisperY - 語音輸入"
   },
   "menu": {
-    "appLabel": "WhisperY",
-    "quit": "結束 WhisperY",
-    "speech": "語音",
     "settings": "設定...",
     "file": "檔案",
     "closeWindow": "關閉視窗"
@@ -49,18 +46,11 @@
   "hotkey": {
     "errors": {
       "callbackRequired": "設定快捷鍵需要回呼函式",
-      "globeOnlyMac": "Globe 鍵僅在 macOS 上可用。",
       "alreadyRegistered": "\"{{hotkey}}\" 已被其他應用程式註冊。",
-      "osReserved": "\"{{hotkey}}\" 可能被你的作業系統保留。",
       "registrationFailed": "無法註冊「{{hotkey}}」。可能已被其他應用程式使用。",
       "trySuggestions": "試試看：{{suggestions}}",
       "slotConflict": "此快捷鍵已用於{{slot}}。"
     }
-  },
-  "systemSettings": {
-    "microphone": "請開啟系統設定來配置麥克風權限。",
-    "sound": "請開啟系統音效設定（例如 pavucontrol）。",
-    "accessibility": "此平台不支援輔助使用設定。"
   },
   "windowControls": {
     "minimize": "最小化",
@@ -91,15 +81,6 @@
       "couldNotRegisterTitle": "無法註冊該快捷鍵",
       "couldNotRegisterDescription": "該組合鍵可能已被使用。請嘗試其他組合。"
     },
-    "permissions": {
-      "microphoneTitle": "麥克風",
-      "microphoneDescription": "錄製您的聲音用於轉錄",
-      "grantAccess": "授予存取權限",
-      "accessibilityTitle": "輔助使用",
-      "accessibilityDescription": "允許將轉錄文字自動貼上到任何應用程式",
-      "recommended": "建議",
-      "accessibilityTroubleshooting": "在系統設定 → 輔助使用中，將 WhisperY 的開關關閉再重新開啟。如果無效，請將 WhisperY 從清單中移除後重新加入。"
-    },
     "transcription": {
       "title": "轉錄設定",
       "description": "選擇模式和服務供應商",
@@ -123,10 +104,6 @@
     }
   },
   "controlPanel": {
-    "accessibilityMissing": {
-      "title": "需要輔助使用權限",
-      "description": "我們偵測到 WhisperY 需要輔助使用權限才能正常運作。請在下方啟用。"
-    },
     "history": {
       "couldNotLoadTitle": "無法載入歷史記錄",
       "couldNotLoadDescription": "載入轉錄記錄時發生錯誤。請嘗試關閉並重新開啟應用程式。",
@@ -162,9 +139,7 @@
       "copyText": "複製文字",
       "deleteItem": "刪除",
       "viewRawTranscript": "檢視原始轉錄",
-      "showInFolder": "在 Finder 中顯示",
-      "showInFolderWindows": "在檔案總管中顯示",
-      "showInFolderLinux": "在檔案管理員中顯示",
+      "showInFolder": "在檔案總管中顯示",
       "retryTranscription": "重新轉錄",
       "retrySuccess": "轉錄已更新",
       "retryError": "重新轉錄失敗",
@@ -203,12 +178,6 @@
         "description": "錄音中未偵測到聲音。請再試一次。"
       }
     },
-    "clipboard": {
-      "pasteFailed": {
-        "title": "剪貼簿貼上失敗",
-        "description": "無法從剪貼簿貼上。請嘗試手動輸入或使用 Cmd+V/Ctrl+V。"
-      }
-    },
     "hotkeyRegistration": {
       "titles": {
         "invalidHotkey": "無效的快捷鍵",
@@ -224,48 +193,6 @@
       },
       "messages": {
         "nowUsing": "現在使用 {{hotkey}} 進行語音輸入"
-      }
-    },
-    "permissions": {
-      "paths": {
-        "windowsMicrophone": "設定 -> 隱私權 -> 麥克風",
-        "linuxSound": "你的系統音效設定",
-        "defaultSound": "系統設定 -> 聲音 -> 輸入",
-        "linuxPrivacy": "你的系統隱私權設定",
-        "defaultPrivacy": "系統設定 -> 隱私權與安全性 -> 麥克風"
-      },
-      "micErrors": {
-        "accessFailed": "麥克風存取失敗。請再試一次。",
-        "noMicrophones": "未偵測到麥克風。請在 {{settingsPath}} 中連接或選擇麥克風。",
-        "permissionDenied": "權限被拒絕。請開啟 {{privacyPath}} 並允許 WhisperY。",
-        "couldNotStart": "無法啟動所選的麥克風。請在 {{settingsPath}} 中選擇輸入裝置後重新測試。",
-        "noActiveInput": "找不到有效的音訊輸入。請在 {{settingsPath}} 中選擇麥克風。",
-        "unknown": "麥克風存取失敗：{{error}}。請選擇其他輸入裝置後再試。",
-        "unknownFallback": "未知錯誤"
-      },
-      "settingsTitles": {
-        "microphone": "麥克風設定",
-        "sound": "音效設定",
-        "accessibility": "輔助使用設定"
-      },
-      "settingsErrors": {
-        "unableToOpenMicrophone": "無法開啟麥克風設定。請手動開啟系統設定。",
-        "unableToOpenSound": "無法開啟音效設定。請手動開啟系統設定。",
-        "unableToOpenAccessibility": "無法開啟輔助使用設定。請手動開啟系統設定。"
-      },
-      "micUnavailable": "此環境中無法使用麥克風 API。請重新啟動應用程式。",
-      "titles": {
-        "microphoneUnavailable": "麥克風無法使用",
-        "microphonePermissionRequired": "需要麥克風權限"
-      },
-      "warning": {
-        "messages": {
-          "macos": "請檢查聲音設定以選擇輸入裝置",
-          "windows": "請檢查 Windows 設定以選擇輸入裝置",
-          "linux": "請檢查系統音效設定以選擇輸入裝置"
-        },
-        "soundLabel": "聲音",
-        "privacyLabel": "隱私權"
       }
     }
   },
@@ -343,17 +270,12 @@
     "clickToChange": "點擊以變更",
     "clickToChangeLower": "點擊以變更",
     "clickToSet": "點擊以設定快捷鍵",
-    "fnCaptureHint": "按下按鍵組合，或放開以設為 Globe",
-    "fnHeldHint": "+ 按鍵，或放開以設為 Globe",
-    "globe": "Globe",
     "hotkeyLabel": "快捷鍵",
     "keyHint": "+ 按鍵",
     "listening": "聆聽中...",
     "pressAnyKey": "按下任意按鍵或 Ctrl+Shift+K",
-    "pressAnyKeyMac": "按下任意按鍵或 ⌘⇧K",
     "recording": "記錄中",
-    "tryShortcut": "試試 Ctrl+Shift+K",
-    "tryShortcutMac": "試試 ⌘⇧K"
+    "tryShortcut": "試試 Ctrl+Shift+K"
   },
   "languageSelector": {
     "noLanguagesFound": "找不到語言",
@@ -375,30 +297,6 @@
     "systemDefault": "系統預設",
     "unknownDevice": "未知裝置",
     "using": "使用中：{{device}}"
-  },
-  "pasteToolsInfo": {
-    "checking": "正在檢查系統功能...",
-    "installCommands": {
-      "archLinux": "# Arch Linux",
-      "debianUbuntu": "# Debian / Ubuntu",
-      "debianUbuntuMint": "# Debian / Ubuntu / Mint",
-      "fedoraRhel": "# Fedora / RHEL"
-    },
-    "installPrefix": "如需自動貼上文字，請安裝",
-    "methodReady": "用於自動貼上文字",
-    "noteXwaylandAlso": "注意：XWayland 應用程式也可使用 xdotool。",
-    "noteXwaylandOnly": "注意：自動貼上僅適用於 XWayland 應用程式。",
-    "optionalEnableTitle": "選用：啟用自動貼上",
-    "readyTitle": "自動貼上已就緒",
-    "recheck": "重新檢查",
-    "recheckChecking": "檢查中...",
-    "title": "自動貼上",
-    "usingMethodPrefix": "使用",
-    "waylandClipboardDescription": "此 Wayland 工作階段不支援自動貼上。WhisperY 會將文字複製到剪貼簿，你可以使用 Ctrl+V 手動貼上。",
-    "waylandClipboardTitle": "Wayland 剪貼簿模式",
-    "windowsReady": "Windows 內建支援自動貼上。不需要額外設定！",
-    "withoutToolPrefix": "若未安裝此工具，WhisperY 會將文字複製到剪貼簿。你可以使用 Ctrl+V 手動貼上。",
-    "xwaylandAppsOnly": "自動貼上僅適用於 XWayland 應用程式"
   },
   "settingsModal": {
     "groups": {
@@ -466,12 +364,7 @@
         "activationMode": "啟用模式",
         "description": "用來開始和停止語音輸入的組合鍵",
         "resetToDefault": "重置為 {{hotkey}}",
-        "title": "語音輸入快捷鍵",
-        "linuxPttPermissionTitle": "按住說話需要額外設定",
-        "linuxPttPermissionDescription": "執行此指令並重新登入：sudo usermod -aG input $USER",
-        "linuxPttSetupTitle": "按住說話需要設定",
-        "linuxPttSetupDescription": "您的使用者需要存取鍵盤輸入裝置的權限。",
-        "linuxPttSetupNote": "執行指令後，請登出並重新登入。"
+        "title": "語音輸入快捷鍵"
       },
       "microphone": {
         "description": "選擇用於語音輸入的輸入裝置",
@@ -498,67 +391,6 @@
         "description": "控制 WhisperY 啟動時的行為",
         "startMinimized": "啟動時最小化",
         "startMinimizedDescription": "啟動時不顯示控制面板視窗"
-      },
-      "waylandPaste": {
-        "title": "Wayland 貼上設定",
-        "description": "Wayland 下的自動貼上需要 ydotool。請檢查以下各元件的狀態。",
-        "allGoodDesc": "自動貼上已就緒。",
-        "recheck": "重新檢查",
-        "copy": "複製",
-        "ydotoolDesc": "Wayland 輸入自動化工具",
-        "ydotooldDesc": "ydotool 常駐程式（Ubuntu/Pop!_OS 上為獨立套件）",
-        "uinputDesc": "核心輸入裝置存取",
-        "uinputRuleFound": "規則已存在但未生效，重新開機應可解決。",
-        "uinputRuleMissing": "未找到 udev 規則",
-        "inputGroup": "input 群組",
-        "inputGroupDesc": "使用者必須屬於 input 群組（需重新登入）",
-        "service": "systemd 服務",
-        "serviceDesc": "用於自動啟動 ydotoold 的使用者服務檔案",
-        "daemon": "ydotoold 常駐程式",
-        "daemonDesc": "背景服務必須正在執行",
-        "guide": {
-          "open": "指南",
-          "ydotool": {
-            "step1Title": "安裝 ydotool",
-            "step1Desc": "使用你的發行版套件管理員安裝 ydotool。",
-            "step2Title": "驗證安裝",
-            "step2Desc": "檢查 ydotool 是否在你的 PATH 中可用。"
-          },
-          "ydotoold": {
-            "step1Title": "安裝 ydotoold",
-            "step1Desc": "在 Ubuntu 和 Pop!_OS 上，ydotoold 是獨立的套件。在 Fedora 上它包含在 ydotool 中。"
-          },
-          "uinput": {
-            "ruleFoundTitle": "udev 規則已設定",
-            "ruleFoundDesc": "/dev/uinput 的 udev 規則已在系統中，但尚未生效。嘗試重新載入：",
-            "rebootTitle": "如果重新載入無效，請重新開機",
-            "rebootDesc": "在某些發行版上，udev 的變更只有在完全重新開機後才會生效。重新啟動電腦後回來重新檢查。",
-            "step1Title": "建立 udev 規則",
-            "step1Desc": "此規則為 input 群組使用者授予 /dev/uinput 的存取權限。",
-            "step2Title": "重新載入 udev 規則",
-            "step2Desc": "無需重新開機即可套用新規則。"
-          },
-          "group": {
-            "step1Title": "將你的使用者新增至 input 群組",
-            "step2Title": "登出並重新登入",
-            "step2Desc": "群組變更僅在新工作階段後生效。從桌面登出，重新登入，然後重新開啟 WhisperY。"
-          },
-          "service": {
-            "step1Title": "建立服務目錄",
-            "step2Title": "建立服務檔案",
-            "step2Desc": "建立一個使用者層級的 systemd 服務，在登入時自動啟動 ydotoold。",
-            "step3Title": "重新載入並啟用"
-          },
-          "daemon": {
-            "step1Title": "啟動常駐程式",
-            "step1Desc": "啟動 ydotoold 並設定為每次登入時自動執行。",
-            "step2Title": "驗證是否正在執行"
-          },
-          "xclip": {
-            "step1Title": "安裝 xclip"
-          }
-        },
-        "xclipDesc": "KDE Wayland 貼上用的剪貼簿工具（xclip 或 xsel）"
       },
       "historyLimit": {
         "title": "歷史記錄上限",
@@ -591,12 +423,6 @@
     "home": "首頁",
     "dictionary": "字典",
     "settings": "設定"
-  },
-  "tccReset": {
-    "title": "重新授予 WhisperY 權限",
-    "description": "抱歉造成不便。WhisperY 已遷移至新的 Apple Developer 帳號，macOS 已清除您的權限。請重新授予這些權限。",
-    "done": "完成",
-    "remindLater": "稍後提醒我"
   },
   "apiKeyInput": {
     "placeholder": "輸入你的 API Key",
@@ -632,10 +458,6 @@
       "stopListening": "停止錄音",
       "startListening": "開始錄音",
       "hideForNow": "暫時隱藏"
-    },
-    "oauth": {
-      "redirectTitle": "正在跳轉到應用程式...",
-      "closeTab": "您可以關閉此分頁。"
     }
   },
   "commandSearch": {
@@ -664,16 +486,6 @@
     "error": {
       "title": "WhisperY 啟動錯誤",
       "message": "應用程式啟動失敗：\n\n{{error}}"
-    },
-    "globeHotkey": {
-      "title": "Globe 快捷鍵無法使用",
-      "message": "WhisperY 無法啟用 Globe 鍵快捷鍵。",
-      "details": {
-        "unknown": "啟動 Globe 監聽程式時發生未知錯誤。",
-        "fallback": "Globe 鍵快捷鍵將維持停用狀態；現有的鍵盤快捷鍵仍可正常使用。",
-        "devHint": "執行 `npm run compile:globe` 並重新建置應用程式以重新產生監聽程式。",
-        "reinstallHint": "如果問題仍然存在，請嘗試重新安裝 WhisperY。"
-      }
     }
   },
   "updates": {

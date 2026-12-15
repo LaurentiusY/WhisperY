@@ -33,20 +33,6 @@ export interface TranscriptionItem {
   deleted_at: string | null;
 }
 
-export interface PasteToolsResult {
-  platform: "darwin" | "win32" | "linux";
-  available: boolean;
-  method: string | null;
-  requiresPermission: boolean;
-  isWayland?: boolean;
-  xwaylandAvailable?: boolean;
-  terminalAware?: boolean;
-  hasNativeBinary?: boolean;
-  hasUinput?: boolean;
-  tools?: string[];
-  recommendedInstall?: string;
-}
-
 /** See src/helpers/updateManager.js */
 export interface AppUpdateState {
   /** False for the portable version, the zip and development runs */
@@ -67,9 +53,7 @@ declare global {
       pasteText: (
         text: string,
         options?: {
-          fromStreaming?: boolean;
           restoreClipboard?: boolean;
-          allowClipboardFallback?: boolean;
         }
       ) => Promise<void>;
       hideWindow: () => Promise<void>;
@@ -126,21 +110,14 @@ declare global {
       setUiLanguage: (language: string) => Promise<{ success: boolean; language: string }>;
       saveAllKeysToEnv: () => Promise<{ success: boolean; path: string }>;
 
-      // Clipboard operations
-      checkAccessibilityPermission: (silent?: boolean) => Promise<boolean>;
-      readClipboard: () => Promise<string>;
-      checkPasteTools: () => Promise<PasteToolsResult>;
-
       // Window control operations
       windowMinimize: () => Promise<void>;
       windowMaximize: () => Promise<void>;
       windowClose: () => Promise<void>;
       windowIsMaximized: () => Promise<boolean>;
       onWindowMaximizedChanged: (callback: (isMaximized: boolean) => void) => () => void;
-      getPlatform: () => string;
       startWindowDrag: () => Promise<void>;
       stopWindowDrag: () => Promise<void>;
-      setMainWindowInteractivity: (interactive: boolean) => Promise<void>;
       cleanupApp: () => Promise<{ success: boolean; message: string; errors?: string[] }>;
 
       openExternal: (url: string) => Promise<{ success: boolean; error?: string }>;
@@ -151,30 +128,6 @@ declare global {
         enabled: boolean,
         newHotkey?: string | null
       ) => Promise<{ success: boolean }>;
-      getHotkeyModeInfo?: () => Promise<{
-        isUsingGnome: boolean;
-        isUsingHyprland: boolean;
-        isUsingNativeShortcut: boolean;
-        supportsPushToTalk: boolean;
-      }>;
-
-      // Wayland paste diagnostics
-      getYdotoolStatus?: () => Promise<{
-        isLinux: boolean;
-        isWayland: boolean;
-        hasYdotool: boolean;
-        hasYdotoold: boolean;
-        daemonRunning: boolean;
-        hasService: boolean;
-        hasUinput: boolean;
-        hasUdevRule: boolean;
-        hasGroup: boolean;
-        allGood: boolean;
-      }>;
-
-      // Globe key listener for hotkey capture (macOS only)
-      onGlobeKeyPressed?: (callback: () => void) => () => void;
-      onGlobeKeyReleased?: (callback: () => void) => () => void;
 
       // Hotkey registration events
       onHotkeyFallbackUsed?: (
@@ -185,13 +138,9 @@ declare global {
       ) => () => void;
       onSettingUpdated?: (callback: (data: { key: string; value: unknown }) => void) => () => void;
       onDictationKeyActive?: (callback: (key: string) => void) => () => void;
-      onLinuxPttPermissionDenied?: (callback: () => void) => () => void;
 
-      // Settings shortcut (Cmd+, / Ctrl+,)
+      // Settings shortcut (Ctrl+,)
       onShowSettings?: (callback: () => void) => () => void;
-
-      // Accessibility permission events (macOS)
-      onAccessibilityMissing?: (callback: () => void) => () => void;
 
       // Custom endpoint API keys
       getCustomTranscriptionKey?: () => Promise<string | null>;
@@ -200,7 +149,6 @@ declare global {
       // Dictation key persistence (file-based for reliable startup)
       getDictationKey?: () => Promise<string | null>;
       getActiveDictationKey?: () => Promise<string>;
-      getEffectiveDefaultHotkey?: () => Promise<string>;
       saveDictationKey?: (key: string) => Promise<void>;
 
       // Activation mode persistence (file-based for reliable startup)
@@ -228,12 +176,6 @@ declare global {
       }>;
       openLogsFolder: () => Promise<{ success: boolean; error?: string }>;
 
-      // System settings helpers
-      requestMicrophoneAccess?: () => Promise<{ granted: boolean }>;
-      checkMicrophoneAccess?: () => Promise<{ granted: boolean; status: string }>;
-      openMicrophoneSettings?: () => Promise<{ success: boolean; error?: string }>;
-      openSoundInputSettings?: () => Promise<{ success: boolean; error?: string }>;
-      openAccessibilitySettings?: () => Promise<{ success: boolean; error?: string }>;
       preconnectTranscriptionServer?: (origin: string) => Promise<void>;
       pauseMediaPlayback?: () => Promise<boolean>;
       resumeMediaPlayback?: () => Promise<boolean>;

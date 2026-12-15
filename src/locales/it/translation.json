@@ -19,9 +19,6 @@
     "tooltip": "WhisperY - Dettatura vocale"
   },
   "menu": {
-    "appLabel": "WhisperY",
-    "quit": "Esci da WhisperY",
-    "speech": "Voce",
     "settings": "Impostazioni...",
     "file": "File",
     "closeWindow": "Chiudi finestra"
@@ -49,18 +46,11 @@
   "hotkey": {
     "errors": {
       "callbackRequired": "È necessaria una funzione callback per configurare la scorciatoia",
-      "globeOnlyMac": "Il tasto Globe è disponibile solo su macOS.",
       "alreadyRegistered": "\"{{hotkey}}\" è già registrata da un'altra applicazione.",
-      "osReserved": "\"{{hotkey}}\" potrebbe essere riservata dal sistema operativo.",
       "registrationFailed": "Impossibile registrare \"{{hotkey}}\". Potrebbe essere in uso da un'altra applicazione.",
       "trySuggestions": "Prova: {{suggestions}}",
       "slotConflict": "Questa scorciatoia è già utilizzata per {{slot}}."
     }
-  },
-  "systemSettings": {
-    "microphone": "Apri le impostazioni di sistema per configurare i permessi del microfono.",
-    "sound": "Apri le impostazioni audio di sistema (ad esempio, pavucontrol).",
-    "accessibility": "Le impostazioni di accessibilità non sono disponibili su questa piattaforma."
   },
   "windowControls": {
     "minimize": "Riduci a icona",
@@ -91,15 +81,6 @@
       "couldNotRegisterTitle": "Impossibile registrare questa scorciatoia",
       "couldNotRegisterDescription": "Questa combinazione potrebbe essere già in uso. Prova con un'altra."
     },
-    "permissions": {
-      "microphoneTitle": "Microfono",
-      "microphoneDescription": "Cattura la tua voce per la trascrizione",
-      "grantAccess": "Concedi accesso",
-      "accessibilityTitle": "Accessibilità",
-      "accessibilityDescription": "Permette di incollare automaticamente il testo trascritto in qualsiasi app",
-      "recommended": "Consigliato",
-      "accessibilityTroubleshooting": "In Impostazioni di Sistema → Accessibilità, disattiva l'interruttore di WhisperY e riattivalo. Se non funziona, rimuovi WhisperY dall'elenco e aggiungilo di nuovo."
-    },
     "transcription": {
       "title": "Configurazione trascrizione",
       "description": "Scegli modalità e provider",
@@ -123,10 +104,6 @@
     }
   },
   "controlPanel": {
-    "accessibilityMissing": {
-      "title": "Autorizzazioni di accessibilità necessarie",
-      "description": "Abbiamo rilevato che WhisperY ha bisogno delle autorizzazioni di accessibilità per funzionare correttamente. Abilitale qui sotto."
-    },
     "history": {
       "couldNotLoadTitle": "Impossibile caricare la cronologia",
       "couldNotLoadDescription": "Si è verificato un errore nel caricamento delle trascrizioni. Chiudi e riapri l'app.",
@@ -162,9 +139,7 @@
       "copyText": "Copia testo",
       "deleteItem": "Elimina",
       "viewRawTranscript": "Visualizza trascrizione grezza",
-      "showInFolder": "Mostra nel Finder",
-      "showInFolderWindows": "Mostra in Esplora file",
-      "showInFolderLinux": "Mostra nel gestore file",
+      "showInFolder": "Mostra in Esplora file",
       "retryTranscription": "Ritrascrivi",
       "retrySuccess": "Trascrizione aggiornata",
       "retryError": "Ritrascrizione non riuscita",
@@ -203,12 +178,6 @@
         "description": "La registrazione non contiene audio rilevabile. Riprova."
       }
     },
-    "clipboard": {
-      "pasteFailed": {
-        "title": "Incollaggio dagli appunti non riuscito",
-        "description": "Impossibile incollare dagli appunti. Prova a digitare o usa Cmd+V/Ctrl+V."
-      }
-    },
     "hotkeyRegistration": {
       "titles": {
         "invalidHotkey": "Scorciatoia non valida",
@@ -224,48 +193,6 @@
       },
       "messages": {
         "nowUsing": "{{hotkey}} impostata per la dettatura"
-      }
-    },
-    "permissions": {
-      "paths": {
-        "windowsMicrophone": "Impostazioni -> Privacy -> Microfono",
-        "linuxSound": "le impostazioni audio di sistema",
-        "defaultSound": "Impostazioni di sistema -> Audio -> Ingresso",
-        "linuxPrivacy": "le impostazioni privacy di sistema",
-        "defaultPrivacy": "Impostazioni di sistema -> Privacy e sicurezza -> Microfono"
-      },
-      "micErrors": {
-        "accessFailed": "Accesso al microfono non riuscito. Riprova.",
-        "noMicrophones": "Nessun microfono rilevato. Collega o seleziona un microfono in {{settingsPath}}.",
-        "permissionDenied": "Permesso negato. Apri {{privacyPath}} e consenti WhisperY.",
-        "couldNotStart": "Impossibile avviare il microfono selezionato. Scegli un dispositivo in {{settingsPath}} e ripeti il test.",
-        "noActiveInput": "Nessun ingresso audio attivo trovato. Scegli un microfono in {{settingsPath}}.",
-        "unknown": "Accesso al microfono non riuscito: {{error}}. Seleziona un altro dispositivo e riprova.",
-        "unknownFallback": "Errore sconosciuto"
-      },
-      "settingsTitles": {
-        "microphone": "Impostazioni microfono",
-        "sound": "Impostazioni audio",
-        "accessibility": "Impostazioni accessibilità"
-      },
-      "settingsErrors": {
-        "unableToOpenMicrophone": "Impossibile aprire le impostazioni del microfono. Apri manualmente le impostazioni di sistema.",
-        "unableToOpenSound": "Impossibile aprire le impostazioni audio. Apri manualmente le impostazioni di sistema.",
-        "unableToOpenAccessibility": "Impossibile aprire le impostazioni di accessibilità. Apri manualmente le impostazioni di sistema."
-      },
-      "micUnavailable": "Le API del microfono non sono disponibili in questo ambiente. Riavvia l'app.",
-      "titles": {
-        "microphoneUnavailable": "Microfono non disponibile",
-        "microphonePermissionRequired": "Permesso microfono richiesto"
-      },
-      "warning": {
-        "messages": {
-          "macos": "Controlla le impostazioni Audio per selezionare il dispositivo di ingresso",
-          "windows": "Controlla le impostazioni di Windows per selezionare il dispositivo di ingresso",
-          "linux": "Controlla le impostazioni audio di sistema per selezionare il dispositivo di ingresso"
-        },
-        "soundLabel": "Audio",
-        "privacyLabel": "Privacy"
       }
     }
   },
@@ -343,17 +270,12 @@
     "clickToChange": "Fai clic per cambiare",
     "clickToChangeLower": "fai clic per cambiare",
     "clickToSet": "Fai clic per impostare la scorciatoia",
-    "fnCaptureHint": "Premi un tasto da combinare, o rilascia per Globe",
-    "fnHeldHint": "+ tasto o rilascia per Globe",
-    "globe": "Globe",
     "hotkeyLabel": "Scorciatoia",
     "keyHint": "+ tasto",
     "listening": "In ascolto...",
     "pressAnyKey": "Premi un tasto qualsiasi o Ctrl+Shift+K",
-    "pressAnyKeyMac": "Premi un tasto qualsiasi o ⌘⇧K",
     "recording": "Registrazione",
-    "tryShortcut": "Prova Ctrl+Shift+K",
-    "tryShortcutMac": "Prova ⌘⇧K"
+    "tryShortcut": "Prova Ctrl+Shift+K"
   },
   "languageSelector": {
     "noLanguagesFound": "Nessuna lingua trovata",
@@ -375,30 +297,6 @@
     "systemDefault": "Predefinito di sistema",
     "unknownDevice": "Dispositivo sconosciuto",
     "using": "In uso: {{device}}"
-  },
-  "pasteToolsInfo": {
-    "checking": "Verifica delle funzionalità di sistema...",
-    "installCommands": {
-      "archLinux": "# Arch Linux",
-      "debianUbuntu": "# Debian / Ubuntu",
-      "debianUbuntuMint": "# Debian / Ubuntu / Mint",
-      "fedoraRhel": "# Fedora / RHEL"
-    },
-    "installPrefix": "Per l'incollaggio automatico del testo, installa",
-    "methodReady": "per l'incollaggio automatico del testo",
-    "noteXwaylandAlso": "Nota: per le app XWayland, funziona anche xdotool.",
-    "noteXwaylandOnly": "Nota: l'incollaggio automatico funziona solo per le app XWayland.",
-    "optionalEnableTitle": "Opzionale: abilita l'incollaggio automatico",
-    "readyTitle": "Incollaggio automatico pronto",
-    "recheck": "Ricontrolla",
-    "recheckChecking": "Verifica...",
-    "title": "Incollaggio automatico",
-    "usingMethodPrefix": "In uso",
-    "waylandClipboardDescription": "L'incollaggio automatico non è disponibile in questa sessione Wayland. WhisperY copierà il testo negli appunti, così potrai incollare manualmente con Ctrl+V.",
-    "waylandClipboardTitle": "Modalità appunti su Wayland",
-    "windowsReady": "Windows supporta l'incollaggio automatico senza configurazione aggiuntiva!",
-    "withoutToolPrefix": "Senza questo strumento, WhisperY copierà il testo negli appunti. Potrai poi incollare manualmente con Ctrl+V.",
-    "xwaylandAppsOnly": "l'incollaggio automatico funziona solo per le app XWayland"
   },
   "settingsModal": {
     "groups": {
@@ -466,12 +364,7 @@
         "activationMode": "Modalità di attivazione",
         "description": "La combinazione di tasti che avvia e ferma la dettatura vocale",
         "resetToDefault": "Ripristina a {{hotkey}}",
-        "title": "Scorciatoia di dettatura",
-        "linuxPttPermissionTitle": "Tieni premuto per parlare richiede configurazione",
-        "linuxPttPermissionDescription": "Esegui questo comando e riavvia la sessione: sudo usermod -aG input $USER",
-        "linuxPttSetupTitle": "Tieni premuto per parlare richiede configurazione",
-        "linuxPttSetupDescription": "Il tuo utente ha bisogno di accesso ai dispositivi di input della tastiera.",
-        "linuxPttSetupNote": "Dopo aver eseguito il comando, esci e riaccedi."
+        "title": "Scorciatoia di dettatura"
       },
       "microphone": {
         "description": "Seleziona il dispositivo di ingresso da usare per la dettatura",
@@ -498,67 +391,6 @@
         "description": "Controlla il comportamento di WhisperY all'avvio",
         "startMinimized": "Avvia ridotto a icona",
         "startMinimizedDescription": "Avvia senza mostrare la finestra del pannello di controllo"
-      },
-      "waylandPaste": {
-        "title": "Configurazione incolla su Wayland",
-        "description": "L'incolla automatico su Wayland richiede ydotool. Controlla lo stato di ogni componente qui sotto.",
-        "allGoodDesc": "L'incolla automatico è pronto.",
-        "recheck": "Ricontrolla",
-        "copy": "Copia",
-        "ydotoolDesc": "Strumento di automazione input per Wayland",
-        "ydotooldDesc": "Daemon per ydotool (pacchetto separato su Ubuntu/Pop!_OS)",
-        "uinputDesc": "Accesso al dispositivo di input del kernel",
-        "uinputRuleFound": "Regola presente ma non attiva. Un riavvio dovrebbe risolvere.",
-        "uinputRuleMissing": "nessuna regola udev trovata",
-        "inputGroup": "gruppo input",
-        "inputGroupDesc": "L'utente deve far parte del gruppo input (richiede un nuovo accesso)",
-        "service": "servizio systemd",
-        "serviceDesc": "File di servizio utente per l'avvio automatico di ydotoold",
-        "daemon": "daemon ydotoold",
-        "daemonDesc": "Il servizio in background deve essere in esecuzione",
-        "guide": {
-          "open": "Guida",
-          "ydotool": {
-            "step1Title": "Installa ydotool",
-            "step1Desc": "Usa il gestore pacchetti della tua distribuzione per installare ydotool.",
-            "step2Title": "Verifica l'installazione",
-            "step2Desc": "Controlla che ydotool sia disponibile nel tuo PATH."
-          },
-          "ydotoold": {
-            "step1Title": "Installa ydotoold",
-            "step1Desc": "Su Ubuntu e Pop!_OS, ydotoold è un pacchetto separato. Su Fedora è incluso in ydotool."
-          },
-          "uinput": {
-            "ruleFoundTitle": "Regola udev già configurata",
-            "ruleFoundDesc": "La regola udev per /dev/uinput è già presente nel sistema ma non è ancora attiva. Prova a ricaricarla:",
-            "rebootTitle": "Se il ricaricamento non ha funzionato, riavvia",
-            "rebootDesc": "Su alcune distribuzioni, le modifiche udev si applicano solo dopo un riavvio completo. Riavvia il computer e torna qui per ricontrollare.",
-            "step1Title": "Crea una regola udev",
-            "step1Desc": "Questa regola concede l'accesso a /dev/uinput agli utenti del gruppo input.",
-            "step2Title": "Ricarica le regole udev",
-            "step2Desc": "Applica la nuova regola senza riavviare."
-          },
-          "group": {
-            "step1Title": "Aggiungi il tuo utente al gruppo input",
-            "step2Title": "Esci e rientra",
-            "step2Desc": "Le modifiche ai gruppi hanno effetto solo dopo un nuovo accesso. Esci dal desktop, accedi di nuovo e riapri WhisperY."
-          },
-          "service": {
-            "step1Title": "Crea la cartella del servizio",
-            "step2Title": "Crea il file del servizio",
-            "step2Desc": "Crea un servizio systemd a livello utente che avvia ydotoold automaticamente all'accesso.",
-            "step3Title": "Ricarica e abilita"
-          },
-          "daemon": {
-            "step1Title": "Avvia il daemon",
-            "step1Desc": "Avvia ydotoold e abilitalo per l'esecuzione a ogni accesso.",
-            "step2Title": "Verifica che sia in esecuzione"
-          },
-          "xclip": {
-            "step1Title": "Installa xclip"
-          }
-        },
-        "xclipDesc": "Strumento appunti per incollare in KDE Wayland (xclip o xsel)"
       },
       "historyLimit": {
         "title": "Limite della cronologia",
@@ -591,12 +423,6 @@
     "home": "Home",
     "dictionary": "Dizionario",
     "settings": "Impostazioni"
-  },
-  "tccReset": {
-    "title": "Concedi nuovamente le autorizzazioni di WhisperY",
-    "description": "Ci scusiamo per il disagio. WhisperY è stata spostata su un nuovo account Apple Developer e macOS ha cancellato le tue autorizzazioni. Per favore concedile di nuovo.",
-    "done": "Fatto",
-    "remindLater": "Ricordamelo più tardi"
   },
   "apiKeyInput": {
     "placeholder": "Incolla la tua chiave API",
@@ -632,10 +458,6 @@
       "stopListening": "Smetti di ascoltare",
       "startListening": "Inizia ad ascoltare",
       "hideForNow": "Nascondi per ora"
-    },
-    "oauth": {
-      "redirectTitle": "Reindirizzamento all'app...",
-      "closeTab": "Puoi chiudere questa scheda."
     }
   },
   "commandSearch": {
@@ -664,16 +486,6 @@
     "error": {
       "title": "Errore di avvio di WhisperY",
       "message": "Impossibile avviare l'applicazione:\n\n{{error}}"
-    },
-    "globeHotkey": {
-      "title": "Tasto Globe non disponibile",
-      "message": "WhisperY non è riuscito ad attivare il tasto Globe.",
-      "details": {
-        "unknown": "Errore sconosciuto durante l'avvio del listener Globe.",
-        "fallback": "La scorciatoia Globe resterà disabilitata; le scorciatoie esistenti continueranno a funzionare.",
-        "devHint": "Esegui `npm run compile:globe` e ricompila l'app per rigenerare il binario.",
-        "reinstallHint": "Reinstalla WhisperY se il problema persiste."
-      }
     }
   },
   "updates": {

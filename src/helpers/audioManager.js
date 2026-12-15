@@ -660,7 +660,7 @@ class AudioManager {
         (typeof error?.toString === "function" ? error.toString() : String(error));
       this.onError?.({
         title: "Paste Error",
-        description: `Failed to paste text. Please check accessibility permissions. ${message}`,
+        description: `Failed to paste text. ${message}`,
       });
       return false;
     }

@@ -77,12 +77,6 @@ contextBridge.exposeInMainWorld("electronAPI", {
   getOpenAIKey: () => ipcRenderer.invoke("get-openai-key"),
   saveOpenAIKey: (key) => ipcRenderer.invoke("save-openai-key", key),
 
-  // Clipboard functions
-  checkAccessibilityPermission: (silent) =>
-    ipcRenderer.invoke("check-accessibility-permission", silent),
-  readClipboard: () => ipcRenderer.invoke("read-clipboard"),
-  checkPasteTools: () => ipcRenderer.invoke("check-paste-tools"),
-
   // Window control functions
   windowMinimize: () => ipcRenderer.invoke("window-minimize"),
   windowMaximize: () => ipcRenderer.invoke("window-maximize"),
@@ -92,18 +86,14 @@ contextBridge.exposeInMainWorld("electronAPI", {
     "window-maximized-changed",
     (callback) => (_event, isMaximized) => callback(isMaximized)
   ),
-  getPlatform: () => process.platform,
 
   // Cleanup function
   cleanupApp: () => ipcRenderer.invoke("cleanup-app"),
   updateHotkey: (hotkey) => ipcRenderer.invoke("update-hotkey", hotkey),
   setHotkeyListeningMode: (enabled, newHotkey) =>
     ipcRenderer.invoke("set-hotkey-listening-mode", enabled, newHotkey),
-  getHotkeyModeInfo: () => ipcRenderer.invoke("get-hotkey-mode-info"),
   startWindowDrag: () => ipcRenderer.invoke("start-window-drag"),
   stopWindowDrag: () => ipcRenderer.invoke("stop-window-drag"),
-  setMainWindowInteractivity: (interactive) =>
-    ipcRenderer.invoke("set-main-window-interactivity", interactive),
   resizeMainWindow: (sizeKey) => ipcRenderer.invoke("resize-main-window", sizeKey),
   onCancelHotkeyPressed: registerListener("cancel-hotkey-pressed", (cb) => () => cb()),
   registerCancelHotkey: (key) => ipcRenderer.invoke("register-cancel-hotkey", key),
@@ -126,7 +116,6 @@ contextBridge.exposeInMainWorld("electronAPI", {
   // Dictation key persistence (file-based for reliable startup)
   getDictationKey: () => ipcRenderer.invoke("get-dictation-key"),
   getActiveDictationKey: () => ipcRenderer.invoke("get-active-dictation-key"),
-  getEffectiveDefaultHotkey: () => ipcRenderer.invoke("get-effective-default-hotkey"),
   saveDictationKey: (key) => ipcRenderer.invoke("save-dictation-key", key),
 
   // Activation mode persistence (file-based for reliable startup)
@@ -137,34 +126,13 @@ contextBridge.exposeInMainWorld("electronAPI", {
   getLogLevel: () => ipcRenderer.invoke("get-log-level"),
   log: (entry) => ipcRenderer.invoke("app-log", entry),
 
-  // ydotool status check
-  getYdotoolStatus: () => ipcRenderer.invoke("get-ydotool-status"),
-
   // Debug logging management
   getDebugState: () => ipcRenderer.invoke("get-debug-state"),
   setDebugLogging: (enabled) => ipcRenderer.invoke("set-debug-logging", enabled),
   openLogsFolder: () => ipcRenderer.invoke("open-logs-folder"),
 
-  // System settings helpers for microphone/audio permissions
-  requestMicrophoneAccess: () => ipcRenderer.invoke("request-microphone-access"),
-  checkMicrophoneAccess: () => ipcRenderer.invoke("check-microphone-access"),
-  openMicrophoneSettings: () => ipcRenderer.invoke("open-microphone-settings"),
-  openSoundInputSettings: () => ipcRenderer.invoke("open-sound-input-settings"),
-  openAccessibilitySettings: () => ipcRenderer.invoke("open-accessibility-settings"),
   pauseMediaPlayback: () => ipcRenderer.invoke("pause-media-playback"),
   resumeMediaPlayback: () => ipcRenderer.invoke("resume-media-playback"),
-  // Globe key listener for hotkey capture (macOS only)
-  onGlobeKeyPressed: (callback) => {
-    const listener = () => callback?.();
-    ipcRenderer.on("globe-key-pressed", listener);
-    return () => ipcRenderer.removeListener("globe-key-pressed", listener);
-  },
-  onGlobeKeyReleased: (callback) => {
-    const listener = () => callback?.();
-    ipcRenderer.on("globe-key-released", listener);
-    return () => ipcRenderer.removeListener("globe-key-released", listener);
-  },
-
   // Hotkey registration events (for notifying user when hotkey fails)
   onHotkeyFallbackUsed: (callback) => {
     const listener = (_event, data) => callback?.(data);
@@ -186,20 +154,9 @@ contextBridge.exposeInMainWorld("electronAPI", {
     ipcRenderer.on("dictation-key-active", listener);
     return () => ipcRenderer.removeListener("dictation-key-active", listener);
   },
-  onLinuxPttPermissionDenied: registerListener(
-    "linux-ptt-permission-denied",
-    (callback) => () => callback()
-  ),
 
-  // Settings shortcut (Cmd+, / Ctrl+,)
+  // Settings shortcut (Ctrl+,)
   onShowSettings: registerListener("show-settings", (callback) => () => callback()),
-
-  // Accessibility permission events (macOS)
-  onAccessibilityMissing: (callback) => {
-    const listener = () => callback?.();
-    ipcRenderer.on("accessibility-missing", listener);
-    return () => ipcRenderer.removeListener("accessibility-missing", listener);
-  },
 
   // Notify main process of activation mode changes (for Windows Push-to-Talk)
   notifyActivationModeChanged: (mode) => ipcRenderer.send("activation-mode-changed", mode),

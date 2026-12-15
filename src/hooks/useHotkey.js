@@ -1,8 +1,8 @@
 import { useSettingsStore } from "../stores/settingsStore";
-import { getDefaultHotkey } from "../utils/hotkeys";
+import { DEFAULT_HOTKEY } from "../utils/hotkeys";
 
 export const useHotkey = () => {
-  const hotkey = useSettingsStore((s) => s.dictationKey) || getDefaultHotkey();
+  const hotkey = useSettingsStore((s) => s.dictationKey) || DEFAULT_HOTKEY;
   const setHotkey = useSettingsStore((s) => s.setDictationKey);
 
   return {

@@ -1,6 +1,5 @@
 import React, { Suspense, useState, useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import TccResetModal from "./TccResetModal";
 import { ConfirmDialog, AlertDialog } from "./ui/dialog";
 import { useDialogs } from "../hooks/useDialogs";
 import { useHotkey } from "../hooks/useHotkey";
@@ -14,19 +13,10 @@ import {
 } from "../stores/transcriptionStore";
 import ControlPanelSidebar, { type ControlPanelView } from "./ControlPanelSidebar";
 import WindowControls from "./WindowControls";
-
-import { getCachedPlatform } from "../utils/platform";
-import {
-  isAccessibilitySkipped,
-  isTccResetModalSeen,
-  TCC_RESET_MODAL_SEEN_KEY,
-} from "../utils/permissions";
 import AudioManager from "../helpers/audioManager";
 import { retryTranscription as retrySavedRecording } from "../utils/retryTranscription";
 import { getRecordingErrorTitle } from "../utils/recordingErrors";
 import HistoryView from "./HistoryView";
-
-const platform = getCachedPlatform();
 
 const SettingsModal = React.lazy(() => import("./SettingsModal"));
 const DictionaryView = React.lazy(() => import("./DictionaryView"));
@@ -37,7 +27,6 @@ export default function ControlPanel() {
   const history = useTranscriptions();
   const [isLoading, setIsLoading] = useState(true);
   const [showSettings, setShowSettings] = useState(false);
-  const [showTccReset, setShowTccReset] = useState(false);
   const [settingsSection, setSettingsSection] = useState<string | undefined>();
   const [showSearch, setShowSearch] = useState(false);
   const [activeView, setActiveView] = useState<ControlPanelView>("home");
@@ -70,24 +59,12 @@ export default function ControlPanel() {
   }, [showAlertDialog, t]);
 
   useEffect(() => {
-    if (platform !== "darwin") return;
-    if (isTccResetModalSeen()) return;
-    if (localStorage.getItem("onboardingCompleted") !== "true") return;
-    setShowTccReset(true);
-  }, []);
-
-  const dismissTccResetPermanently = useCallback(() => {
-    localStorage.setItem(TCC_RESET_MODAL_SEEN_KEY, "true");
-    setShowTccReset(false);
-  }, []);
-
-  useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      const mod = platform === "darwin" ? e.metaKey : e.ctrlKey;
-      if (mod && e.key === "k") {
+      if (!e.ctrlKey) return;
+      if (e.key === "k") {
         e.preventDefault();
         setShowSearch(true);
-      } else if (mod && e.key === ",") {
+      } else if (e.key === ",") {
         e.preventDefault();
         setShowSettings(true);
       }
@@ -102,26 +79,6 @@ export default function ControlPanel() {
     });
     return () => cleanup?.();
   }, []);
-
-  // When accessibility is missing on macOS, open the permissions settings page
-  useEffect(() => {
-    const cleanup = window.electronAPI?.onAccessibilityMissing?.(() => {
-      if (isAccessibilitySkipped()) {
-        return;
-      }
-      if (!isTccResetModalSeen()) {
-        return;
-      }
-      setSettingsSection("privacyData");
-      setShowSettings(true);
-      toast({
-        title: t("controlPanel.accessibilityMissing.title"),
-        description: t("controlPanel.accessibilityMissing.description"),
-        duration: 10000,
-      });
-    });
-    return () => cleanup?.();
-  }, [toast, t]);
 
   const copyToClipboard = useCallback(
     async (text: string) => {
@@ -272,12 +229,6 @@ export default function ControlPanel() {
         onOk={() => {}}
       />
 
-      <TccResetModal
-        open={showTccReset}
-        onOpenChange={setShowTccReset}
-        onDone={dismissTccResetPermanently}
-      />
-
       {showSettings && (
         <Suspense fallback={null}>
           <SettingsModal
@@ -322,11 +273,9 @@ export default function ControlPanel() {
             style={{ WebkitAppRegion: "drag" } as React.CSSProperties}
           >
             <div className="flex-1" />
-            {platform !== "darwin" && (
-              <div className="pr-1" style={{ WebkitAppRegion: "no-drag" } as React.CSSProperties}>
-                <WindowControls />
-              </div>
-            )}
+            <div className="pr-1" style={{ WebkitAppRegion: "no-drag" } as React.CSSProperties}>
+              <WindowControls />
+            </div>
           </div>
           <div className="flex-1 overflow-y-auto pt-1">
             {activeView === "home" && (

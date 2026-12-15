@@ -7,7 +7,7 @@ const ROOT = path.join(__dirname, "../..");
 const config = JSON.parse(fs.readFileSync(path.join(ROOT, "electron-builder.json"), "utf8"));
 
 test("the project .env is never packed into the app", () => {
-  const sections = [config, config.win, config.mac, config.linux];
+  const sections = [config, config.win];
   const patterns = sections
     .flatMap((section) => [...(section.files ?? []), ...(section.extraResources ?? [])])
     .map((entry) => (typeof entry === "string" ? entry : entry.from));

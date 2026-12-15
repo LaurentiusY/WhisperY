@@ -6,16 +6,14 @@
  */
 
 const { spawn } = require("child_process");
-const path = require("path");
 const EventEmitter = require("events");
-const fs = require("fs");
 const debugLogger = require("./debugLogger");
+const { resolveNativeHelper } = require("./nativeHelper");
 
 class WindowsKeyManager extends EventEmitter {
   constructor() {
     super();
     this.process = null;
-    this.isSupported = process.platform === "win32";
     this.hasReportedError = false;
     this.currentKey = null;
     this.isReady = false;
@@ -49,10 +47,6 @@ class WindowsKeyManager extends EventEmitter {
    * @param {string} key - The key to listen for (e.g., "`", "F8", "F11", "CommandOrControl+F11")
    */
   start(key = "`") {
-    if (!this.isSupported) {
-      return;
-    }
-
     // If already running with the same key, do nothing
     if (this.process && this.currentKey === key) {
       return;
@@ -61,7 +55,7 @@ class WindowsKeyManager extends EventEmitter {
     // Stop any existing listener
     this.stop();
 
-    const listenerPath = this.resolveListenerBinary();
+    const listenerPath = resolveNativeHelper("windows-key-listener.exe");
     if (!listenerPath) {
       // Binary not found - this is OK, Push-to-Talk will use fallback mode
       this.emit("unavailable", new Error("Windows key listener binary not found"));
@@ -156,13 +150,6 @@ class WindowsKeyManager extends EventEmitter {
   }
 
   /**
-   * Check if the listener is available and ready
-   */
-  isAvailable() {
-    return this.resolveListenerBinary() !== null;
-  }
-
-  /**
    * Report an error (only once per session to avoid log spam)
    */
   reportError(error) {
@@ -183,43 +170,6 @@ class WindowsKeyManager extends EventEmitter {
 
     debugLogger.warn("[WindowsKeyManager] Error occurred", { error: error.message });
     this.emit("error", error);
-  }
-
-  /**
-   * Find the listener binary in various possible locations
-   */
-  resolveListenerBinary() {
-    const binaryName = "windows-key-listener.exe";
-    const candidates = new Set([
-      path.join(__dirname, "..", "..", "resources", "bin", binaryName),
-      path.join(__dirname, "..", "..", "resources", binaryName),
-    ]);
-
-    if (process.resourcesPath) {
-      [
-        path.join(process.resourcesPath, binaryName),
-        path.join(process.resourcesPath, "bin", binaryName),
-        path.join(process.resourcesPath, "resources", binaryName),
-        path.join(process.resourcesPath, "resources", "bin", binaryName),
-        path.join(process.resourcesPath, "app.asar.unpacked", "resources", binaryName),
-        path.join(process.resourcesPath, "app.asar.unpacked", "resources", "bin", binaryName),
-      ].forEach((candidate) => candidates.add(candidate));
-    }
-
-    const candidatePaths = [...candidates];
-
-    for (const candidate of candidatePaths) {
-      try {
-        const stats = fs.statSync(candidate);
-        if (stats.isFile()) {
-          return candidate;
-        }
-      } catch {
-        continue;
-      }
-    }
-
-    return null;
   }
 }
 

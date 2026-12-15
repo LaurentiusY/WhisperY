@@ -1,24 +1,5 @@
 const path = require("path");
 
-const isGnomeWayland =
-  process.platform === "linux" &&
-  process.env.XDG_SESSION_TYPE === "wayland" &&
-  /gnome|ubuntu|unity/i.test(process.env.XDG_CURRENT_DESKTOP || "");
-
-const isKDEWayland =
-  process.platform === "linux" &&
-  process.env.XDG_SESSION_TYPE === "wayland" &&
-  /kde/i.test(process.env.XDG_CURRENT_DESKTOP || "");
-
-const MAIN_OVERLAY_TYPE =
-  process.platform === "darwin"
-    ? "panel"
-    : process.platform === "linux"
-      ? isGnomeWayland || isKDEWayland
-        ? "normal"
-        : "toolbar"
-      : "normal";
-
 const WINDOW_SIZES = {
   BASE: { width: 96, height: 96 },
   WITH_MENU: { width: 240, height: 280 },
@@ -44,11 +25,8 @@ const MAIN_WINDOW_CONFIG = {
   show: false,
   skipTaskbar: true,
   focusable: true,
-  visibleOnAllWorkspaces: process.platform !== "win32",
   fullScreenable: false,
   hasShadow: false,
-  acceptsFirstMouse: true,
-  type: MAIN_OVERLAY_TYPE,
 };
 
 // Control panel window configuration
@@ -72,10 +50,6 @@ const CONTROL_PANEL_CONFIG = {
   resizable: true,
   show: false,
   frame: false,
-  ...(process.platform === "darwin" && {
-    titleBarStyle: "hiddenInset",
-    trafficLightPosition: { x: 20, y: 20 },
-  }),
   transparent: false,
   minimizable: true,
   maximizable: false,
@@ -83,8 +57,6 @@ const CONTROL_PANEL_CONFIG = {
   fullscreenable: true,
   skipTaskbar: false,
   alwaysOnTop: false,
-  visibleOnAllWorkspaces: false,
-  type: "normal",
 };
 
 class WindowPositionUtil {
@@ -110,27 +82,7 @@ class WindowPositionUtil {
   }
 
   static setupAlwaysOnTop(window) {
-    if (process.platform === "darwin") {
-      // macOS: Use panel level for proper floating behavior
-      // This ensures the window stays on top across spaces and fullscreen apps
-      window.setAlwaysOnTop(true, "floating", 1);
-      window.setVisibleOnAllWorkspaces(true, {
-        visibleOnFullScreen: true,
-        skipTransformProcessType: true, // Keep Dock/Command-Tab behaviour
-      });
-      window.setFullScreenable(false);
-
-      if (window.isVisible()) {
-        window.setAlwaysOnTop(true, "floating", 1);
-      }
-    } else if (process.platform === "win32") {
-      window.setAlwaysOnTop(true, "pop-up-menu");
-    } else if (isGnomeWayland) {
-      window.setAlwaysOnTop(true, "floating");
-    } else {
-      // KDE XWayland and other Linux — "screen-saver" is the strongest z-level
-      window.setAlwaysOnTop(true, "screen-saver");
-    }
+    window.setAlwaysOnTop(true, "pop-up-menu");
   }
 }
 

@@ -1,6 +1,6 @@
 # Troubleshooting
 
-WhisperY is used and tested on Windows. The macOS and Linux code comes from OpenWhispr and has not been tested in this fork.
+WhisperY runs on Windows only.
 
 If nothing here helps, turn on debug logging (see [DEBUG.md](DEBUG.md)) and repeat the problem.
 
@@ -47,7 +47,6 @@ WhisperY keeps running in the system tray. Open the control panel from the tray 
 | Problem | Fix |
 |---------|-----|
 | `npm install` refuses to run | Use Node.js 24 or newer |
-| A long error about `usocket` during install | Harmless on Windows. It is an optional part of a Linux-only package |
 | `better-sqlite3` fails to load | Run `npx electron-builder install-app-deps` |
 | Port 5183 is in use | Set `VITE_DEV_SERVER_PORT` in the project `.env` |
 | `electron-builder` cannot create a symbolic link while unpacking `winCodeSign` | Turn on Windows Developer Mode, or run the build as administrator |

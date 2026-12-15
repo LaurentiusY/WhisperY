@@ -6,11 +6,10 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 
 const SCRIPT = path.join(__dirname, "../../cleanup.js");
-const APP_DATA_BY_PLATFORM = { win32: "AppData", darwin: "Library/Application Support" };
 
 test("clean removes only WhisperY's development database", () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "whispery-clean-"));
-  const appData = path.join(home, APP_DATA_BY_PLATFORM[process.platform] || ".config");
+  const appData = path.join(home, "AppData");
   const create = (folder, name) => {
     const file = path.join(appData, folder, name);
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -31,7 +30,7 @@ test("clean removes only WhisperY's development database", () => {
     // The script also deletes build folders relative to the working directory
     execFileSync(process.execPath, [SCRIPT], {
       cwd: home,
-      env: { ...process.env, HOME: home, USERPROFILE: home, APPDATA: appData },
+      env: { ...process.env, USERPROFILE: home, APPDATA: appData },
     });
 
     assert.deepEqual(removed.filter(fs.existsSync), []);

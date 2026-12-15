@@ -97,15 +97,6 @@ export default function App() {
   const panelStartPosition = useSettingsStore((s) => s.panelStartPosition);
   const prevAutoHideRef = useRef(floatingIconAutoHide);
 
-  const setWindowInteractivity = React.useCallback((shouldCapture) => {
-    window.electronAPI?.setMainWindowInteractivity?.(shouldCapture);
-  }, []);
-
-  useEffect(() => {
-    setWindowInteractivity(false);
-    return () => setWindowInteractivity(false);
-  }, [setWindowInteractivity]);
-
   useEffect(() => {
     const unsubscribeFallback = window.electronAPI?.onHotkeyFallbackUsed?.((data) => {
       toast({
@@ -133,14 +124,6 @@ export default function App() {
   }, [toast, t]);
 
   useEffect(() => {
-    if (isCommandMenuOpen || toastCount > 0) {
-      setWindowInteractivity(true);
-    } else if (!isHovered) {
-      setWindowInteractivity(false);
-    }
-  }, [isCommandMenuOpen, isHovered, toastCount, setWindowInteractivity]);
-
-  useEffect(() => {
     const resizeWindow = () => {
       if (isCommandMenuOpen && toastCount > 0) {
         window.electronAPI?.resizeMainWindow?.("EXPANDED");
@@ -157,8 +140,7 @@ export default function App() {
 
   const handleDictationToggle = React.useCallback(() => {
     setIsCommandMenuOpen(false);
-    setWindowInteractivity(false);
-  }, [setWindowInteractivity]);
+  }, []);
 
   const { isRecording, isProcessing, toggleListening, cancelRecording, cancelProcessing } =
     useAudioRecording(toast, {
@@ -312,16 +294,8 @@ export default function App() {
       >
         <div
           className="relative flex items-center gap-2"
-          onMouseEnter={() => {
-            setIsHovered(true);
-            setWindowInteractivity(true);
-          }}
-          onMouseLeave={() => {
-            setIsHovered(false);
-            if (!isCommandMenuOpen) {
-              setWindowInteractivity(false);
-            }
-          }}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
         >
           {(isRecording || isProcessing) && isHovered && (
             <button
@@ -385,7 +359,6 @@ export default function App() {
               onContextMenu={(e) => {
                 e.preventDefault();
                 if (!hasDragged) {
-                  setWindowInteractivity(true);
                   setIsCommandMenuOpen((prev) => !prev);
                 }
               }}
@@ -440,14 +413,6 @@ export default function App() {
             <div
               ref={commandMenuRef}
               className="absolute bottom-full right-0 mb-3 w-48 rounded-lg border border-border bg-popover text-popover-foreground shadow-lg backdrop-blur-sm"
-              onMouseEnter={() => {
-                setWindowInteractivity(true);
-              }}
-              onMouseLeave={() => {
-                if (!isHovered) {
-                  setWindowInteractivity(false);
-                }
-              }}
             >
               <button
                 className="w-full px-3 py-2 text-left text-sm font-medium hover:bg-muted focus:bg-muted focus:outline-none"
@@ -464,7 +429,6 @@ export default function App() {
                 className="w-full px-3 py-2 text-left text-sm hover:bg-muted focus:bg-muted focus:outline-none"
                 onClick={() => {
                   setIsCommandMenuOpen(false);
-                  setWindowInteractivity(false);
                   handleClose();
                 }}
               >

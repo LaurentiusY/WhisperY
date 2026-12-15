@@ -1,7 +1,6 @@
 const { app, screen, BrowserWindow, shell, dialog } = require("electron");
 const debugLogger = require("./debugLogger");
 const HotkeyManager = require("./hotkeyManager");
-const { isGlobeLikeHotkey } = HotkeyManager;
 const DragManager = require("./dragManager");
 const MenuManager = require("./menuManager");
 const DevServerManager = require("./devServerManager");
@@ -22,7 +21,6 @@ class WindowManager {
     this.dragManager = new DragManager();
     this.isQuitting = false;
     this.loadErrorShown = false;
-    this.macCompoundPushState = null;
     this.winPushState = null;
     this._cachedActivationMode = "tap";
     this._floatingIconAutoHide = false;
@@ -48,7 +46,6 @@ class WindowManager {
       ...position,
     });
 
-    this.setMainWindowInteractivity(false);
     this.registerMainWindowEvents();
 
     // Register load event handlers BEFORE loading to catch all events
@@ -83,26 +80,6 @@ class WindowManager {
     await this.loadMainWindow();
     await this.initializeHotkey();
     this.dragManager.setTargetWindow(this.mainWindow);
-    MenuManager.setupMainMenu(() => this.openSettings());
-  }
-
-  setMainWindowInteractivity(shouldCapture) {
-    if (!this.mainWindow || this.mainWindow.isDestroyed()) {
-      return;
-    }
-
-    if (process.platform === "win32") {
-      // Windows click-through forwarding is unreliable for this floating panel.
-      // Keep the panel interactive so the mic button and cancel button are always clickable.
-      this.mainWindow.setIgnoreMouseEvents(false);
-      return;
-    }
-
-    if (shouldCapture) {
-      this.mainWindow.setIgnoreMouseEvents(false);
-    } else {
-      this.mainWindow.setIgnoreMouseEvents(true, { forward: true });
-    }
   }
 
   resizeMainWindow(sizeKey) {
@@ -186,24 +163,9 @@ class WindowManager {
       }
 
       const activationMode = this.getActivationMode();
-      const currentHotkey = this.hotkeyManager.getCurrentHotkey?.();
-
-      if (
-        process.platform === "darwin" &&
-        activationMode === "push" &&
-        currentHotkey &&
-        !isGlobeLikeHotkey(currentHotkey) &&
-        currentHotkey.includes("+")
-      ) {
-        this.startMacCompoundPushToTalk(currentHotkey);
-        return;
-      }
 
       // Push mode: defer to native listener (globalShortcut can't detect key-up)
-      if (
-        (process.platform === "win32" || process.platform === "linux") &&
-        activationMode === "push"
-      ) {
+      if (activationMode === "push") {
         return;
       }
 
@@ -215,132 +177,6 @@ class WindowManager {
 
       this.sendToggleDictation();
     };
-  }
-
-  startMacCompoundPushToTalk(hotkey) {
-    if (this.macCompoundPushState?.active) {
-      return;
-    }
-
-    const requiredModifiers = this.getMacRequiredModifiers(hotkey);
-    if (requiredModifiers.size === 0) {
-      return;
-    }
-
-    const MIN_HOLD_DURATION_MS = 150;
-    const MAX_PUSH_DURATION_MS = 300000; // 5 minutes max recording
-    const downTime = Date.now();
-
-    this.showDictationPanel();
-
-    const safetyTimeoutId = setTimeout(() => {
-      if (this.macCompoundPushState?.active) {
-        debugLogger.warn("Compound PTT safety timeout", undefined, "ptt");
-        this.forceStopMacCompoundPush();
-      }
-    }, MAX_PUSH_DURATION_MS);
-
-    this.macCompoundPushState = {
-      active: true,
-      downTime,
-      isRecording: false,
-      requiredModifiers,
-      safetyTimeoutId,
-    };
-
-    setTimeout(() => {
-      if (!this.macCompoundPushState || this.macCompoundPushState.downTime !== downTime) {
-        return;
-      }
-
-      if (!this.macCompoundPushState.isRecording) {
-        this.macCompoundPushState.isRecording = true;
-        this.sendStartDictation();
-      }
-    }, MIN_HOLD_DURATION_MS);
-  }
-
-  handleMacPushModifierUp(modifier) {
-    if (!this.macCompoundPushState?.active) {
-      return;
-    }
-
-    if (!this.macCompoundPushState.requiredModifiers.has(modifier)) {
-      return;
-    }
-
-    if (this.macCompoundPushState.safetyTimeoutId) {
-      clearTimeout(this.macCompoundPushState.safetyTimeoutId);
-    }
-
-    const wasRecording = this.macCompoundPushState.isRecording;
-    this.macCompoundPushState = null;
-
-    if (wasRecording) {
-      this.sendStopDictation();
-    } else {
-      this.hideDictationPanel();
-    }
-  }
-
-  forceStopMacCompoundPush() {
-    if (!this.macCompoundPushState) {
-      return;
-    }
-
-    if (this.macCompoundPushState.safetyTimeoutId) {
-      clearTimeout(this.macCompoundPushState.safetyTimeoutId);
-    }
-
-    const wasRecording = this.macCompoundPushState.isRecording;
-    this.macCompoundPushState = null;
-
-    if (wasRecording) {
-      this.sendStopDictation();
-    }
-    this.hideDictationPanel();
-  }
-
-  getMacRequiredModifiers(hotkey) {
-    const required = new Set();
-    const parts = hotkey.split("+").map((part) => part.trim());
-
-    for (const part of parts) {
-      switch (part) {
-        case "Command":
-        case "Cmd":
-        case "RightCommand":
-        case "RightCmd":
-        case "CommandOrControl":
-        case "Super":
-        case "Meta":
-          required.add("command");
-          break;
-        case "Control":
-        case "Ctrl":
-        case "RightControl":
-        case "RightCtrl":
-          required.add("control");
-          break;
-        case "Alt":
-        case "Option":
-        case "RightAlt":
-        case "RightOption":
-          required.add("option");
-          break;
-        case "Shift":
-        case "RightShift":
-          required.add("shift");
-          break;
-        case "Fn":
-          required.add("fn");
-          break;
-        default:
-          break;
-      }
-    }
-
-    return required;
   }
 
   startWindowsPushToTalk() {
@@ -465,22 +301,6 @@ class WindowManager {
     return await this.hotkeyManager.updateHotkey(hotkey, this.createHotkeyCallback());
   }
 
-  isUsingGnomeHotkeys() {
-    return this.hotkeyManager.isUsingGnome();
-  }
-
-  isUsingHyprlandHotkeys() {
-    return this.hotkeyManager.isUsingHyprland();
-  }
-
-  isUsingKDEHotkeys() {
-    return this.hotkeyManager.isUsingKDE();
-  }
-
-  isUsingNativeShortcutHotkeys() {
-    return this.hotkeyManager.isUsingNativeShortcut();
-  }
-
   async startWindowDrag() {
     return await this.dragManager.startWindowDrag();
   }
@@ -558,9 +378,7 @@ class WindowManager {
 
     this.controlPanelWindow.once("ready-to-show", () => {
       clearVisibilityTimer();
-      if (process.platform === "darwin" && app.dock) {
-        app.dock.show();
-      }
+
       this.controlPanelWindow.show();
       this.controlPanelWindow.focus();
     });
@@ -685,10 +503,6 @@ class WindowManager {
     }
 
     this.controlPanelWindow.hide();
-
-    if (process.platform === "darwin" && app.dock) {
-      app.dock.hide();
-    }
   }
 
   hideDictationPanel() {
@@ -759,8 +573,6 @@ class WindowManager {
   }
 
   refreshLocalizedUi() {
-    MenuManager.setupMainMenu(() => this.openSettings());
-
     if (this.controlPanelWindow && !this.controlPanelWindow.isDestroyed()) {
       MenuManager.setupControlPanelMenu(this.controlPanelWindow, () => this.openSettings());
       this.controlPanelWindow.setTitle(i18nMain.t("window.controlPanelTitle"));

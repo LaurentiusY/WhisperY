@@ -8,16 +8,7 @@ import type {
   TranscriptionErrorCode,
 } from "../../types/electron";
 import { cn } from "../lib/utils";
-import { getCachedPlatform } from "../../utils/platform";
 import { getRecordingErrorDescription } from "../../utils/recordingErrors";
-
-const platform = getCachedPlatform();
-
-function getShowInFolderKey(): string {
-  if (platform === "win32") return "controlPanel.history.showInFolderWindows";
-  if (platform === "linux") return "controlPanel.history.showInFolderLinux";
-  return "controlPanel.history.showInFolder";
-}
 
 interface TranscriptionItemProps {
   item: TranscriptionItemType;
@@ -186,7 +177,7 @@ export default function TranscriptionItem({
             </Tooltip>
           )}
           {hasAudio && (
-            <Tooltip content={t(getShowInFolderKey())}>
+            <Tooltip content={t("controlPanel.history.showInFolder")}>
               <Button
                 size="icon"
                 variant="ghost"

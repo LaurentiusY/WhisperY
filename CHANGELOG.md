@@ -16,6 +16,12 @@ WhisperY is a fork of OpenWhispr 1.6.11 with its own version numbers, starting a
 - Pasting takes about 20 milliseconds instead of 80, because the paste helper keeps running
 - Transcriptions are no longer streamed with the OpenAI provider. The text was pasted only at the end anyway
 
+### Removed
+
+- The macOS and Linux code of OpenWhispr, which was never tested in this fork
+- `nircmd.exe`, which was downloaded without a check. If the paste helper does not work, PowerShell pastes instead
+- Leftover login code
+
 ### Fixed
 
 - WhisperY no longer uses the processor all the time after the first start or stop sound

@@ -2,7 +2,7 @@
 
 WhisperY is a private-use Windows dictation app built with Electron. It was forked from OpenWhispr 1.6.11 and reduced to one job: hotkey → record → send to a transcription API → paste → keep in history.
 
-Upstream features such as local models, AI agents, notes, meetings, calendar, accounts and sync have been removed. Do not bring them back or assume that they exist. `README.md` covers features and data locations, `SECURITY.md` the known weaknesses.
+Upstream features such as local models, AI agents, notes, meetings, calendar, accounts, sync, macOS and Linux have been removed. Do not bring them back or assume that they exist. `README.md` covers features and data locations, `SECURITY.md` the known weaknesses.
 
 ## Commands
 
@@ -32,7 +32,7 @@ The main process (`main.js`, `src/helpers/*.js`, CommonJS) owns the windows, hot
 2. `src/hooks/useAudioRecording.js` drives `src/helpers/audioManager.js`, which records WebM with `MediaRecorder`. **`audioManager.js` runs in the renderer**, despite being in `helpers/`. So do `localSpeechGate.js`, `speechGateMonitor.js` and `transcriptionDeadline.js`.
 3. `localSpeechGate.js` skips recordings that are silent.
 4. The audio is sent straight from the renderer with `fetch` to `<base>/audio/transcriptions`. `src/utils/transcriptionRequest.ts` builds the body: language and dictionary go in as `language` and `prompt`, for `gpt-transcribe` as `languages[]` and `keywords[]`. The dictionary is cut at 900 characters. The model name is the user's and must be sent unchanged.
-5. The text is pasted by `clipboard.js` in the main process. On Windows it uses `windows-paste-helper.exe`, which runs as long as the app (`windowsPasteHelper.js`). `nircmd.exe` and then PowerShell are tried only if no key was pressed, so that nothing is pasted twice.
+5. The text is pasted by `clipboard.js` in the main process. It uses `windows-paste-helper.exe`, which runs as long as the app (`windowsPasteHelper.js`). PowerShell is tried only if no key was pressed, so that nothing is pasted twice.
 6. Text and audio are saved, and the history is pruned to `historyDisplayLimit` (default 10). Failed runs are saved too, so that they can be retried.
 
 Cancel and timeout both go through one `AbortController` per run. Retry runs in the control panel with its own `AudioManager` (`src/utils/retryTranscription.ts`).
@@ -51,7 +51,7 @@ The default is `Control+Super`. Tap mode with a normal combination uses Electron
 
 | Path | Content |
 |------|---------|
-| `main.js` | Startup, channels (development, staging, production), platform key handling |
+| `main.js` | Startup, channels (development, staging, production), Windows key handling |
 | `src/helpers/ipcHandlers.js` | Almost all IPC handlers. A few are in `main.js` |
 | `src/helpers/database.js` | SQLite: `transcriptions` and `custom_dictionary` |
 | `src/helpers/audioStorage.js` | Recordings as files. Deleted after 30 days |
@@ -61,7 +61,7 @@ The default is `Control+Super`. Tap mode with a normal combination uses Electron
 | `src/components/SettingsPage.tsx` | All settings sections |
 | `src/components/TranscriptionModelPicker.tsx` | Providers and models |
 | `src/locales/<lang>/translation.json` | UI texts in 10 languages |
-| `resources/*.c`, `resources/*.swift` | Native helpers, built by `scripts/build-*.js` into `resources/bin/` |
+| `resources/*.c` | Native helpers, built by `scripts/build-*.js` into `resources/bin/` |
 | `test/helpers/` | Tests |
 
 ## Rules that are easy to break
@@ -85,11 +85,9 @@ The default is `Control+Super`. Tap mode with a normal combination uses Electron
 These are deliberate. Renaming them needs a migration or changes outside this repository:
 
 - The variables `OPENWHISPR_LOG_LEVEL`, `OPENWHISPR_CHANNEL` and `OPENWHISPR_DEV_SERVER_PORT`
-- `src/assets/openwhispr.icon`
-- `scripts/download-windows-*.js`, which fetch prebuilt helpers from the OpenWhispr releases. Only local builds without a C compiler use them, **so there, changes to `resources/windows-*.c` have no effect**. In CI, `scripts/lib/windows-helper-build.js` compiles the helpers or stops the build. The `build-windows-*.yml` workflows publish to this repository, but nothing downloads from there.
-- The macOS signing identity in `electron-builder.json`, which belongs to upstream. macOS builds cannot be signed with it.
+- `scripts/download-windows-key-listener.js`, which fetches a prebuilt helper from the OpenWhispr releases. Only local builds without a C compiler use it, **so there, changes to `resources/windows-key-listener.c` have no effect**. In CI, `scripts/lib/windows-helper-build.js` compiles the helpers or stops the build.
 
-macOS and Linux code paths (GNOME, KDE, Hyprland, Globe key) are still there but untested. Change them only when necessary, and say that they were not tested.
+The app runs only on Windows. The macOS and Linux code of OpenWhispr was removed, so there are no platform checks in the app.
 
 ## Conventions
 

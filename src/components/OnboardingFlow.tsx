@@ -3,27 +3,18 @@ import { useTranslation } from "react-i18next";
 import { Card, CardContent } from "./ui/card";
 import { Button } from "./ui/button";
 import { Textarea } from "./ui/textarea";
-import {
-  ChevronRight,
-  ChevronLeft,
-  Check,
-  Settings,
-  Command,
-} from "lucide-react";
+import { ChevronRight, ChevronLeft, Check, Settings, Command } from "lucide-react";
 import TitleBar from "./TitleBar";
 import StepProgress from "./ui/StepProgress";
 import { AlertDialog, ConfirmDialog } from "./ui/dialog";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useDialogs } from "../hooks/useDialogs";
-import { usePermissions } from "../hooks/usePermissions";
-import { useClipboard } from "../hooks/useClipboard";
 import { useSettings } from "../hooks/useSettings";
 import LanguageSelector from "./ui/LanguageSelector";
-import { formatHotkeyLabel, getDefaultHotkey, isGlobeLikeHotkey } from "../utils/hotkeys";
+import { formatHotkeyLabel, DEFAULT_HOTKEY } from "../utils/hotkeys";
 import { HotkeyInput } from "./ui/HotkeyInput";
 import { useHotkeyRegistration } from "../hooks/useHotkeyRegistration";
 import { getValidationMessage } from "../utils/hotkeyValidator";
-import { getCachedPlatform, getPlatform } from "../utils/platform";
 import logger from "../utils/logger";
 import { ActivationModeSelector } from "./ui/ActivationModeSelector";
 import TranscriptionModelPicker from "./TranscriptionModelPicker";
@@ -65,8 +56,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     preferredLanguage,
   } = useSettings();
 
-  const [hotkey, setHotkey] = useState(dictationKey || getDefaultHotkey());
-  const [isUsingNativeShortcut, setIsUsingNativeShortcut] = useState(false);
+  const [hotkey, setHotkey] = useState(dictationKey || DEFAULT_HOTKEY);
   const readableHotkey = formatHotkeyLabel(hotkey);
   const { alertDialog, confirmDialog, showAlertDialog, hideAlertDialog, hideConfirmDialog } =
     useDialogs();
@@ -83,14 +73,6 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
     showErrorToast: false,
   });
 
-  const validateHotkeyForInput = useCallback(
-    (hotkey: string) => getValidationMessage(hotkey, getPlatform()),
-    []
-  );
-
-  usePermissions(showAlertDialog);
-  useClipboard(showAlertDialog);
-
   // 3 steps: 0=setup, 1=hotkey, 2=done
   const steps = [
     { id: "setup", title: t("onboarding.steps.setup"), icon: Settings },
@@ -99,23 +81,6 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   ];
 
   const showProgress = true;
-
-  useEffect(() => {
-    const checkHotkeyMode = async () => {
-      try {
-        const info = await window.electronAPI?.getHotkeyModeInfo();
-        if (info?.isUsingNativeShortcut) {
-          setIsUsingNativeShortcut(true);
-          if (!info.supportsPushToTalk) {
-            setActivationMode("tap");
-          }
-        }
-      } catch (error) {
-        logger.error("Failed to check hotkey mode", { error }, "onboarding");
-      }
-    };
-    checkHotkeyMode();
-  }, [setActivationMode]);
 
   useEffect(() => {
     const unsubscribe = window.electronAPI?.onHotkeyFallbackUsed?.((data: { fallback: string }) => {
@@ -151,18 +116,8 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
           return;
         }
 
-        const defaultHotkey =
-          (await window.electronAPI?.getEffectiveDefaultHotkey?.()) || getDefaultHotkey();
-        const platform = window.electronAPI?.getPlatform?.() ?? "darwin";
-
-        const shouldAutoRegister =
-          !hotkey || hotkey.trim() === "" || (platform !== "darwin" && isGlobeLikeHotkey(hotkey));
-
-        if (shouldAutoRegister) {
-          const success = await registerHotkey(defaultHotkey);
-          if (success) {
-            setHotkey(defaultHotkey);
-          }
+        if (!hotkey.trim() && (await registerHotkey(DEFAULT_HOTKEY))) {
+          setHotkey(DEFAULT_HOTKEY);
         }
       } catch (error) {
         logger.error("Failed to auto-register default hotkey", { error }, "onboarding");
@@ -274,29 +229,27 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
             }}
             disabled={isHotkeyRegistering}
             variant="hero"
-            validate={validateHotkeyForInput}
+            validate={getValidationMessage}
           />
         </div>
 
-        {(!isUsingNativeShortcut || getCachedPlatform() === "linux") && (
-          <div className="p-4 flex items-center justify-between gap-4">
-            <div className="flex-1 min-w-0">
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                {t("onboarding.activation.mode")}
-              </span>
-              <p className="text-xs text-muted-foreground/70 mt-0.5">
-                {activationMode === "tap"
-                  ? t("onboarding.activation.tapDescription")
-                  : t("onboarding.activation.holdDescription")}
-              </p>
-            </div>
-            <ActivationModeSelector
-              value={activationMode}
-              onChange={setActivationMode}
-              variant="compact"
-            />
+        <div className="p-4 flex items-center justify-between gap-4">
+          <div className="flex-1 min-w-0">
+            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+              {t("onboarding.activation.mode")}
+            </span>
+            <p className="text-xs text-muted-foreground/70 mt-0.5">
+              {activationMode === "tap"
+                ? t("onboarding.activation.tapDescription")
+                : t("onboarding.activation.holdDescription")}
+            </p>
           </div>
-        )}
+          <ActivationModeSelector
+            value={activationMode}
+            onChange={setActivationMode}
+            variant="compact"
+          />
+        </div>
       </div>
 
       <div className="space-y-2">
@@ -305,7 +258,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
             {t("onboarding.activation.test")}
           </span>
           <span className="text-xs text-muted-foreground/60">
-            {activationMode === "tap" || (isUsingNativeShortcut && getCachedPlatform() !== "linux")
+            {activationMode === "tap"
               ? t("onboarding.activation.hotkeyToStartStop", { hotkey: readableHotkey })
               : t("onboarding.activation.holdHotkey", { hotkey: readableHotkey })}
           </span>
@@ -434,10 +387,7 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
       />
 
       <div className="shrink-0 z-10">
-        <TitleBar
-          showTitle={true}
-          className="bg-background backdrop-blur-xl border-b border-border shadow-sm"
-        />
+        <TitleBar className="backdrop-blur-xl shadow-sm" />
       </div>
 
       {showProgress && (

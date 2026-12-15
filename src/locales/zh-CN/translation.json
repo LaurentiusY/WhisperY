@@ -19,9 +19,6 @@
     "tooltip": "WhisperY - 语音听写"
   },
   "menu": {
-    "appLabel": "WhisperY",
-    "quit": "退出 WhisperY",
-    "speech": "语音",
     "settings": "设置...",
     "file": "文件",
     "closeWindow": "关闭窗口"
@@ -49,18 +46,11 @@
   "hotkey": {
     "errors": {
       "callbackRequired": "设置快捷键需要回调函数",
-      "globeOnlyMac": "Globe 键仅在 macOS 上可用。",
       "alreadyRegistered": "\"{{hotkey}}\" 已被其他应用注册。",
-      "osReserved": "\"{{hotkey}}\" 可能被系统保留。",
       "registrationFailed": "无法注册 \"{{hotkey}}\"，该快捷键可能已被其他应用占用。",
       "trySuggestions": "建议尝试：{{suggestions}}",
       "slotConflict": "此快捷键已用于{{slot}}。"
     }
-  },
-  "systemSettings": {
-    "microphone": "请打开系统设置以配置麦克风权限。",
-    "sound": "请打开系统声音设置（例如 pavucontrol）。",
-    "accessibility": "此平台不支持辅助功能设置。"
   },
   "windowControls": {
     "minimize": "最小化",
@@ -91,15 +81,6 @@
       "couldNotRegisterTitle": "无法注册该快捷键",
       "couldNotRegisterDescription": "该组合键可能已被占用，请尝试其他组合。"
     },
-    "permissions": {
-      "microphoneTitle": "麦克风",
-      "microphoneDescription": "录制您的声音用于转录",
-      "grantAccess": "授予访问权限",
-      "accessibilityTitle": "辅助功能",
-      "accessibilityDescription": "允许将转录文本自动粘贴到任何应用程序",
-      "recommended": "推荐",
-      "accessibilityTroubleshooting": "在系统设置 → 辅助功能中，将 WhisperY 的开关关闭再重新打开。如果无效，请将 WhisperY 从列表中移除后重新添加。"
-    },
     "transcription": {
       "title": "转录设置",
       "description": "选择模式和服务商",
@@ -123,10 +104,6 @@
     }
   },
   "controlPanel": {
-    "accessibilityMissing": {
-      "title": "需要辅助功能权限",
-      "description": "我们检测到 WhisperY 需要辅助功能权限才能正常工作。请在下方启用。"
-    },
     "history": {
       "couldNotLoadTitle": "无法加载历史记录",
       "couldNotLoadDescription": "加载转录记录时出错，请尝试关闭并重新打开应用。",
@@ -162,9 +139,7 @@
       "copyText": "复制文本",
       "deleteItem": "删除",
       "viewRawTranscript": "查看原始转录",
-      "showInFolder": "在访达中显示",
-      "showInFolderWindows": "在资源管理器中显示",
-      "showInFolderLinux": "在文件管理器中显示",
+      "showInFolder": "在资源管理器中显示",
       "retryTranscription": "重新转录",
       "retrySuccess": "转录已更新",
       "retryError": "重新转录失败",
@@ -203,12 +178,6 @@
         "description": "录音中未检测到音频，请重试。"
       }
     },
-    "clipboard": {
-      "pasteFailed": {
-        "title": "剪贴板粘贴失败",
-        "description": "无法从剪贴板粘贴，请尝试手动输入或使用 Cmd+V / Ctrl+V。"
-      }
-    },
     "hotkeyRegistration": {
       "titles": {
         "invalidHotkey": "无效的快捷键",
@@ -224,48 +193,6 @@
       },
       "messages": {
         "nowUsing": "现在使用 {{hotkey}} 进行听写"
-      }
-    },
-    "permissions": {
-      "paths": {
-        "windowsMicrophone": "设置 -> 隐私 -> 麦克风",
-        "linuxSound": "系统声音设置",
-        "defaultSound": "系统设置 -> 声音 -> 输入",
-        "linuxPrivacy": "系统隐私设置",
-        "defaultPrivacy": "系统设置 -> 隐私与安全 -> 麦克风"
-      },
-      "micErrors": {
-        "accessFailed": "麦克风访问失败，请重试。",
-        "noMicrophones": "未检测到麦克风。请在 {{settingsPath}} 中连接或选择麦克风。",
-        "permissionDenied": "权限被拒绝。请打开 {{privacyPath}} 并允许 WhisperY。",
-        "couldNotStart": "无法启动所选麦克风。请在 {{settingsPath}} 中选择输入设备，然后重新测试。",
-        "noActiveInput": "未找到活跃的音频输入。请在 {{settingsPath}} 中选择麦克风。",
-        "unknown": "麦克风访问失败：{{error}}。请选择其他输入设备后重试。",
-        "unknownFallback": "未知错误"
-      },
-      "settingsTitles": {
-        "microphone": "麦克风设置",
-        "sound": "声音设置",
-        "accessibility": "辅助功能设置"
-      },
-      "settingsErrors": {
-        "unableToOpenMicrophone": "无法打开麦克风设置，请手动打开系统设置。",
-        "unableToOpenSound": "无法打开声音设置，请手动打开系统设置。",
-        "unableToOpenAccessibility": "无法打开辅助功能设置，请手动打开系统设置。"
-      },
-      "micUnavailable": "此环境中麦克风 API 不可用，请重启应用。",
-      "titles": {
-        "microphoneUnavailable": "麦克风不可用",
-        "microphonePermissionRequired": "需要麦克风权限"
-      },
-      "warning": {
-        "messages": {
-          "macos": "请检查声音设置以选择输入设备",
-          "windows": "请检查 Windows 设置以选择输入设备",
-          "linux": "请检查系统声音设置以选择输入设备"
-        },
-        "soundLabel": "声音",
-        "privacyLabel": "隐私"
       }
     }
   },
@@ -343,17 +270,12 @@
     "clickToChange": "点击更改",
     "clickToChangeLower": "点击更改",
     "clickToSet": "点击设置快捷键",
-    "fnCaptureHint": "按下一个键进行组合，或松开以使用 Globe",
-    "fnHeldHint": "+ 按键，或松开以使用 Globe",
-    "globe": "Globe",
     "hotkeyLabel": "快捷键",
     "keyHint": "+ 按键",
     "listening": "正在监听...",
     "pressAnyKey": "按任意键或 Ctrl+Shift+K",
-    "pressAnyKeyMac": "按任意键或 ⌘⇧K",
     "recording": "录制中",
-    "tryShortcut": "试试 Ctrl+Shift+K",
-    "tryShortcutMac": "试试 ⌘⇧K"
+    "tryShortcut": "试试 Ctrl+Shift+K"
   },
   "languageSelector": {
     "noLanguagesFound": "未找到匹配的语言",
@@ -375,30 +297,6 @@
     "systemDefault": "系统默认",
     "unknownDevice": "未知设备",
     "using": "当前使用：{{device}}"
-  },
-  "pasteToolsInfo": {
-    "checking": "正在检查系统功能...",
-    "installCommands": {
-      "archLinux": "# Arch Linux",
-      "debianUbuntu": "# Debian / Ubuntu",
-      "debianUbuntuMint": "# Debian / Ubuntu / Mint",
-      "fedoraRhel": "# Fedora / RHEL"
-    },
-    "installPrefix": "如需自动粘贴文本，请安装",
-    "methodReady": "用于自动粘贴文本",
-    "noteXwaylandAlso": "注意：对于 XWayland 应用，xdotool 也适用。",
-    "noteXwaylandOnly": "注意：自动粘贴仅适用于 XWayland 应用。",
-    "optionalEnableTitle": "可选：启用自动粘贴",
-    "readyTitle": "自动粘贴已就绪",
-    "recheck": "重新检查",
-    "recheckChecking": "检查中...",
-    "title": "自动粘贴",
-    "usingMethodPrefix": "使用",
-    "waylandClipboardDescription": "此 Wayland 会话不支持自动粘贴。WhisperY 会将文本复制到剪贴板，你可以使用 Ctrl+V 手动粘贴。",
-    "waylandClipboardTitle": "Wayland 上的剪贴板模式",
-    "windowsReady": "Windows 原生支持自动粘贴，无需额外设置！",
-    "withoutToolPrefix": "如果不安装此工具，WhisperY 会将文本复制到剪贴板，你可以使用 Ctrl+V 手动粘贴。",
-    "xwaylandAppsOnly": "自动粘贴仅适用于 XWayland 应用"
   },
   "settingsModal": {
     "groups": {
@@ -466,12 +364,7 @@
         "activationMode": "激活模式",
         "description": "用于开始和停止语音听写的组合键",
         "resetToDefault": "重置为 {{hotkey}}",
-        "title": "听写快捷键",
-        "linuxPttPermissionTitle": "按住说话需要额外设置",
-        "linuxPttPermissionDescription": "运行此命令并重新登录：sudo usermod -aG input $USER",
-        "linuxPttSetupTitle": "按住说话需要设置",
-        "linuxPttSetupDescription": "您的用户需要访问键盘输入设备的权限。",
-        "linuxPttSetupNote": "运行命令后，请注销并重新登录。"
+        "title": "听写快捷键"
       },
       "microphone": {
         "description": "选择用于听写的输入设备",
@@ -498,67 +391,6 @@
         "description": "控制 WhisperY 启动时的行为",
         "startMinimized": "启动时最小化",
         "startMinimizedDescription": "启动时不显示控制面板窗口"
-      },
-      "waylandPaste": {
-        "title": "Wayland 粘贴设置",
-        "description": "Wayland 下的自动粘贴需要 ydotool。请检查以下各组件的状态。",
-        "allGoodDesc": "自动粘贴已就绪。",
-        "recheck": "重新检查",
-        "copy": "复制",
-        "ydotoolDesc": "Wayland 输入自动化工具",
-        "ydotooldDesc": "ydotool 守护进程（Ubuntu/Pop!_OS 上为独立包）",
-        "uinputDesc": "内核输入设备访问",
-        "uinputRuleFound": "规则已存在但未生效，重启应可解决。",
-        "uinputRuleMissing": "未找到 udev 规则",
-        "inputGroup": "input 用户组",
-        "inputGroupDesc": "用户必须属于 input 组（需重新登录）",
-        "service": "systemd 服务",
-        "serviceDesc": "用于自动启动 ydotoold 的用户服务文件",
-        "daemon": "ydotoold 守护进程",
-        "daemonDesc": "后台服务必须正在运行",
-        "guide": {
-          "open": "指南",
-          "ydotool": {
-            "step1Title": "安装 ydotool",
-            "step1Desc": "使用你的发行版包管理器安装 ydotool。",
-            "step2Title": "验证安装",
-            "step2Desc": "检查 ydotool 是否在你的 PATH 中可用。"
-          },
-          "ydotoold": {
-            "step1Title": "安装 ydotoold",
-            "step1Desc": "在 Ubuntu 和 Pop!_OS 上，ydotoold 是独立的包。在 Fedora 上它包含在 ydotool 中。"
-          },
-          "uinput": {
-            "ruleFoundTitle": "udev 规则已配置",
-            "ruleFoundDesc": "/dev/uinput 的 udev 规则已在系统中，但尚未生效。尝试重新加载：",
-            "rebootTitle": "如果重新加载无效，请重启",
-            "rebootDesc": "在某些发行版上，udev 的更改只有在完全重启后才会生效。重启计算机后回来重新检查。",
-            "step1Title": "创建 udev 规则",
-            "step1Desc": "此规则为 input 组用户授予 /dev/uinput 的访问权限。",
-            "step2Title": "重新加载 udev 规则",
-            "step2Desc": "无需重启即可应用新规则。"
-          },
-          "group": {
-            "step1Title": "将你的用户添加到 input 组",
-            "step2Title": "注销并重新登录",
-            "step2Desc": "组更改仅在新会话后生效。从桌面注销，重新登录，然后重新打开 WhisperY。"
-          },
-          "service": {
-            "step1Title": "创建服务目录",
-            "step2Title": "创建服务文件",
-            "step2Desc": "创建一个用户级 systemd 服务，在登录时自动启动 ydotoold。",
-            "step3Title": "重新加载并启用"
-          },
-          "daemon": {
-            "step1Title": "启动守护进程",
-            "step1Desc": "启动 ydotoold 并设置为每次登录时自动运行。",
-            "step2Title": "验证是否正在运行"
-          },
-          "xclip": {
-            "step1Title": "安装 xclip"
-          }
-        },
-        "xclipDesc": "KDE Wayland 粘贴用的剪贴板工具（xclip 或 xsel）"
       },
       "historyLimit": {
         "title": "历史记录上限",
@@ -591,12 +423,6 @@
     "home": "首页",
     "dictionary": "词典",
     "settings": "设置"
-  },
-  "tccReset": {
-    "title": "重新授予 WhisperY 权限",
-    "description": "抱歉给您带来不便。WhisperY 已迁移到新的 Apple Developer 账户，macOS 清除了您的权限。请重新授予这些权限。",
-    "done": "完成",
-    "remindLater": "稍后提醒我"
   },
   "apiKeyInput": {
     "placeholder": "输入你的 API Key",
@@ -632,10 +458,6 @@
       "stopListening": "停止录音",
       "startListening": "开始录音",
       "hideForNow": "暂时隐藏"
-    },
-    "oauth": {
-      "redirectTitle": "正在跳转到应用...",
-      "closeTab": "您可以关闭此标签页。"
     }
   },
   "commandSearch": {
@@ -664,16 +486,6 @@
     "error": {
       "title": "WhisperY 启动错误",
       "message": "应用启动失败：\n\n{{error}}"
-    },
-    "globeHotkey": {
-      "title": "Globe 快捷键不可用",
-      "message": "WhisperY 无法激活 Globe 键快捷键。",
-      "details": {
-        "unknown": "启动 Globe 监听器时发生未知错误。",
-        "fallback": "Globe 键快捷键将保持禁用状态；现有的键盘快捷键仍可正常使用。",
-        "devHint": "运行 `npm run compile:globe` 并重新构建应用以重新生成监听器。",
-        "reinstallHint": "如果问题仍然存在，请尝试重新安装 WhisperY。"
-      }
     }
   },
   "updates": {

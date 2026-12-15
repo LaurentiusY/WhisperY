@@ -1,29 +1,4 @@
-// KDE/GNOME Wayland: self-relaunch with --ozone-platform=x11 to force XWayland.
-// Chromium picks the display backend before JS runs, so appendSwitch is too late.
-if (
-  process.platform === "linux" &&
-  process.env.XDG_SESSION_TYPE === "wayland" &&
-  !process.argv.includes("--ozone-platform=x11")
-) {
-  const desktop = (process.env.XDG_CURRENT_DESKTOP || "").toLowerCase();
-  if (desktop.includes("kde") || /gnome|ubuntu|unity/.test(desktop)) {
-    const { spawn } = require("child_process");
-    spawn(process.execPath, [...process.argv.slice(1), "--ozone-platform=x11"], {
-      stdio: "inherit",
-      detached: true,
-    }).unref();
-    process.exit(0);
-  }
-}
-
-const {
-  app,
-  globalShortcut,
-  BrowserWindow,
-  dialog,
-  ipcMain,
-  systemPreferences,
-} = require("electron");
+const { app, globalShortcut, dialog, ipcMain } = require("electron");
 const path = require("path");
 const tls = require("tls");
 require("dotenv").config({ path: path.join(__dirname, ".env") });
@@ -46,12 +21,7 @@ const VALID_CHANNELS = new Set(["development", "staging", "production"]);
 const BASE_WINDOWS_APP_ID = "com.laurentiusy.whispery";
 
 function isElectronBinaryExec() {
-  const execPath = (process.execPath || "").toLowerCase();
-  return (
-    execPath.includes("/electron.app/contents/macos/electron") ||
-    execPath.endsWith("/electron") ||
-    execPath.endsWith("\\electron.exe")
-  );
+  return process.execPath.toLowerCase().endsWith("\\electron.exe");
 }
 
 function inferDefaultChannel() {
@@ -94,34 +64,10 @@ require("dotenv").config({
   override: false,
 });
 
-// Fix transparent window flickering on Linux: --enable-transparent-visuals requires
-// the compositor to set up an ARGB visual before any windows are created.
-// --disable-gpu-compositing prevents GPU compositing conflicts with the compositor.
-if (process.platform === "linux") {
-  app.commandLine.appendSwitch("gtk-version", "3");
-  app.commandLine.appendSwitch("enable-transparent-visuals");
-  app.commandLine.appendSwitch("disable-gpu-compositing");
-}
-
-// Wayland: packaged builds use the wrapper script (scripts/afterPack.js) to
-// force --ozone-platform=x11 before Electron starts. appendSwitch below is a
-// best-effort fallback for unpackaged dev mode (may not take effect on E39+).
-if (process.platform === "linux" && process.env.XDG_SESSION_TYPE === "wayland") {
-  app.commandLine.appendSwitch("enable-features", "WaylandWindowDecorations");
-}
-
-// Set desktop filename so Wayland compositors can match windows to the .desktop entry.
-// This allows XDG portals (e.g. PipeWire) to persist permissions across sessions.
-if (process.platform === "linux") {
-  app.setDesktopName("open-whispr.desktop");
-}
-
 // Group all windows under single taskbar entry on Windows
-if (process.platform === "win32") {
-  const windowsAppId =
-    APP_CHANNEL === "production" ? BASE_WINDOWS_APP_ID : `${BASE_WINDOWS_APP_ID}.${APP_CHANNEL}`;
-  app.setAppUserModelId(windowsAppId);
-}
+const windowsAppId =
+  APP_CHANNEL === "production" ? BASE_WINDOWS_APP_ID : `${BASE_WINDOWS_APP_ID}.${APP_CHANNEL}`;
+app.setAppUserModelId(windowsAppId);
 
 const gotSingleInstanceLock = app.requestSingleInstanceLock();
 
@@ -130,11 +76,6 @@ if (!gotSingleInstanceLock) {
 }
 
 const isLiveWindow = (window) => window && !window.isDestroyed();
-
-// Ensure macOS menus use the proper casing for the app name
-if (process.platform === "darwin" && app.getName() !== "WhisperY") {
-  app.setName("WhisperY");
-}
 
 // Add global error handling for uncaught exceptions
 process.on("uncaughtException", (error) => {
@@ -161,11 +102,8 @@ const IPCHandlers = require("./src/helpers/ipcHandlers");
 const UpdateManager = require("./src/helpers/updateManager");
 const { loadUpdater } = require("./src/helpers/updaterLoader");
 
-const GlobeKeyManager = require("./src/helpers/globeKeyManager");
 const WindowsKeyManager = require("./src/helpers/windowsKeyManager");
-const LinuxKeyManager = require("./src/helpers/linuxKeyManager");
 const { i18nMain, changeLanguage } = require("./src/helpers/i18nMain");
-const { ensureYdotool } = require("./src/helpers/ensureYdotool");
 
 // Manager instances - initialized after app.whenReady()
 let debugLogger = null;
@@ -175,38 +113,12 @@ let hotkeyManager = null;
 let databaseManager = null;
 let clipboardManager = null;
 let trayManager = null;
-let globeKeyManager = null;
 let windowsKeyManager = null;
-let linuxKeyManager = null;
 let updateManager = null;
 let isDictationActive = false;
-let globeKeyAlertShown = false;
-
-// Set up PATH for production builds to find system tools
-function setupProductionPath() {
-  if (process.platform === "darwin" && process.env.NODE_ENV !== "development") {
-    const commonPaths = [
-      "/usr/local/bin",
-      "/opt/homebrew/bin",
-      "/usr/bin",
-      "/bin",
-      "/usr/sbin",
-      "/sbin",
-    ];
-
-    const currentPath = process.env.PATH || "";
-    const pathsToAdd = commonPaths.filter((p) => !currentPath.includes(p));
-
-    if (pathsToAdd.length > 0) {
-      process.env.PATH = `${currentPath}:${pathsToAdd.join(":")}`;
-    }
-  }
-}
 
 // Phase 1: Initialize managers + IPC handlers before window content loads
 function initializeCoreManagers() {
-  setupProductionPath();
-
   debugLogger = require("./src/helpers/debugLogger");
   debugLogger.ensureFileLogging();
 
@@ -221,7 +133,6 @@ function initializeCoreManagers() {
   databaseManager = new DatabaseManager();
   clipboardManager = new ClipboardManager();
   windowsKeyManager = new WindowsKeyManager();
-  linuxKeyManager = new LinuxKeyManager();
   updateManager = new UpdateManager({
     updater: loadUpdater(app, debugLogger),
     currentVersion: app.getVersion(),
@@ -243,7 +154,6 @@ function initializeCoreManagers() {
     clipboardManager,
     windowManager,
     windowsKeyManager,
-    linuxKeyManager,
     updateManager,
     getTrayManager: () => trayManager,
   });
@@ -251,44 +161,8 @@ function initializeCoreManagers() {
 
 // Phase 2: Non-critical setup after windows are visible
 function initializeDeferredManagers() {
-  ensureYdotool().catch((err) => {
-    require("./src/helpers/debugLogger").warn(
-      "ydotool setup error",
-      { error: err?.message },
-      "clipboard"
-    );
-  });
-  clipboardManager.preWarmAccessibility();
-  if (process.platform === "win32") clipboardManager.windowsPasteHelper.start();
+  clipboardManager.windowsPasteHelper.start();
   trayManager = new TrayManager();
-  globeKeyManager = new GlobeKeyManager();
-
-  if (process.platform === "darwin") {
-    globeKeyManager.on("error", (error) => {
-      if (globeKeyAlertShown) {
-        return;
-      }
-      globeKeyAlertShown = true;
-
-      const detailLines = [
-        error?.message || i18nMain.t("startup.globeHotkey.details.unknown"),
-        i18nMain.t("startup.globeHotkey.details.fallback"),
-      ];
-
-      if (process.env.NODE_ENV === "development") {
-        detailLines.push(i18nMain.t("startup.globeHotkey.details.devHint"));
-      } else {
-        detailLines.push(i18nMain.t("startup.globeHotkey.details.reinstallHint"));
-      }
-
-      dialog.showMessageBox({
-        type: "warning",
-        title: i18nMain.t("startup.globeHotkey.title"),
-        message: i18nMain.t("startup.globeHotkey.message"),
-        detail: detailLines.join("\n\n"),
-      });
-    });
-  }
 }
 
 // Main application startup
@@ -328,10 +202,6 @@ async function startApp() {
     environmentManager.savePanelStartPosition(position);
   });
 
-  if (process.platform === "darwin") {
-    app.setActivationPolicy("regular");
-  }
-
   // In development, wait for Vite dev server to be ready
   if (process.env.NODE_ENV === "development") {
     await new Promise((resolve) => setTimeout(resolve, 500));
@@ -341,10 +211,7 @@ async function startApp() {
   const startMinimized = environmentManager.getStartMinimized();
   if (debugLogger) debugLogger.info("Start minimized", { enabled: startMinimized });
   if (!startMinimized) {
-    await Promise.all([
-      windowManager.createMainWindow(),
-      windowManager.createControlPanelWindow(),
-    ]);
+    await Promise.all([windowManager.createMainWindow(), windowManager.createControlPanelWindow()]);
   } else {
     await windowManager.createMainWindow();
   }
@@ -353,372 +220,83 @@ async function startApp() {
   initializeDeferredManagers();
   updateManager.start();
 
-  if (process.platform === "win32") {
-    const nircmdStatus = clipboardManager.getNircmdStatus();
-    debugLogger.debug("Windows paste tool status", nircmdStatus);
-  }
-
   trayManager.setWindows(windowManager.mainWindow, windowManager.controlPanelWindow);
   trayManager.setWindowManager(windowManager);
   trayManager.setCreateControlPanelCallback(() => windowManager.createControlPanelWindow());
   await trayManager.createTray();
 
-  if (process.platform === "darwin") {
-    const { isGlobeLikeHotkey } = require("./src/helpers/hotkeyManager");
-    let globeKeyDownTime = 0;
-    let globeKeyIsRecording = false;
-    let globeLastStopTime = 0;
-    const MIN_HOLD_DURATION_MS = 150;
-    const POST_STOP_COOLDOWN_MS = 300;
+  debugLogger.debug("[Push-to-Talk] Windows Push-to-Talk setup starting");
 
-    globeKeyManager.on("globe-down", async () => {
-      const currentHotkey = hotkeyManager.getCurrentHotkey && hotkeyManager.getCurrentHotkey();
-      const mainWindowLive = isLiveWindow(windowManager.mainWindow);
-      debugLogger?.debug("[Globe] globe-down received", {
-        currentHotkey,
-        mainWindowLive,
-        activationMode: mainWindowLive ? windowManager.getActivationMode() : "n/a",
-      });
+  const { needsNativeListener } = require("./src/helpers/hotkeyManager");
 
-      // Forward to control panel for hotkey capture
-      if (isLiveWindow(windowManager.controlPanelWindow)) {
-        windowManager.controlPanelWindow.webContents.send("globe-key-pressed");
-      }
+  windowsKeyManager.on("key-down", (_key) => {
+    if (!isLiveWindow(windowManager.mainWindow)) return;
 
-      // Handle dictation if Globe/Fn is the current hotkey
-      if (isGlobeLikeHotkey(currentHotkey)) {
-        if (mainWindowLive) {
-          // Capture target app PID BEFORE showing the overlay
-          const activationMode = windowManager.getActivationMode();
-          if (activationMode === "push") {
-            const now = Date.now();
-            if (now - globeLastStopTime < POST_STOP_COOLDOWN_MS) {
-              debugLogger?.debug("[Globe] Ignored — cooldown active");
-              return;
-            }
-            windowManager.showDictationPanel();
-            const pressTime = now;
-            globeKeyDownTime = pressTime;
-            globeKeyIsRecording = false;
-            setTimeout(async () => {
-              if (globeKeyDownTime === pressTime && !globeKeyIsRecording) {
-                globeKeyIsRecording = true;
-                debugLogger?.debug("[Globe] Starting dictation (push hold)");
-                windowManager.sendStartDictation();
-              }
-            }, MIN_HOLD_DURATION_MS);
-          } else {
-            windowManager.sendToggleDictation();
-          }
-        } else {
-          debugLogger?.debug("[Globe] Ignored — mainWindow not live");
-        }
-      }
+    const activationMode = windowManager.getActivationMode();
+    if (activationMode === "push") {
+      windowManager.startWindowsPushToTalk();
+    } else if (activationMode === "tap") {
+      windowManager.sendToggleDictation();
+    }
+  });
 
-      if (!isGlobeLikeHotkey(currentHotkey)) {
-        debugLogger?.debug("[Globe] Ignored — hotkey is not GLOBE", { currentHotkey });
-      }
-    });
-
-    globeKeyManager.on("globe-up", async () => {
-      debugLogger?.debug("[Globe] globe-up received", { wasRecording: globeKeyIsRecording });
-
-      // Forward to control panel for hotkey capture (Fn key released)
-      if (isLiveWindow(windowManager.controlPanelWindow)) {
-        windowManager.controlPanelWindow.webContents.send("globe-key-released");
-      }
-
-      if (hotkeyManager.getCurrentHotkey && isGlobeLikeHotkey(hotkeyManager.getCurrentHotkey())) {
-        const activationMode = windowManager.getActivationMode();
-        if (activationMode === "push") {
-          globeKeyDownTime = 0;
-          globeLastStopTime = Date.now();
-          if (globeKeyIsRecording) {
-            globeKeyIsRecording = false;
-            debugLogger?.debug("[Globe] Stopping dictation (push release)");
-            windowManager.sendStopDictation();
-          }
-        }
-      }
-
-      // Fn release also stops compound push-to-talk for Fn+F-key hotkeys
-      windowManager.handleMacPushModifierUp("fn");
-    });
-
-    globeKeyManager.on("modifier-up", (modifier) => {
-      if (windowManager?.handleMacPushModifierUp) {
-        windowManager.handleMacPushModifierUp(modifier);
-      }
-    });
-
-    // Right-side single modifier handling (e.g., RightOption as hotkey)
-    let rightModDownTime = 0;
-    let rightModIsRecording = false;
-    let rightModLastStopTime = 0;
-
-    globeKeyManager.on("right-modifier-down", async (modifier) => {
-      const currentHotkey = hotkeyManager.getCurrentHotkey && hotkeyManager.getCurrentHotkey();
-
-      if (currentHotkey !== modifier) return;
-      if (!isLiveWindow(windowManager.mainWindow)) return;
-
+  windowsKeyManager.on("key-up", () => {
+    if (windowManager.winPushState?.active) {
+      windowManager.handleWindowsPushKeyUp();
+    } else if (isLiveWindow(windowManager.mainWindow)) {
       const activationMode = windowManager.getActivationMode();
       if (activationMode === "push") {
-        const now = Date.now();
-        if (now - rightModLastStopTime < POST_STOP_COOLDOWN_MS) return;
-        windowManager.showDictationPanel();
-        const pressTime = now;
-        rightModDownTime = pressTime;
-        rightModIsRecording = false;
-        setTimeout(() => {
-          if (rightModDownTime === pressTime && !rightModIsRecording) {
-            rightModIsRecording = true;
-            windowManager.sendStartDictation();
-          }
-        }, MIN_HOLD_DURATION_MS);
-      } else {
-        windowManager.sendToggleDictation();
-      }
-    });
-
-    globeKeyManager.on("right-modifier-up", async (modifier) => {
-      const currentHotkey = hotkeyManager.getCurrentHotkey && hotkeyManager.getCurrentHotkey();
-
-      if (currentHotkey === modifier) {
-        if (!isLiveWindow(windowManager.mainWindow)) return;
-
-        const activationMode = windowManager.getActivationMode();
-        if (activationMode === "push") {
-          rightModDownTime = 0;
-          rightModLastStopTime = Date.now();
-          if (rightModIsRecording) {
-            rightModIsRecording = false;
-            windowManager.sendStopDictation();
-          } else {
-            windowManager.hideDictationPanel();
-          }
-        }
-      }
-
-      const rightModToBase = {
-        RightCommand: "command",
-        RightOption: "option",
-        RightControl: "control",
-        RightShift: "shift",
-      };
-      const baseMod = rightModToBase[modifier];
-      if (baseMod && windowManager?.handleMacPushModifierUp) {
-        windowManager.handleMacPushModifierUp(baseMod);
-      }
-    });
-
-    globeKeyManager.start();
-
-    // After starting globe-listener, check if accessibility is granted.
-    // If not, notify the control panel so it can prompt the user.
-    const checkAndNotifyAccessibility = () => {
-      if (!systemPreferences.isTrustedAccessibilityClient(false)) {
-        debugLogger.info("[Accessibility] macOS accessibility not trusted — notifying renderers");
-        if (isLiveWindow(windowManager.controlPanelWindow)) {
-          windowManager.controlPanelWindow.webContents.send("accessibility-missing");
-        }
-      }
-    };
-
-    // Check shortly after startup (give windows time to load)
-    setTimeout(checkAndNotifyAccessibility, 3000);
-
-    // Reset native key state when hotkey changes
-    ipcMain.on("hotkey-changed", (_event, _newHotkey) => {
-      globeKeyDownTime = 0;
-      globeKeyIsRecording = false;
-      globeLastStopTime = 0;
-      rightModDownTime = 0;
-      rightModIsRecording = false;
-      rightModLastStopTime = 0;
-    });
-  }
-
-  if (process.platform === "win32") {
-    debugLogger.debug("[Push-to-Talk] Windows Push-to-Talk setup starting");
-
-    const {
-      isGlobeLikeHotkey: isGlobeLike,
-      isModifierOnlyHotkey,
-    } = require("./src/helpers/hotkeyManager");
-    const isValidHotkey = (hotkey) => hotkey && !isGlobeLike(hotkey);
-
-    const isRightSideMod = (hotkey) =>
-      /^Right(Control|Ctrl|Alt|Option|Shift|Super|Win|Meta|Command|Cmd)$/i.test(hotkey);
-
-    const needsNativeListener = (hotkey, mode) => {
-      if (!isValidHotkey(hotkey)) return false;
-      if (mode === "push") return true;
-      return isRightSideMod(hotkey) || isModifierOnlyHotkey(hotkey);
-    };
-
-    windowsKeyManager.on("key-down", (_key) => {
-      if (!isLiveWindow(windowManager.mainWindow)) return;
-
-      const activationMode = windowManager.getActivationMode();
-      if (activationMode === "push") {
-        windowManager.startWindowsPushToTalk();
-      } else if (activationMode === "tap") {
-        windowManager.sendToggleDictation();
-      }
-    });
-
-    windowsKeyManager.on("key-up", () => {
-      if (windowManager.winPushState?.active) {
         windowManager.handleWindowsPushKeyUp();
-      } else if (isLiveWindow(windowManager.mainWindow)) {
-        const activationMode = windowManager.getActivationMode();
-        if (activationMode === "push") {
-          windowManager.handleWindowsPushKeyUp();
-        }
       }
-    });
+    }
+  });
 
-    windowsKeyManager.on("error", (error) => {
-      debugLogger.warn("[Push-to-Talk] Windows key listener error", { error: error.message });
-    });
+  windowsKeyManager.on("error", (error) => {
+    debugLogger.warn("[Push-to-Talk] Windows key listener error", { error: error.message });
+  });
 
-    windowsKeyManager.on("unavailable", () => {
-      debugLogger.debug(
-        "[Push-to-Talk] Windows key listener not available - falling back to toggle mode"
-      );
-    });
+  windowsKeyManager.on("unavailable", () => {
+    debugLogger.debug(
+      "[Push-to-Talk] Windows key listener not available - falling back to toggle mode"
+    );
+  });
 
-    windowsKeyManager.on("ready", () => {
-      debugLogger.debug("[Push-to-Talk] WindowsKeyManager is ready and listening");
-    });
+  windowsKeyManager.on("ready", () => {
+    debugLogger.debug("[Push-to-Talk] WindowsKeyManager is ready and listening");
+  });
 
-    const startWindowsKeyListener = () => {
-      if (!isLiveWindow(windowManager.mainWindow)) return;
-      const activationMode = windowManager.getActivationMode();
-      const currentHotkey = hotkeyManager.getCurrentHotkey();
+  const startWindowsKeyListener = () => {
+    if (!isLiveWindow(windowManager.mainWindow)) return;
+    const activationMode = windowManager.getActivationMode();
+    const currentHotkey = hotkeyManager.getCurrentHotkey();
 
-      if (needsNativeListener(currentHotkey, activationMode)) {
-        windowsKeyManager.start(currentHotkey);
-      }
-    };
+    if (needsNativeListener(currentHotkey, activationMode)) {
+      windowsKeyManager.start(currentHotkey);
+    }
+  };
 
-    const STARTUP_DELAY_MS = 3000;
-    setTimeout(startWindowsKeyListener, STARTUP_DELAY_MS);
+  const STARTUP_DELAY_MS = 3000;
+  setTimeout(startWindowsKeyListener, STARTUP_DELAY_MS);
 
-    ipcMain.on("activation-mode-changed", (_event, mode) => {
-      windowManager.resetWindowsPushState();
-      const currentHotkey = hotkeyManager.getCurrentHotkey();
-      if (needsNativeListener(currentHotkey, mode)) {
-        windowsKeyManager.start(currentHotkey);
-      } else {
-        windowsKeyManager.stop();
-      }
-    });
-
-    ipcMain.on("hotkey-changed", (_event, hotkey) => {
-      if (!isLiveWindow(windowManager.mainWindow)) return;
-      windowManager.resetWindowsPushState();
-      const activationMode = windowManager.getActivationMode();
+  ipcMain.on("activation-mode-changed", (_event, mode) => {
+    windowManager.resetWindowsPushState();
+    const currentHotkey = hotkeyManager.getCurrentHotkey();
+    if (needsNativeListener(currentHotkey, mode)) {
+      windowsKeyManager.start(currentHotkey);
+    } else {
       windowsKeyManager.stop();
-      if (needsNativeListener(hotkey, activationMode)) {
-        windowsKeyManager.start(hotkey);
-      }
-    });
-  }
+    }
+  });
 
-  if (process.platform === "linux") {
-    debugLogger.debug("[Push-to-Talk] Linux Push-to-Talk setup starting");
-
-    const {
-      isGlobeLikeHotkey: isGlobeLike,
-      isModifierOnlyHotkey,
-    } = require("./src/helpers/hotkeyManager");
-    const isValidHotkey = (hotkey) => hotkey && !isGlobeLike(hotkey);
-
-    const isRightSideMod = (hotkey) =>
-      /^Right(Control|Ctrl|Alt|Option|Shift|Super|Win|Meta|Command|Cmd)$/i.test(hotkey);
-
-    const needsNativeListener = (hotkey, mode) => {
-      if (!isValidHotkey(hotkey)) return false;
-      if (mode === "push") return true;
-      return isRightSideMod(hotkey) || isModifierOnlyHotkey(hotkey);
-    };
-
-    linuxKeyManager.on("key-down", (_key) => {
-      if (!isLiveWindow(windowManager.mainWindow)) return;
-
-      const activationMode = windowManager.getActivationMode();
-      if (activationMode === "push") {
-        windowManager.startWindowsPushToTalk();
-      } else if (activationMode === "tap") {
-        windowManager.sendToggleDictation();
-      }
-    });
-
-    linuxKeyManager.on("key-up", () => {
-      if (!isLiveWindow(windowManager.mainWindow)) return;
-
-      const activationMode = windowManager.getActivationMode();
-      if (activationMode === "push") {
-        windowManager.handleWindowsPushKeyUp();
-      }
-    });
-
-    linuxKeyManager.on("permission-denied", () => {
-      debugLogger.warn("[Push-to-Talk] Linux key listener has no permission to access input devices");
-      if (isLiveWindow(windowManager.mainWindow)) {
-        windowManager.mainWindow.webContents.send("linux-ptt-permission-denied");
-      }
-    });
-
-    linuxKeyManager.on("error", (error) => {
-      debugLogger.warn("[Push-to-Talk] Linux key listener error", { error: error.message });
-    });
-
-    linuxKeyManager.on("unavailable", () => {
-      debugLogger.debug(
-        "[Push-to-Talk] Linux key listener not available - falling back to toggle mode"
-      );
-    });
-
-    linuxKeyManager.on("ready", () => {
-      debugLogger.debug("[Push-to-Talk] LinuxKeyManager is ready and listening");
-    });
-
-    const startLinuxKeyListener = () => {
-      if (!isLiveWindow(windowManager.mainWindow)) return;
-      const activationMode = windowManager.getActivationMode();
-      const currentHotkey = hotkeyManager.getCurrentHotkey();
-
-      if (needsNativeListener(currentHotkey, activationMode)) {
-        linuxKeyManager.start(currentHotkey);
-      }
-    };
-
-    const STARTUP_DELAY_MS = 3000;
-    setTimeout(startLinuxKeyListener, STARTUP_DELAY_MS);
-
-    ipcMain.on("activation-mode-changed", (_event, mode) => {
-      windowManager.resetWindowsPushState();
-      const currentHotkey = hotkeyManager.getCurrentHotkey();
-      if (needsNativeListener(currentHotkey, mode)) {
-        linuxKeyManager.start(currentHotkey);
-      } else {
-        linuxKeyManager.stop();
-      }
-    });
-
-    ipcMain.on("hotkey-changed", (_event, hotkey) => {
-      if (!isLiveWindow(windowManager.mainWindow)) return;
-      windowManager.resetWindowsPushState();
-      const activationMode = windowManager.getActivationMode();
-      linuxKeyManager.stop();
-      if (needsNativeListener(hotkey, activationMode)) {
-        linuxKeyManager.start(hotkey);
-      }
-    });
-  }
+  ipcMain.on("hotkey-changed", (_event, hotkey) => {
+    if (!isLiveWindow(windowManager.mainWindow)) return;
+    windowManager.resetWindowsPushState();
+    const activationMode = windowManager.getActivationMode();
+    windowsKeyManager.stop();
+    if (needsNativeListener(hotkey, activationMode)) {
+      windowsKeyManager.start(hotkey);
+    }
+  });
 }
 
 // App event handlers
@@ -751,32 +329,17 @@ if (gotSingleInstanceLock) {
 
   app
     .whenReady()
-    .then(() => {
-      // On Linux, --enable-transparent-visuals requires a short delay before creating
-      // windows to allow the compositor to set up the ARGB visual correctly.
-      // Without this delay, transparent windows flicker on both X11 and Wayland.
-      const delay = process.platform === "linux" ? 300 : 0;
-      return new Promise((resolve) => setTimeout(resolve, delay));
-    })
-    .then(() => {
-      startApp().catch((error) => {
-        console.error("Failed to start app:", error);
-        dialog.showErrorBox(
-          i18nMain.t("startup.error.title"),
-          i18nMain.t("startup.error.message", { error: error.message })
-        );
-        app.exit(1);
-      });
+    .then(startApp)
+    .catch((error) => {
+      console.error("Failed to start app:", error);
+      dialog.showErrorBox(
+        i18nMain.t("startup.error.title"),
+        i18nMain.t("startup.error.message", { error: error.message })
+      );
+      app.exit(1);
     });
 
-  app.on("window-all-closed", () => {
-    // Don't quit on macOS when all windows are closed
-    // The app should stay in the dock/menu bar
-    if (process.platform !== "darwin") {
-      app.quit();
-    }
-    // On macOS, keep the app running even without windows
-  });
+  app.on("window-all-closed", () => app.quit());
 
   app.on("browser-window-focus", (event, window) => {
     // Only apply always-on-top to the dictation window, not the control panel
@@ -791,52 +354,15 @@ if (gotSingleInstanceLock) {
     // It should behave like a normal window
   });
 
-  app.on("activate", () => {
-    // On macOS, re-create windows when dock icon is clicked
-    if (BrowserWindow.getAllWindows().length === 0) {
-      if (windowManager) {
-        windowManager.createMainWindow();
-        windowManager.createControlPanelWindow();
-      }
-    } else {
-      // Show control panel when dock icon is clicked (most common user action)
-      if (windowManager && isLiveWindow(windowManager.controlPanelWindow)) {
-        // Ensure dock icon is visible when control panel opens
-        if (process.platform === "darwin" && app.dock) {
-          app.dock.show();
-        }
-        if (windowManager.controlPanelWindow.isMinimized()) {
-          windowManager.controlPanelWindow.restore();
-        }
-        windowManager.controlPanelWindow.show();
-        windowManager.controlPanelWindow.focus();
-      } else if (windowManager) {
-        // If control panel doesn't exist, create it
-        windowManager.createControlPanelWindow();
-      }
-
-      // Ensure dictation panel maintains its always-on-top status
-      if (windowManager && isLiveWindow(windowManager.mainWindow)) {
-        windowManager.enforceMainWindowOnTop();
-      }
-    }
-  });
-
   app.on("will-quit", () => {
     if (hotkeyManager) {
       hotkeyManager.unregisterAll();
     } else {
       globalShortcut.unregisterAll();
     }
-    if (globeKeyManager) {
-      globeKeyManager.stop();
-    }
     if (windowsKeyManager) {
       windowsKeyManager.stop();
     }
     clipboardManager?.windowsPasteHelper.stop();
-    if (linuxKeyManager) {
-      linuxKeyManager.stop();
-    }
   });
 }
