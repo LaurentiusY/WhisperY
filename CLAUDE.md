@@ -24,14 +24,14 @@ There are two windows. Both load the same React bundle, and `src/AppRouter.jsx` 
 - **Dictation overlay** (`src/App.jsx`): small, transparent, always on top. It records and transcribes.
 - **Control panel** (`?panel=true`, `src/components/ControlPanel.tsx`): history, dictionary, search, settings and onboarding. It is not created when "start minimized" is on, so never rely on it being there.
 
-The main process (`main.js`, `src/helpers/*.js`, CommonJS) owns the windows, hotkeys, clipboard, database and files. The renderer reaches it only through `window.electronAPI`, defined in `preload.js` and typed in `src/types/electron.ts`.
+The main process (`main.js`, `src/helpers/`, CommonJS) owns the windows, hotkeys, clipboard, database and files. The renderer reaches it only through `window.electronAPI`, defined in `preload.js` and typed in `src/types/electron.ts`.
 
 ### Dictation flow
 
 1. `hotkeyManager.js` or `windowsKeyManager.js` detects the hotkey, and `windowManager.js` sends `toggle-dictation`, `start-dictation` or `stop-dictation` to the overlay.
-2. `src/hooks/useAudioRecording.js` drives `src/helpers/audioManager.js`, which records WebM with `MediaRecorder`. **`audioManager.js` runs in the renderer**, despite being in `helpers/`. So do `localSpeechGate.js`, `speechGateMonitor.js` and `transcriptionDeadline.js`.
+2. `src/hooks/useAudioRecording.js` drives `src/helpers/audioManager.js`, which records WebM with `MediaRecorder`. **`audioManager.js` runs in the renderer**, despite being in `helpers/`. So do `transcriptionClient.js` (sends), `transcriptionSaver.js` (saves), `localSpeechGate.js`, `speechGateMonitor.js` and `transcriptionDeadline.js`.
 3. `localSpeechGate.js` skips recordings that are silent.
-4. The audio is sent straight from the renderer with `fetch` to `<base>/audio/transcriptions`. `src/utils/transcriptionRequest.ts` builds the body: language and dictionary go in as `language` and `prompt`, for `gpt-transcribe` as `languages[]` and `keywords[]`. The dictionary is cut at 900 characters. The model name is the user's and must be sent unchanged. Packaged pages send it with `credentials: "include"`, because Chromium would not use the connection that was opened during the recording otherwise.
+4. `transcriptionClient.js` sends the audio straight from the renderer with `fetch` to `<base>/audio/transcriptions`. `src/utils/transcriptionRequest.ts` builds the body: language and dictionary go in as `language` and `prompt`, for `gpt-transcribe` as `languages[]` and `keywords[]`. The dictionary is cut at 900 characters. The model name is the user's and must be sent unchanged. Packaged pages send it with `credentials: "include"`, because Chromium would not use the connection that was opened during the recording otherwise.
 5. The text is pasted by `clipboard.js` in the main process. It uses `windows-paste-helper.exe`, which runs as long as the app (`windowsPasteHelper.js`). PowerShell is tried only if no key was pressed, so that nothing is pasted twice. The same program keeps the Windows audio engine ready. Without that, a recording after a few seconds without sound would start half a second late.
 6. Text and audio are saved, and the history is pruned to `historyDisplayLimit` (default 10). Failed runs are saved too, so that they can be retried.
 
@@ -52,13 +52,14 @@ The default is `Control+Super`. Tap mode with a normal combination uses Electron
 | Path | Content |
 |------|---------|
 | `main.js` | Startup, channels (development, staging, production), Windows key handling |
-| `src/helpers/ipcHandlers.js` | Almost all IPC handlers. A few are in `main.js` |
+| `src/helpers/ipc/` | Almost all IPC handlers, by subject. `ipcHandlers.js` registers them. A few are in `main.js` |
+| `src/helpers/hotkeyFormat.js` | What a hotkey needs: Electron's `globalShortcut` or the native listener |
 | `src/helpers/database.js` | SQLite through `node:sqlite`: `transcriptions` and `custom_dictionary` |
 | `src/helpers/audioStorage.js` | Recordings as files. Deleted after 30 days |
 | `src/helpers/environment.js` | Reads and writes the `.env` in userData |
 | `src/stores/settingsStore.ts` | All settings (Zustand, saved to localStorage) |
 | `src/stores/transcriptionStore.ts` | History list in the renderer |
-| `src/components/SettingsPage.tsx` | All settings sections |
+| `src/components/settings/` | One file per settings section. `SettingsPage.tsx` picks the section |
 | `src/components/TranscriptionModelPicker.tsx` | Providers and models |
 | `src/locales/<lang>/translation.json` | UI texts in 10 languages |
 | `resources/*.c` | Native helpers, built by `scripts/build-*.js` into `resources/bin/` |
