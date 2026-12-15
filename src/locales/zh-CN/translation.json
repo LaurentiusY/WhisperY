@@ -362,7 +362,11 @@
       "errorTitles": {
         "sessionExpired": "会话已过期",
         "offline": "你已离线",
-        "dailyLimitReached": "已达到每日上限"
+        "dailyLimitReached": "已达到每日上限",
+        "timeout": "转写超时"
+      },
+      "errorDescriptions": {
+        "timeout": "转写服务未及时响应，你可以在历史记录中重试。"
       },
       "fallback": {
         "title": "回退模式",

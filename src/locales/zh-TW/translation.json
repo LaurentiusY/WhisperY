@@ -362,7 +362,11 @@
       "errorTitles": {
         "sessionExpired": "工作階段已過期",
         "offline": "你目前離線",
-        "dailyLimitReached": "已達每日上限"
+        "dailyLimitReached": "已達每日上限",
+        "timeout": "轉錄逾時"
+      },
+      "errorDescriptions": {
+        "timeout": "轉錄服務未及時回應，你可以在歷史記錄中重試。"
       },
       "fallback": {
         "title": "備援模式",

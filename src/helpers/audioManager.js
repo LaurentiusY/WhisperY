@@ -5,6 +5,7 @@ import { isSecureEndpoint } from "../utils/urlUtils";
 import { getBaseLanguageCode } from "../utils/languageSupport";
 import { getLocalSpeechGateDecision } from "./localSpeechGate";
 import { startSpeechGateMonitor } from "./speechGateMonitor";
+import { startTranscriptionDeadline } from "./transcriptionDeadline";
 import { getSettings } from "../stores/settingsStore";
 
 const PLACEHOLDER_KEYS = {
@@ -45,6 +46,7 @@ class AudioManager {
     this.lastAudioMetadata = null;
     this._localSpeechGateState = null;
     this._speechGateMonitor = null;
+    this._activeTranscription = null;
   }
 
   getCustomDictionaryPrompt() {
@@ -186,6 +188,8 @@ class AudioManager {
 
       this.mediaRecorder.onstop = async () => {
         this._stopSpeechGateMonitor();
+        // All audio is captured by now; release the mic instead of holding it while transcribing
+        micStream.getTracks().forEach((track) => track.stop());
 
         this.isRecording = false;
         this.isProcessing = true;
@@ -209,8 +213,6 @@ class AudioManager {
           : null;
         this.recordingStartTime = null;
         await this.processAudio(audioBlob, { durationSeconds });
-
-        micStream.getTracks().forEach((track) => track.stop());
       };
 
       this.mediaRecorder.start();
@@ -285,6 +287,9 @@ class AudioManager {
 
   cancelProcessing() {
     if (this.isProcessing) {
+      this._activeTranscription?.abort();
+      this._activeTranscription = null;
+      this.lastAudioBlob = null;
       this.isProcessing = false;
       this.onStateChange?.({ isRecording: false, isProcessing: false });
       return true;
@@ -316,12 +321,18 @@ class AudioManager {
       return;
     }
 
-    try {
-      let result;
-      const activeModel = this.getTranscriptionModel();
-      result = await this.processWithOpenAIAPI(audioBlob, metadata);
+    // Each run has its own controller, so a cancelled run can never be mistaken for a newer one
+    const transcription = new AbortController();
+    this._activeTranscription = transcription;
 
-      if (!this.isProcessing) {
+    try {
+      const activeModel = this.getTranscriptionModel();
+      const result = await this.processWithOpenAIAPI(audioBlob, {
+        ...metadata,
+        signal: transcription.signal,
+      });
+
+      if (transcription.signal.aborted) {
         return;
       }
 
@@ -354,6 +365,11 @@ class AudioManager {
     } catch (error) {
       const errorAtMs = Math.round(performance.now() - pipelineStart);
 
+      if (transcription.signal.aborted) {
+        logger.info("Transcription cancelled", { errorAtMs }, "performance");
+        return;
+      }
+
       logger.error(
         "Pipeline failed",
         {
@@ -376,7 +392,8 @@ class AudioManager {
         }
       }
     } finally {
-      if (this.isProcessing) {
+      if (this._activeTranscription === transcription) {
+        this._activeTranscription = null;
         this.isProcessing = false;
         this.onStateChange?.({ isRecording: false, isProcessing: false });
       }
@@ -625,9 +642,10 @@ class AudioManager {
     const timings = {};
     const apiSettings = getSettings();
     const language = getBaseLanguageCode(apiSettings.preferredLanguage);
+    const durationSeconds = metadata.durationSeconds ?? null;
+    const deadline = startTranscriptionDeadline({ durationSeconds, signal: metadata.signal });
 
     try {
-      const durationSeconds = metadata.durationSeconds ?? null;
       const model = this.getTranscriptionModel();
       const provider = apiSettings.cloudTranscriptionProvider || "openai";
 
@@ -754,6 +772,7 @@ class AudioManager {
         method: "POST",
         headers,
         body: formData,
+        signal: deadline.signal,
       });
 
       const responseContentType = response.headers.get("content-type") || "";
@@ -884,7 +903,10 @@ class AudioManager {
         );
       }
     } catch (error) {
-      throw error;
+      // Surface the cancel/timeout reason rather than the browser's generic AbortError
+      throw deadline.signal.aborted ? deadline.signal.reason : error;
+    } finally {
+      deadline.clear();
     }
   }
 
@@ -1146,6 +1168,8 @@ class AudioManager {
   }
 
   cleanup() {
+    this._activeTranscription?.abort();
+    this._activeTranscription = null;
     this.lastAudioBlob = null;
     this.lastAudioMetadata = null;
     if (this.mediaRecorder?.state === "recording") {

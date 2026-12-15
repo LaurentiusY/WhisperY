@@ -362,7 +362,11 @@
       "errorTitles": {
         "sessionExpired": "セッション期限切れ",
         "offline": "オフラインです",
-        "dailyLimitReached": "1 日の上限に達しました"
+        "dailyLimitReached": "1 日の上限に達しました",
+        "timeout": "文字起こしがタイムアウトしました"
+      },
+      "errorDescriptions": {
+        "timeout": "文字起こしサービスから時間内に応答がありませんでした。履歴から再試行できます。"
       },
       "fallback": {
         "title": "フォールバックモード",

@@ -362,7 +362,11 @@
       "errorTitles": {
         "sessionExpired": "Session Expired",
         "offline": "You're Offline",
-        "dailyLimitReached": "Daily Limit Reached"
+        "dailyLimitReached": "Daily Limit Reached",
+        "timeout": "Transcription Timed Out"
+      },
+      "errorDescriptions": {
+        "timeout": "The transcription service didn't respond in time. You can retry from your history."
       },
       "fallback": {
         "title": "Fallback Mode",

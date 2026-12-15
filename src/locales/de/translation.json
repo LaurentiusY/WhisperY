@@ -362,7 +362,11 @@
       "errorTitles": {
         "sessionExpired": "Sitzung abgelaufen",
         "offline": "Sie sind offline",
-        "dailyLimitReached": "Tägliches Limit erreicht"
+        "dailyLimitReached": "Tägliches Limit erreicht",
+        "timeout": "Zeitüberschreitung bei der Transkription"
+      },
+      "errorDescriptions": {
+        "timeout": "Der Transkriptionsdienst hat nicht rechtzeitig geantwortet. Du kannst es im Verlauf erneut versuchen."
       },
       "fallback": {
         "title": "Fallback-Modus",

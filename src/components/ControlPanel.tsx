@@ -281,7 +281,12 @@ export default function ControlPanel() {
       } catch (error) {
         toast({
           title: t("controlPanel.history.retryError"),
-          description: error instanceof Error ? error.message : String(error),
+          description:
+            (error as { code?: string })?.code === "TIMEOUT"
+              ? t("hooks.audioRecording.errorTitles.timeout")
+              : error instanceof Error
+                ? error.message
+                : String(error),
           variant: "destructive",
         });
       } finally {

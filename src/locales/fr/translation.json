@@ -362,7 +362,11 @@
       "errorTitles": {
         "sessionExpired": "Session expirée",
         "offline": "Vous êtes hors ligne",
-        "dailyLimitReached": "Limite quotidienne atteinte"
+        "dailyLimitReached": "Limite quotidienne atteinte",
+        "timeout": "Délai de transcription dépassé"
+      },
+      "errorDescriptions": {
+        "timeout": "Le service de transcription n'a pas répondu à temps. Vous pouvez réessayer depuis l'historique."
       },
       "fallback": {
         "title": "Mode de secours",

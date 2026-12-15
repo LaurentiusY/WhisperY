@@ -356,7 +356,11 @@
       "errorTitles": {
         "sessionExpired": "Sessão expirada",
         "offline": "Sem conexão",
-        "dailyLimitReached": "Limite diário atingido"
+        "dailyLimitReached": "Limite diário atingido",
+        "timeout": "Tempo de transcrição esgotado"
+      },
+      "errorDescriptions": {
+        "timeout": "O serviço de transcrição não respondeu a tempo. Você pode tentar novamente pelo histórico."
       },
       "fallback": {
         "title": "Modo de fallback",

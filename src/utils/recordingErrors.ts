@@ -1,14 +1,28 @@
 import { TFunction } from "i18next";
 
+const TITLE_KEYS: Record<string, string> = {
+  AUTH_EXPIRED: "hooks.audioRecording.errorTitles.sessionExpired",
+  OFFLINE: "hooks.audioRecording.errorTitles.offline",
+  LIMIT_REACHED: "hooks.audioRecording.errorTitles.dailyLimitReached",
+  TIMEOUT: "hooks.audioRecording.errorTitles.timeout",
+};
+
+const DESCRIPTION_KEYS: Record<string, string> = {
+  TIMEOUT: "hooks.audioRecording.errorDescriptions.timeout",
+};
+
 export function getRecordingErrorTitle(
   error: { code?: string; title: string },
   t: TFunction
 ): string {
-  return error.code === "AUTH_EXPIRED"
-    ? t("hooks.audioRecording.errorTitles.sessionExpired")
-    : error.code === "OFFLINE"
-      ? t("hooks.audioRecording.errorTitles.offline")
-      : error.code === "LIMIT_REACHED"
-        ? t("hooks.audioRecording.errorTitles.dailyLimitReached")
-        : error.title;
+  const key = TITLE_KEYS[error.code ?? ""];
+  return key ? t(key) : error.title;
+}
+
+export function getRecordingErrorDescription(
+  error: { code?: string; description?: string },
+  t: TFunction
+): string | undefined {
+  const key = DESCRIPTION_KEYS[error.code ?? ""];
+  return key ? t(key) : error.description;
 }

@@ -4,7 +4,7 @@ import AudioManager from "../helpers/audioManager";
 import logger from "../utils/logger";
 import { playStartCue, playStopCue } from "../utils/dictationCues";
 import { getSettings } from "../stores/settingsStore";
-import { getRecordingErrorTitle } from "../utils/recordingErrors";
+import { getRecordingErrorDescription, getRecordingErrorTitle } from "../utils/recordingErrors";
 import { isAccessibilitySkipped } from "../utils/permissions";
 
 export const useAudioRecording = (toast, options = {}) => {
@@ -80,7 +80,7 @@ export const useAudioRecording = (toast, options = {}) => {
         const title = getRecordingErrorTitle(error, t);
         toast({
           title,
-          description: error.description,
+          description: getRecordingErrorDescription(error, t),
           variant: "destructive",
           duration: error.code === "AUTH_EXPIRED" ? 8000 : undefined,
         });
@@ -209,10 +209,11 @@ export const useAudioRecording = (toast, options = {}) => {
   }, []);
 
   const cancelProcessing = () => {
-    if (audioManagerRef.current) {
-      return audioManagerRef.current.cancelProcessing();
+    const didCancel = audioManagerRef.current?.cancelProcessing() ?? false;
+    if (didCancel && getSettings().pauseMediaOnDictation) {
+      window.electronAPI?.resumeMediaPlayback?.();
     }
-    return false;
+    return didCancel;
   };
 
   const toggleListening = async () => {

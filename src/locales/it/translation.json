@@ -362,7 +362,11 @@
       "errorTitles": {
         "sessionExpired": "Sessione scaduta",
         "offline": "Sei offline",
-        "dailyLimitReached": "Limite giornaliero raggiunto"
+        "dailyLimitReached": "Limite giornaliero raggiunto",
+        "timeout": "Trascrizione scaduta"
+      },
+      "errorDescriptions": {
+        "timeout": "Il servizio di trascrizione non ha risposto in tempo. Puoi riprovare dalla cronologia."
       },
       "fallback": {
         "title": "Modalità fallback",

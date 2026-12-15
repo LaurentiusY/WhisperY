@@ -362,7 +362,11 @@
       "errorTitles": {
         "sessionExpired": "Sesión expirada",
         "offline": "Sin conexión",
-        "dailyLimitReached": "Límite diario alcanzado"
+        "dailyLimitReached": "Límite diario alcanzado",
+        "timeout": "Tiempo de transcripción agotado"
+      },
+      "errorDescriptions": {
+        "timeout": "El servicio de transcripción no respondió a tiempo. Puedes reintentarlo desde el historial."
       },
       "fallback": {
         "title": "Modo de respaldo",
