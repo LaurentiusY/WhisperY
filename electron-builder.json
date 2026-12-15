@@ -80,7 +80,6 @@
     "**/node_modules/better-sqlite3/**/*"
   ],
   "extraResources": [
-    ".env",
     "src/assets/**/*",
     "resources/bin/macos-globe-listener",
     "resources/bin/macos-fast-paste",
@@ -198,7 +197,7 @@
     "allowToChangeInstallationDirectory": true,
     "createDesktopShortcut": true,
     "createStartMenuShortcut": true,
-    "include": "resources/nsis/cleanup-models.nsh"
+    "include": "resources/nsis/installer.nsh"
   },
   "dmg": {
     "title": "WhisperY",
