@@ -7,24 +7,6 @@
       "uiDescription": "Wählen Sie die Sprache für die WhisperY-Oberfläche",
       "transcriptionLabel": "Transkriptionssprache",
       "transcriptionDescription": "Wählen Sie die Sprache, die Sie sprechen, für genauere Transkription"
-    },
-    "noteFiles": {
-      "title": "Notizen als Dateien speichern",
-      "description": "Notizen und Transkripte automatisch als Dateien auf der Festplatte speichern, nach Ordner sortiert",
-      "path": "Speicherort",
-      "changePath": "Speicherort ändern",
-      "rebuild": "Alle Dateien neu erstellen",
-      "rebuildDescription": "Alle Notizen und Transkripte erneut auf die Festplatte synchronisieren",
-      "rebuildError": {
-        "title": "Neuerstellung fehlgeschlagen",
-        "description": "Die Notizdateien konnten nicht neu erstellt werden. Stellen Sie sicher, dass die Funktion aktiviert ist und der Ordner beschreibbar ist."
-      }
-    },
-    "meeting": {
-      "speakerDetection": {
-        "title": "Sprecher erkennen und beschriften",
-        "description": "Wenn deaktiviert, zeigen Transkripte „Du“ und „Andere“"
-      }
     }
   },
   "tray": {
@@ -46,8 +28,7 @@
   },
   "window": {
     "voiceRecorderTitle": "Sprachrekorder",
-    "controlPanelTitle": "Kontrollzentrum",
-    "agentChatTitle": "Agenten-Chat"
+    "controlPanelTitle": "Kontrollzentrum"
   },
   "dialog": {
     "openLink": {
@@ -79,8 +60,7 @@
   "systemSettings": {
     "microphone": "Bitte öffnen Sie die Systemeinstellungen, um Mikrofonberechtigungen zu konfigurieren.",
     "sound": "Bitte öffnen Sie die Sound-Einstellungen des Systems (z. B. pavucontrol).",
-    "accessibility": "Bedienungshilfen-Einstellungen sind auf dieser Plattform nicht verfügbar.",
-    "systemAudio": "Systemaudio-Einstellungen sind auf dieser Plattform nicht verfügbar."
+    "accessibility": "Bedienungshilfen-Einstellungen sind auf dieser Plattform nicht verfügbar."
   },
   "windowControls": {
     "minimize": "Minimieren",
@@ -93,57 +73,29 @@
     "next": "Weiter",
     "complete": "Fertig",
     "reset": "Zurücksetzen",
-    "refresh": "Aktualisieren",
-    "download": "Herunterladen",
-    "cancel": "Abbrechen",
     "recommended": "Empfohlen",
-    "active": "Aktiv",
-    "freeAccountRequired": "Kostenloses Konto erforderlich",
-    "cloud": "Cloud",
-    "local": "Lokal",
     "apiKey": "API-Schlüssel",
     "model": "Modell",
     "loading": "Laden...",
-    "unknown": "Unbekannt",
-    "availableModels": "Verfügbare Modelle",
-    "fast": "Schnell",
     "hold": "Halten",
-    "private": "Privat",
     "tap": "Tippen",
-    "close": "Schließen",
-    "dismiss": "Verwerfen"
+    "close": "Schließen"
   },
   "onboarding": {
     "steps": {
-      "welcome": "Willkommen",
       "setup": "Einrichtung",
-      "permissions": "Berechtigungen",
       "activation": "Aktivierung"
     },
     "hotkey": {
       "couldNotRegisterTitle": "Dieser Hotkey konnte nicht registriert werden",
       "couldNotRegisterDescription": "Diese Tastenkombination wird möglicherweise bereits verwendet. Versuchen Sie eine andere."
     },
-    "setup": {
-      "title": "Einrichtung",
-      "description": "Wählen Sie Ihre Sprache und erteilen Sie Berechtigungen",
-      "language": "Sprache"
-    },
     "permissions": {
-      "title": "Berechtigungen",
       "microphoneTitle": "Mikrofon",
       "microphoneDescription": "Nimmt Ihre Stimme für die Transkription auf",
-      "grant": "Erteilen",
       "grantAccess": "Zugriff gewähren",
       "accessibilityTitle": "Bedienungshilfen",
       "accessibilityDescription": "Ermöglicht das automatische Einfügen transkribierter Texte in jede App",
-      "testAndGrant": "Testen & erteilen",
-      "requiredForApp": "Erforderlich, damit WhisperY funktioniert",
-      "microphoneRequired": "Mikrofonzugriff erforderlich",
-      "openSystemSettings": "Systemeinstellungen öffnen",
-      "systemAudioTitle": "Systemaudio",
-      "systemAudioDescription": "Transkribiert Meetings, Anrufe, Vorträge, Podcasts und andere Systemaudios.",
-      "optional": "Optional",
       "recommended": "Empfohlen",
       "accessibilityTroubleshooting": "Schalte in Systemeinstellungen → Bedienungshilfen den Schalter für WhisperY aus und wieder ein. Wenn das nicht hilft, entferne WhisperY aus der Liste und füge es erneut hinzu."
     },
@@ -170,34 +122,9 @@
     }
   },
   "controlPanel": {
-    "update": {
-      "readyTitle": "Update bereit zur Installation",
-      "readyDescription": "Klicken Sie auf 'Update installieren', um mit der neuesten Version neu zu starten.",
-      "problemTitle": "Beim Update ist ein Problem aufgetreten",
-      "problemDescription": "Das Update konnte nicht abgeschlossen werden. Bitte versuchen Sie es später erneut.",
-      "installTitle": "Update installieren",
-      "installDescription": "WhisperY startet neu, um das Update anzuwenden. Laufende Arbeit wird gespeichert.",
-      "couldNotInstallTitle": "Update konnte nicht installiert werden",
-      "couldNotInstallDescription": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
-      "couldNotDownloadTitle": "Update konnte nicht heruntergeladen werden",
-      "couldNotDownloadDescription": "Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.",
-      "installing": "Wird installiert...",
-      "installButton": "Update installieren",
-      "availableButton": "Update verfügbar"
-    },
-    "limit": {
-      "weeklyTitle": "Wochenlimit erreicht",
-      "weeklyDescription": "Ihr Limit setzt sich rollierend zurück. Upgraden Sie auf Pro oder nutzen Sie Ihren eigenen API-Schlüssel für unbegrenzte Nutzung."
-    },
     "accessibilityMissing": {
       "title": "Bedienungshilfen-Berechtigungen benötigt",
       "description": "Wir haben festgestellt, dass WhisperY Bedienungshilfen-Berechtigungen benötigt, um korrekt zu funktionieren. Bitte aktivieren Sie diese unten."
-    },
-    "billing": {
-      "pastDueTitle": "Ihre Zahlung konnte nicht verarbeitet werden",
-      "pastDueDescription": "Keine Sorge – Sie sind vorerst im kostenlosen Tarif. Aktualisieren Sie Ihre Zahlungsdaten in den Einstellungen, um wieder Pro zu erhalten.",
-      "bannerDescription": "Sie sind momentan im kostenlosen Tarif – Sie haben weiterhin {{limit}} Wörter pro Woche. Aktualisieren Sie Ihre Zahlungsdaten, um wieder Pro zu erhalten.",
-      "updatePayment": "Zahlung aktualisieren"
     },
     "history": {
       "couldNotLoadTitle": "Verlauf konnte nicht geladen werden",
@@ -238,122 +165,19 @@
       "showInFolderWindows": "Im Explorer anzeigen",
       "showInFolderLinux": "Im Dateimanager anzeigen",
       "retryTranscription": "Erneut transkribieren",
-      "retrying": "Wird erneut transkribiert…",
       "retrySuccess": "Transkription aktualisiert",
       "retryError": "Erneute Transkription fehlgeschlagen",
       "audioNotFound": "Audiodatei nicht gefunden oder abgelaufen",
       "noAiProcessing": "Auf diese Transkription wurde keine KI-Verarbeitung angewendet",
       "rawTranscript": "Rohtranskript"
     },
-    "cloudMigration": {
-      "title": "Willkommen bei OpenWhispr Cloud",
-      "description": "Wir haben die Transkription auf OpenWhispr Cloud umgestellt für schnellere und genauere Ergebnisse. Ihre bisherigen Einstellungen sind gespeichert – wechseln Sie jederzeit in den Einstellungen zurück.",
-      "viewSettings": "Einstellungen anzeigen"
-    },
-    "aiCta": {
-      "title": "Verbessern Sie Ihre Transkriptionen mit KI",
-      "description": "Korrigiert automatisch Grammatik, Zeichensetzung und Formatierung, während Sie sprechen.",
-      "enable": "KI-Verbesserung aktivieren"
-    },
-    "loading": "Laden...",
-    "gpu": {
-      "bannerTitle": "GPU-Beschleunigung verfügbar",
-      "bannerDescription": "Aktiviere die GPU-Beschleunigung für schnellere Leistung.",
-      "enableButton": "GPU aktivieren",
-      "dismissButton": "Nicht jetzt"
-    },
-    "backToNotes": "Zurück zu Notizen"
-  },
-  "reasoning": {
-    "mode": {
-      "cloud": "Cloud",
-      "local": "Lokal",
-      "enterprise": "Enterprise",
-      "localDescription": "Läuft auf Ihrem Gerät. Volle Privatsphäre, funktioniert offline.",
-      "cloudDescription": "Leistungsstarke Modelle über API. Schnell und leistungsfähig, erfordert Internet.",
-      "enterpriseDescription": "Nutzen Sie die Cloud-Anbieter-Zugangsdaten Ihrer Organisation."
-    },
-    "custom": {
-      "endpointWithProtocol": "Geben Sie eine vollständige Basis-URL mit Protokoll ein (z. B. https://server/v1).",
-      "httpsRequired": "HTTPS erforderlich (HTTP nur im lokalen Netzwerk erlaubt).",
-      "endpointUnauthorized": "Der Endpoint hat die Anfrage abgelehnt (401/403). Fügen Sie einen API-Schlüssel hinzu oder passen Sie die Server-Authentifizierung an.",
-      "endpointTitle": "Endpoint-URL",
-      "endpointExamples": "Beispiele:",
-      "ollama": "(Ollama)",
-      "localAi": "(LocalAI)",
-      "apiKeyOptional": "API-Schlüssel (optional)",
-      "apiKeyHelp": "Optional. Wird als Bearer-Token zur Authentifizierung gesendet. Getrennt von Ihrem OpenAI-API-Schlüssel.",
-      "applyAndRefresh": "Anwenden & aktualisieren",
-      "queryPrefix": "Wir fragen",
-      "querySuffix": "nach verfügbaren Modellen ab.",
-      "modelsReloadHint": "Modelle werden neu geladen, wenn Sie das URL-Feld verlassen oder auf 'Anwenden & aktualisieren' klicken.",
-      "enterEndpoint": "Geben Sie oben eine Endpoint-URL ein, um Modelle zu laden.",
-      "fetchingModels": "Modellliste wird vom Endpoint geladen...",
-      "noModels": "Keine Modelle zurückgegeben. Prüfen Sie die Endpoint-URL.",
-      "providerName": "Benutzerdefiniert",
-      "ownerLabel": "Anbieter: {{owner}}",
-      "unableToLoadModels": "Modelle konnten nicht vom Endpoint geladen werden."
-    },
-    "getApiKey": "API-Schlüssel holen ->",
-    "selectModel": "Modell auswählen",
-    "availableModels": "Verfügbare Modelle",
-    "enterprise": {
-      "title": "Enterprise-Anbieter",
-      "description": "Verbinden Sie sich mit Cloud-Anbietern über die Zugangsdaten Ihrer Organisation.",
-      "testConnection": "Verbindung testen",
-      "testing": "Wird getestet…",
-      "testSuccess": "Verbunden",
-      "testFailed": "Verbindung fehlgeschlagen",
-      "authMode": "Authentifizierung",
-      "ssoProfile": "SSO-Profil",
-      "accessKeys": "Zugriffsschlüssel",
-      "adc": "Application Default Credentials",
-      "apiKeyMode": "API-Schlüssel",
-      "region": "Region",
-      "profile": "Profilname",
-      "accessKeyId": "Access Key ID",
-      "secretAccessKey": "Secret Access Key",
-      "sessionToken": "Session Token (optional)",
-      "endpoint": "Endpoint-URL",
-      "deploymentName": "Deployment-Name",
-      "apiVersion": "API-Version",
-      "projectId": "Projekt-ID",
-      "location": "Standort",
-      "customModelId": "Eigene Modell-ID",
-      "customModelPlaceholder": "Modell-ID oder Deployment-Name eingeben",
-      "suggestedModels": "Empfohlene Modelle",
-      "bedrock": {
-        "ssoHelp": "Verwendet Ihre AWS-CLI-SSO-Konfiguration. Stellen Sie sicher, dass Sie 'aws sso login' ausgeführt haben.",
-        "keysHelp": "Geben Sie Ihre AWS-IAM-Zugriffsschlüssel ein."
-      },
-      "azure": {
-        "endpointHelp": "Endpoint-URL Ihrer Azure-OpenAI-Ressource (z. B. https://myresource.openai.azure.com).",
-        "deploymentHelp": "Name Ihres Modell-Deployments in Azure OpenAI."
-      },
-      "vertex": {
-        "adcHelp": "Verwendet Application Default Credentials. Führen Sie aus: gcloud auth application-default login",
-        "apikeyHelp": "API-Schlüssel für Vertex AI Express Mode aus Google AI Studio."
-      }
-    }
+    "loading": "Laden..."
   },
   "transcription": {
-    "deleteModel": {
-      "title": "Modell löschen",
-      "description": "Möchten Sie dieses Modell wirklich löschen? Sie müssen es erneut herunterladen, wenn Sie es wieder verwenden möchten."
-    },
-    "parakeet": {
-      "multilingual": "25 Sprachen",
-      "english": "Englisch"
-    },
     "apiKeyOptional": "API-Schlüssel (optional)",
     "getKey": "Schlüssel holen ->",
     "endpointUrl": "Endpoint-URL",
-    "customProvider": "Benutzerdefiniert",
-    "fallback": {
-      "whisperModelDescription": "Modell",
-      "parakeetModelDescription": "NVIDIA-Parakeet-Modell"
-    },
-    "whisperModels": "Whisper-Modelle"
+    "customProvider": "Benutzerdefiniert"
   },
   "hooks": {
     "audioRecording": {
@@ -365,10 +189,6 @@
       },
       "errorDescriptions": {
         "timeout": "Der Transkriptionsdienst hat nicht rechtzeitig geantwortet. Du kannst es im Verlauf erneut versuchen."
-      },
-      "fallback": {
-        "title": "Fallback-Modus",
-        "description": "Lokales Whisper ist fehlgeschlagen. Stattdessen wurde die OpenAI API verwendet."
       },
       "noAudio": {
         "title": "Kein Audio erkannt",
@@ -396,42 +216,6 @@
       },
       "messages": {
         "nowUsing": "{{hotkey}} wird jetzt für das Diktat verwendet"
-      }
-    },
-    "modelDownload": {
-      "errors": {
-        "timeout": "Download-Zeitüberschreitung. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.",
-        "notFound": "Download-Server konnte nicht erreicht werden. Prüfen Sie Ihre Internetverbindung.",
-        "corrupted": "Download war unvollständig oder beschädigt. Bitte versuchen Sie es erneut.",
-        "rateLimited": "Download-Server begrenzt Anfragen. Bitte warten Sie einige Minuten und versuchen Sie es erneut.",
-        "server": "Serverfehler ({{error}}). Bitte versuchen Sie es später erneut.",
-        "generic": "Download fehlgeschlagen: {{error}}",
-        "extractionFailed": "Modell heruntergeladen, aber Installation fehlgeschlagen. Klicken Sie auf „Herunterladen“, um die Installation ohne erneuten Download zu wiederholen.",
-        "tlsError": "Zertifikatsfehler — Ihr Netzwerk verwendet möglicherweise SSL-Inspektion, die Downloads blockiert. Versuchen Sie es über ein anderes Netzwerk.",
-        "unknown": "Unbekannter Fehler"
-      },
-      "downloadFailed": {
-        "title": "Download fehlgeschlagen"
-      },
-      "installationFailed": {
-        "title": "Installation fehlgeschlagen"
-      },
-      "downloadInProgress": {
-        "title": "Download läuft",
-        "description": "Bitte warten Sie, bis der aktuelle Download abgeschlossen ist, oder brechen Sie ihn zuerst ab."
-      },
-      "modelDeleted": {
-        "title": "Modell gelöscht",
-        "descriptionWithSpace": "Modell erfolgreich gelöscht! {{sizeMb}} MB Speicherplatz freigegeben.",
-        "description": "Modell erfolgreich gelöscht!"
-      },
-      "deleteFailed": {
-        "title": "Löschen fehlgeschlagen",
-        "description": "Modell konnte nicht gelöscht werden: {{error}}"
-      },
-      "downloadCancelled": {
-        "title": "Download abgebrochen",
-        "description": "Der Download wurde abgebrochen."
       }
     },
     "permissions": {
@@ -464,31 +248,8 @@
       "micUnavailable": "Mikrofon-APIs sind in dieser Umgebung nicht verfügbar. Bitte starten Sie die App neu.",
       "titles": {
         "microphoneUnavailable": "Mikrofon nicht verfügbar",
-        "microphonePermissionRequired": "Mikrofonberechtigung erforderlich",
-        "accessibilityNeeded": "Bedienungshilfen-Berechtigungen erforderlich",
-        "readyToGo": "Bereit!",
-        "waylandClipboardMode": "Zwischenablage-Modus unter Wayland",
-        "optionalPasteTool": "Optional: Einfüge-Tool installieren"
+        "microphonePermissionRequired": "Mikrofonberechtigung erforderlich"
       },
-      "descriptions": {
-        "accessibilityNeeded": "Bitte gewähren Sie Bedienungshilfen-Berechtigungen in den Systemeinstellungen, um automatisches Einfügen zu ermöglichen.",
-        "windowsReady": "Windows benötigt keine speziellen Berechtigungen für automatisches Einfügen. Alles bereit!",
-        "linuxReadyWithMethod": "Automatisches Einfügen ist mit {{method}} verfügbar. Alles bereit!",
-        "waylandClipboardMode": "Automatisches Einfügen ist in dieser Wayland-Sitzung nicht verfügbar. WhisperY kopiert den Text in die Zwischenablage und Sie können mit Ctrl+V einfügen.",
-        "optionalPasteTool": "Für automatisches Einfügen installieren Sie {{tool}}:\n\n{{installCmd}}{{waylandNote}}\n\nOhne dieses Tool können Sie WhisperY weiterhin nutzen – Text wird in die Zwischenablage kopiert und Sie können mit Ctrl+V einfügen."
-      },
-      "alerts": {
-        "accessibilityNeeded": "Bedienungshilfen-Berechtigungen erforderlich! Bitte erlauben Sie diese in den Systemeinstellungen."
-      },
-      "notes": {
-        "waylandWtype": "\n\nHinweis: Für XWayland-Apps funktioniert auch xdotool.",
-        "waylandXwaylandOnly": "\n\nHinweis: Automatisches Einfügen funktioniert nur für XWayland-Apps."
-      },
-      "labels": {
-        "defaultPasteTool": "xdotool",
-        "xdotoolXwayland": "xdotool (XWayland-Apps)"
-      },
-      "accessibilityTestText": "WhisperY Bedienungshilfen-Test",
       "warning": {
         "messages": {
           "macos": "Prüfen Sie die Toneinstellungen, um Ihr Eingabegerät auszuwählen",
@@ -570,50 +331,6 @@
     "reload": "Neu laden",
     "title": "Etwas ist schiefgelaufen"
   },
-  "hotkeyGuidance": {
-    "blockedDescription": "Diese Tastenkombinationen sind blockiert, da sie häufig vom System verwendet werden.",
-    "blockedTitle": "Blockierte Tastenkombinationen",
-    "description": "Nutzen Sie diese plattformspezifischen Regeln, um eine Tastenkombination zu wählen, die nicht mit Ihrem System kollidiert.",
-    "examplesTitle": "Gültige Beispiele",
-    "platforms": {
-      "linux": "Linux",
-      "macos": "macOS",
-      "windows": "Windows"
-    },
-    "recommended": {
-      "linux": {
-        "0": "Ctrl+Alt+Space",
-        "1": "Super+S",
-        "2": "Ctrl+Alt+D",
-        "3": "Ctrl+Shift+J",
-        "4": "Alt+Space"
-      },
-      "macos": {
-        "0": "⌥Space",
-        "1": "⌃⌥S",
-        "2": "⌃⌥D",
-        "3": "Fn",
-        "4": "⌘⇧J"
-      },
-      "windows": {
-        "0": "Ctrl+Alt+Space",
-        "1": "Ctrl+Shift+S",
-        "2": "Ctrl+Alt+D",
-        "3": "Win+Alt+K"
-      }
-    },
-    "recommendedTitle": "Empfohlene Tastenkombinationen",
-    "rulesTitle": "Regeln für Tastenkombinationen",
-    "showAll": "Alle anzeigen",
-    "showFewer": "Weniger anzeigen",
-    "title": "Tastenkombinations-Ratgeber",
-    "validationRules": {
-      "0": "Mindestens ein Modifikator (Ctrl, Alt, Shift usw.) erforderlich",
-      "1": "Reservierte Systemkürzel können nicht verwendet werden",
-      "2": "Einzelne Tasten allein sind nicht erlaubt",
-      "3": "Einige Kombinationen können mit anderen Apps kollidieren"
-    }
-  },
   "hotkeyInput": {
     "ariaLabel": "Drücken Sie eine Tastenkombination, um den Hotkey festzulegen",
     "clickToChange": "Klicken zum Ändern",
@@ -678,20 +395,10 @@
   },
   "settingsModal": {
     "groups": {
-      "account": "Konto",
       "app": "App",
-      "aiModels": "KI-Modelle",
       "system": "System"
     },
     "sections": {
-      "account": {
-        "description": "Profil & Anmeldung",
-        "label": "Konto"
-      },
-      "plansBilling": {
-        "description": "Tarife, Nutzung & Abrechnung",
-        "label": "Tarife & Abrechnung"
-      },
       "general": {
         "description": "Darstellung, Töne & Start",
         "label": "Einstellungen"
@@ -704,14 +411,6 @@
         "description": "Engines für Diktat & Notizaufnahme",
         "label": "Spracherkennung"
       },
-      "llms": {
-        "description": "Modelle für Chat, Bereinigung & Zusammenfassungen",
-        "label": "Sprachmodelle"
-      },
-      "privacyData": {
-        "description": "Datenschutz, Berechtigungen & Analyse",
-        "label": "Datenschutz & Daten"
-      },
       "system": {
         "description": "Updates, Speicher & Entwicklertools",
         "label": "System"
@@ -720,271 +419,9 @@
     "title": "Einstellungen"
   },
   "settingsPage": {
-    "account": {
-      "badges": {
-        "free": "Kostenlos",
-        "limitReached": "Limit erreicht",
-        "pastDue": "Überfällig",
-        "pro": "Pro",
-        "business": "Business",
-        "trial": "Testversion"
-      },
-      "billing": {
-        "couldNotOpenDescription": "Die Abrechnungsseite konnte nicht geöffnet werden. Bitte versuchen Sie es erneut.",
-        "couldNotOpenTitle": "Abrechnung konnte nicht geöffnet werden",
-        "manageBilling": "Abrechnung verwalten",
-        "opening": "Wird geöffnet...",
-        "updatePaymentMethod": "Zahlungsmethode aktualisieren"
-      },
-      "checkout": {
-        "couldNotOpenDescription": "Die Checkout-Seite konnte nicht geöffnet werden. Bitte versuchen Sie es erneut.",
-        "couldNotOpenTitle": "Checkout konnte nicht geöffnet werden",
-        "opening": "Wird geöffnet...",
-        "upgradeToPro": "Auf Pro upgraden"
-      },
-      "disabled": "Deaktiviert",
-      "featuresDisabled": "Kontofunktionen deaktiviert",
-      "featuresDisabledDescription": "Setzen Sie VITE_NEON_AUTH_URL in Ihrer .env-Datei, um Kontofunktionen zu aktivieren.",
-      "notConfigured": "Authentifizierung ist nicht konfiguriert",
-      "notSignedIn": "Nicht angemeldet",
-      "notSignedInDescription": "Erstellen Sie ein Konto, um Premium-Funktionen freizuschalten.",
-      "offline": "Offline",
-      "pastDue": {
-        "description": "Sie sind vorerst im kostenlosen Tarif. Aktualisieren Sie Ihre Zahlungsmethode, um wieder Pro zu erhalten.",
-        "title": "Ihre Zahlung konnte nicht verarbeitet werden"
-      },
-      "planDescriptions": {
-        "freeUsage": "{{used}} / {{limit}} Wörter diese Woche",
-        "nextBilling": "Nächste Abrechnung: {{date}}",
-        "pastDue": "{{used}} / {{limit}} kostenlose Wörter diese Woche – Zahlung aktualisieren, um Pro wiederherzustellen",
-        "trial": "Noch {{days}} Tage – unbegrenzte Transkriptionen",
-        "unlimited": "Unbegrenzt"
-      },
-      "planLabels": {
-        "free": "Kostenlos",
-        "pro": "Pro",
-        "business": "Business",
-        "trial": "Testversion"
-      },
-      "planTitle": "Tarif",
-      "pricing": {
-        "title": "Tarife",
-        "billedYearly": "Jährliche Abrechnung",
-        "free": {
-          "name": "Free",
-          "price": "$0",
-          "period": "für immer",
-          "features": [
-            "## OpenWhispr Cloud",
-            "2.000 Wörter/Woche Transkription",
-            "5 Stunden Meeting-Aufnahmen/Monat",
-            "## Immer kostenlos",
-            "Unbegrenzte lokale KI-Modelle",
-            "Unbegrenzte Cloud-Transkription mit eigenen API-Schlüsseln",
-            "Über 100 Sprachen unterstützt",
-            "Benutzerdefiniertes Wörterbuch",
-            "Keine Datenspeicherung",
-            "Community-Support"
-          ]
-        },
-        "pro": {
-          "name": "Pro",
-          "monthlyPrice": "$8",
-          "monthlyPeriod": "/Monat",
-          "annualPrice": "$80",
-          "annualPeriod": "/Jahr",
-          "annualEquivalent": "$6.67",
-          "includesPrefix": "Alle Free-Funktionen +",
-          "features": [
-            "Unbegrenzte Cloud-Transkription",
-            "20 Stunden Meeting-Aufnahmen/Monat",
-            "Geräteübergreifende Synchronisierung",
-            "Persönlicher API-Zugang",
-            "MCP-Integration in all deinen Apps",
-            "Mobile App (iOS demnächst verfügbar)",
-            "E-Mail-Support"
-          ],
-          "cta": "Jetzt starten",
-          "switchToAnnual": "Zum Jahresabo wechseln"
-        },
-        "business": {
-          "name": "Business",
-          "monthlyPrice": "$20",
-          "monthlyPeriod": "/Monat",
-          "annualPrice": "$200",
-          "annualPeriod": "/Jahr",
-          "annualEquivalent": "$16.67",
-          "includesPrefix": "Alle Pro-Funktionen +",
-          "badge": "Beliebteste Wahl",
-          "features": [
-            "Unbegrenzte Meeting-Aufnahmen",
-            "Agentenmodus",
-            "Chat über Ihre Daten",
-            "Prioritäts-Support"
-          ],
-          "cta": "Jetzt starten",
-          "switchToAnnual": "Zum Jahresabo wechseln"
-        },
-        "enterprise": {
-          "name": "Enterprise",
-          "price": "Individuell",
-          "subtitle": "Für erweiterte Sicherheit & Support",
-          "includesPrefix": "Alle Business-Funktionen +",
-          "features": [
-            "Verwaltete API-Guthaben",
-            "Cloud-Synchronisierung über Geräte hinweg",
-            "Team-Funktionen & Verwaltung",
-            "SSO & Compliance",
-            "Dedizierter Support"
-          ],
-          "cta": "Vertrieb kontaktieren"
-        },
-        "currentPlan": "Aktueller Tarif",
-        "upgrade": "Upgrade",
-        "downgrade": "Downgrade",
-        "planSwitched": "Plan erfolgreich aktualisiert",
-        "confirmSwitch": {
-          "title": "Planwechsel bestätigen",
-          "description": "Zu {{plan}} ({{interval}}) wechseln",
-          "monthly": "monatlich",
-          "yearly": "jährlich",
-          "chargeToday": "Heutige Belastung",
-          "accountCredit": "Kontoguthaben",
-          "newPrice": "Neuer Preis",
-          "nextBilling": "Nächste Abrechnung",
-          "mo": "mo",
-          "yr": "yr",
-          "cancel": "Abbrechen",
-          "confirm": "Bestätigen"
-        }
-      },
-      "rollingWeeklyLimit": "Rollierendes Wochenlimit",
-      "signOut": {
-        "failedDescription": "Beim Abmelden ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
-        "failedTitle": "Abmeldung fehlgeschlagen",
-        "signOut": "Abmelden",
-        "signingOut": "Abmeldung läuft..."
-      },
-      "signedIn": "Angemeldet",
-      "signedOutPlans": {
-        "button": "Kostenloses Konto erstellen"
-      },
-      "title": "Konto",
-      "toasts": {
-        "approachingLimit": {
-          "description": "Sie haben diese Woche {{used}} von {{limit}} kostenlosen Wörtern verwendet. Upgraden Sie auf Pro für unbegrenzte Nutzung.",
-          "title": "Wochenlimit fast erreicht"
-        }
-      },
-      "trialCta": {
-        "button": "Kostenloses Konto erstellen",
-        "description": "Unbegrenzte Transkriptionen, bevorzugte Verarbeitung und mehr.",
-        "title": "Pro 7 Tage kostenlos testen"
-      },
-      "user": "Benutzer",
-      "wordsRemaining": "{{remaining}} verbleibend",
-      "deleteAccount": {
-        "label": "Konto löschen",
-        "labelDescription": "Konto, alle Cloud-Daten und lokale Daten dauerhaft löschen. Diese Aktion kann nicht rückgängig gemacht werden.",
-        "button": "Mein Konto löschen",
-        "deleting": "Wird gelöscht...",
-        "title": "Konto löschen?",
-        "description": "Dies löscht dauerhaft Ihr OpenWhispr-Konto, alle in der Cloud synchronisierten Notizen und alle lokalen Daten, einschließlich Transkriptionen, Audioaufnahmen, heruntergeladene Modelle, Kalenderverbindungen und Einstellungen. Diese Aktion kann nicht rückgängig gemacht werden.",
-        "confirmText": "Alles löschen",
-        "successTitle": "Konto gelöscht",
-        "successDescription": "Ihr Konto und alle Daten wurden gelöscht. Die App wird jetzt neu geladen.",
-        "failedTitle": "Löschung fehlgeschlagen",
-        "failedDescription": "Beim Löschen Ihres Kontos ist ein Fehler aufgetreten. Ihre lokalen Daten wurden möglicherweise teilweise entfernt. Bitte versuchen Sie es erneut."
-      }
-    },
-    "agentConfig": {
-      "agentName": "Agent-Name",
-      "cleanupExample": "Textbereinigung",
-      "cleanupMode": "Bereinigungsmodus",
-      "description": "Benennen Sie Ihren KI-Assistenten, damit Sie ihn beim Diktieren direkt ansprechen können",
-      "dialogs": {
-        "updatedDescription": "Ihr Agent heißt jetzt '{{name}}'. Sprechen Sie ihn an, indem Sie 'Hey {{name}}' gefolgt von Ihren Anweisungen sagen.",
-        "updatedTitle": "Agent-Name aktualisiert"
-      },
-      "examplesTitle": "Beispiele",
-      "helper": "Wählen Sie etwas Kurzes und Natürliches zum Aussprechen",
-      "howItWorksDescription": "Wenn Sie 'Hey {{agentName}}' gefolgt von einer Anweisung sagen, wechselt die KI vom Bereinigungsmodus in den Anweisungsmodus. Ohne die Triggerphrase wird Ihr Diktat einfach bereinigt.",
-      "howItWorksTitle": "So funktioniert es",
-      "instructionMode": "Anweisung",
-      "placeholder": "z. B. Jarvis, Nova, Atlas...",
-      "save": "Speichern",
-      "title": "Sprachagent",
-      "examples": {
-        "formalEmail": "Hey {{agentName}}, schreibe eine formelle E-Mail zum Thema Budget",
-        "professional": "Hey {{agentName}}, mach das professioneller",
-        "bulletPoints": "Hey {{agentName}}, wandle das in Stichpunkte um"
-      }
-    },
-    "aiModels": {
-      "customSetup": "Benutzerdefinierte Einrichtung",
-      "customSetupDescription": "Verwenden Sie Ihren eigenen Anbieter und API-Schlüssel.",
-      "description": "Bereinigt Transkriptionen, verarbeitet Befehle und korrigiert Fehler unter Beibehaltung Ihres Stils.",
-      "enableTextCleanup": "Textbereinigung aktivieren",
-      "enableTextCleanupDescription": "KI formatiert Text und führt Sprachbefehle aus",
-      "modes": {
-        "openwhispr": "OpenWhispr Cloud",
-        "providers": "Cloud-Anbieter",
-        "local": "Lokal",
-        "selfHosted": "Selbst gehostet",
-        "openwhisprDesc": "Zuverlässige Ergebnisse. Keine Einrichtung nötig.",
-        "providersDesc": "Eigenen API-Schlüssel nutzen.",
-        "localDesc": "Modelle auf dem Gerät. Voll privat.",
-        "selfHostedDesc": "Eigener Server in Ihrem Netzwerk.",
-        "enterprise": "Enterprise",
-        "enterpriseDesc": "Nutzen Sie das Cloud-Konto Ihrer Organisation (AWS, Azure, GCP)."
-      },
-      "openwhisprCloud": "OpenWhispr Cloud",
-      "openwhisprCloudDescription": "Zuverlässige Ergebnisse. Keine Einrichtung nötig.",
-      "title": "KI-Textverbesserung",
-      "toasts": {
-        "switchedCloud": {
-          "description": "Textverbesserung verwendet jetzt den OpenWhispr-Cloud-Dienst.",
-          "title": "Zu OpenWhispr Cloud gewechselt"
-        },
-        "switchedCustom": {
-          "description": "Konfigurieren Sie Ihren eigenen Anbieter und API-Schlüssel.",
-          "title": "Zu benutzerdefinierter Einrichtung gewechselt"
-        },
-        "switchedProviders": {
-          "title": "Cloud-Anbieter",
-          "description": "Verwendung Ihrer eigenen API-Schlüssel."
-        },
-        "switchedLocal": {
-          "title": "Lokal",
-          "description": "KI wird lokal auf Ihrem Gerät ausgeführt."
-        },
-        "switchedSelfHosted": {
-          "title": "Selbst gehostet",
-          "description": "Verwendung Ihres eigenen Servers."
-        },
-        "switchedEnterprise": {
-          "title": "Enterprise",
-          "description": "Verwendet das Cloud-Konto Ihrer Organisation."
-        }
-      }
-    },
     "developer": {
-      "clearCache": "Cache leeren",
       "dataManagementDescription": "Zwischengespeicherte Modelle und App-Daten verwalten",
       "dataManagementTitle": "Datenverwaltung",
-      "modelCache": "Modell-Cache",
-      "open": "Öffnen",
-      "removeModels": {
-        "confirmText": "Modelle löschen",
-        "description": "Dadurch werden alle lokal zwischengespeicherten Whisper-Modelle ({{path}}) gelöscht und Speicherplatz freigegeben. Sie können sie über die Modellauswahl erneut herunterladen.",
-        "failedDescription": "Beim Entfernen der Modelle ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
-        "failedDescriptionShort": "Zwischengespeicherte Modelle konnten nicht entfernt werden.",
-        "failedTitle": "Modelle konnten nicht entfernt werden",
-        "successDescription": "Alle zwischengespeicherten Modelle wurden entfernt.",
-        "successTitle": "Modelle entfernt",
-        "title": "Heruntergeladene Modelle entfernen?"
-      },
-      "removing": "Wird entfernt...",
       "resetAll": {
         "confirmText": "Alles löschen",
         "description": "Dies löscht dauerhaft alle lokalen Einstellungen, Transkriptionen, Audioaufnahmen, heruntergeladene KI-Modelle, Kalenderverbindungen und zwischengespeicherte Daten. Cloud-Daten und Ihr Konto werden nicht beeinträchtigt. Die App wird nach dem Zurücksetzen neu geladen.",
@@ -996,28 +433,6 @@
       },
       "resetAppData": "App-Daten zurücksetzen",
       "resetAppDataDescription": "Alle lokalen Einstellungen, Transkriptionen, Audioaufnahmen, heruntergeladene Modelle und zwischengespeicherte Daten dauerhaft löschen"
-    },
-    "dictionary": {
-      "title": "Benutzerwörterbuch",
-      "description": "Bringen Sie der KI Ihren Wortschatz bei — Namen, Fachbegriffe und Ausdrücke, die sie sonst übersehen könnte",
-      "addWordOrPhrase": "Wort oder Ausdruck hinzufügen",
-      "placeholder": "Wort oder Ausdruck hinzufügen...",
-      "add": "Hinzufügen",
-      "pressEnterToAdd": "Enter drücken zum Hinzufügen",
-      "autoLearnTitle": "Automatisch aus Korrekturen lernen",
-      "autoLearnDescription": "Wenn Sie eine Transkription in der Ziel-App korrigieren, wird das korrigierte Wort automatisch Ihrem Wörterbuch hinzugefügt.",
-      "yourWords": "Ihre Wörter",
-      "clearDictionaryTitle": "Wörterbuch löschen?",
-      "clearDictionaryDescription": "Dadurch werden alle Wörter aus Ihrem benutzerdefinierten Wörterbuch entfernt. Diese Aktion kann nicht rückgängig gemacht werden.",
-      "clearAll": "Alles löschen",
-      "agentNameAutoManaged": "Automatisch verwaltet — synchronisiert mit dem Agentennamen",
-      "removeWord": "Wort entfernen",
-      "noWords": "Noch keine Wörter",
-      "wordsAppearHere": "Hinzugefügte Wörter erscheinen hier",
-      "howItWorksTitle": "So funktioniert es",
-      "howItWorksDescription": "Wörter werden als Kontexthinweise an das Sprachmodell übergeben, um ungewöhnliche Begriffe besser zu erkennen. Für schwierige Wörter versuchen Sie, Kontext hinzuzufügen wie \"The word is Synty\" neben dem Wort selbst.",
-      "tipLabel": "Tipp",
-      "tipDescription": "Trennen Sie mehrere Wörter mit Kommas. Fügen Sie Kontextphrasen wie \"The word is Synty\" für bessere Erkennung hinzu."
     },
     "general": {
       "appearance": {
@@ -1050,11 +465,6 @@
         "linuxPttSetupTitle": "Gedrückt halten zum Sprechen erfordert Einrichtung",
         "linuxPttSetupDescription": "Ihr Benutzer benötigt Zugriff auf die Tastatureingabegeräte.",
         "linuxPttSetupNote": "Melden Sie sich nach dem Ausführen des Befehls ab und wieder an."
-      },
-      "meetingHotkey": {
-        "title": "Meeting-Modus-Hotkey",
-        "description": "Meeting-Modus starten und das Panel an den Bildschirmrand verschieben",
-        "clear": "Hotkey entfernen"
       },
       "microphone": {
         "description": "Wählen Sie das Eingabegerät für das Diktat",
@@ -1142,283 +552,15 @@
           }
         },
         "xclipDesc": "Zwischenablage-Tool für KDE-Wayland-Einfügen (xclip oder xsel)"
-      },
-      "updates": {
-        "badges": {
-          "dev": "Dev",
-          "latest": "Aktuell",
-          "update": "Update"
-        },
-        "checkForUpdates": "Nach Updates suchen",
-        "checking": "Wird geprüft...",
-        "currentVersion": "Aktuelle Version",
-        "devMode": "Entwicklungsmodus aktiv",
-        "dialogs": {
-          "almostThere": {
-            "description": "Das Update ist fast fertig. Bitte warten Sie einen Moment.",
-            "title": "Fast geschafft"
-          },
-          "checkFailed": {
-            "description": "Beim Suchen nach Updates ist ein Fehler aufgetreten. Bitte versuchen Sie es später erneut.",
-            "title": "Update-Prüfung fehlgeschlagen"
-          },
-          "downloadFailed": {
-            "description": "Beim Herunterladen des Updates ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
-            "title": "Update-Download fehlgeschlagen"
-          },
-          "installFailed": {
-            "description": "Beim Installieren des Updates ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
-            "title": "Update-Installation fehlgeschlagen"
-          },
-          "installUpdate": {
-            "confirmText": "Installieren & neu starten",
-            "description": "WhisperY startet neu, um das Update anzuwenden.",
-            "title": "Update installieren"
-          },
-          "noUpdates": {
-            "description": "Sie verwenden die neueste Version.",
-            "title": "Keine Updates"
-          },
-          "updateAvailable": {
-            "description": "Update verfügbar: v{{version}}",
-            "title": "Update verfügbar"
-          },
-          "updateError": {
-            "description": "Beim Update ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
-            "title": "Update-Fehler"
-          }
-        },
-        "downloadUpdate": "Update {{version}} herunterladen",
-        "downloading": "Wird heruntergeladen... {{progress}}%",
-        "installAndRestart": "Installieren & neu starten",
-        "latestVersion": "Sie verwenden die neueste Version",
-        "newVersion": "Eine neuere Version ist verfügbar",
-        "newVersionAvailable": "Neue Version verfügbar",
-        "restarting": "Wird neu gestartet...",
-        "title": "Updates",
-        "versionPlaceholder": "—",
-        "whatsNew": "Neu in v{{version}}"
       }
-    },
-    "permissions": {
-      "accessibilityDescription": "Erforderlich, damit automatisches Einfügen nach der Transkription funktioniert",
-      "accessibilityTitle": "Bedienungshilfen",
-      "description": "Systemberechtigungen testen und verwalten, die WhisperY für den ordnungsgemäßen Betrieb benötigt",
-      "microphoneDescription": "Nimmt Ihre Stimme für Diktat und Transkription auf",
-      "microphoneTitle": "Mikrofon",
-      "resetAccessibility": {
-        "description": "Dadurch wird WhisperY aus den Bedienungshilfen-Berechtigungen entfernt. Sie müssen den Zugriff unter Systemeinstellungen > Datenschutz & Sicherheit > Bedienungshilfen erneut gewähren.",
-        "label": "Bedienungshilfen-Berechtigungen zurücksetzen",
-        "rowDescription": "Probleme nach Neuinstallation oder Neuerstellung der App beheben, indem WhisperY in den Systemeinstellungen entfernt und erneut hinzugefügt wird",
-        "title": "Bedienungshilfen-Berechtigungen zurücksetzen"
-      },
-      "optional": "Optional",
-      "systemAudioTitle": "Systemaudio",
-      "systemAudioDescription": "Transkribiert Meetings, Anrufe, Vorträge, Podcasts und andere Systemaudios.",
-      "grantAccess": "Zugriff gewähren",
-      "test": "Testen",
-      "testAndGrant": "Testen & erteilen",
-      "title": "Berechtigungen",
-      "troubleshoot": "Fehlerbehebung",
-      "troubleshootingTitle": "Fehlerbehebung"
-    },
-    "privacy": {
-      "cloudBackup": "Cloud-Backup",
-      "cloudBackupDescription": "Sichern Sie Ihre Transkriptionen und Notizen in der Cloud für nahtlosen Zugriff auf allen Geräten.",
-      "cloudNotesMigration": "Notizen werden gesichert… {{done}} / {{total}}",
-      "cloudNotesMigrationDone": "Alle Notizen gesichert",
-      "description": "Steuern Sie, welche Daten Ihr Gerät verlassen. Standardmäßig ist alles deaktiviert.",
-      "title": "Datenschutz",
-      "usageAnalytics": "Nutzungsanalysen",
-      "usageAnalyticsDescription": "Helfen Sie uns, WhisperY zu verbessern, indem Sie anonyme Leistungsdaten teilen. Wir senden niemals Transkriptionsinhalte – nur Timing- und Fehlerdaten.",
-      "dataRetention": "Datenaufbewahrung",
-      "dataRetentionDescription": "Transkriptionen und Audio lokal im Verlauf speichern. Wenn deaktiviert, werden Transkriptionen eingefügt, aber nicht gespeichert.",
-      "hoursAgo": "vor {{count}} Std.",
-      "justNow": "gerade eben",
-      "lastSynced": "Zuletzt synchronisiert {{time}}",
-      "minutesAgo": "vor {{count}} Min.",
-      "audioRetention": "Audio-Aufbewahrung",
-      "audioRetentionDescription": "Audioaufnahmen lokal für erneute Transkription und Download speichern. Dateien werden nach Ablauf der Aufbewahrungsfrist automatisch gelöscht.",
-      "audioRetentionDisabled": "Deaktiviert",
-      "audioRetentionDays": "{{count}} Tage",
-      "audioStorageUsage": "Speicherverbrauch",
-      "audioStorageUsageDescription": "Auf diesem Gerät gespeicherte Audiodateien",
-      "audioStorageFiles": "{{count}} Dateien, {{size}}",
-      "audioStorageEmpty": "Keine Audiodateien gespeichert",
-      "clearAllAudio": "Alle Audiodateien löschen",
-      "clearAllAudioConfirm": "Alle gespeicherten Audiodateien löschen? Dies kann nicht rückgängig gemacht werden."
-    },
-    "prompts": {
-      "description": "Den einheitlichen System-Prompt anzeigen, anpassen und testen, der Textbereinigung und Anweisungserkennung steuert",
-      "title": "Prompt-Studio"
     },
     "speechToText": {
       "title": "Spracherkennung",
-      "description": "Wählen Sie eine Engine für Diktat und Notizaufnahme",
-      "tabs": {
-        "dictation": "Diktat",
-        "noteRecording": "Notizaufnahme"
-      },
-      "selfHostedStreamingNote": "Erfordert einen Server, der Streaming-Transkription unterstützt."
-    },
-    "llms": {
-      "title": "Sprachmodelle",
-      "description": "Konfigurieren Sie Modelle für Bereinigung, Notizformatierung und Chat",
-      "tabs": {
-        "dictationCleanup": "Diktat-Bereinigung",
-        "noteFormatting": "Notizformatierung",
-        "chatIntelligence": "Chat-Intelligenz"
-      }
-    },
-    "transcription": {
-      "customSetup": "Benutzerdefinierte Einrichtung",
-      "customSetupDescription": "Verwenden Sie Ihren eigenen Anbieter und API-Schlüssel.",
-      "description": "Wählen Sie, wie WhisperY Ihre Stimme transkribiert",
-      "modes": {
-        "openwhispr": "OpenWhispr Cloud",
-        "providers": "Cloud-Anbieter",
-        "local": "Lokal",
-        "selfHosted": "Selbst gehostet",
-        "openwhisprDesc": "Zuverlässige Ergebnisse. Keine Einrichtung nötig.",
-        "providersDesc": "Eigenen API-Schlüssel nutzen.",
-        "localDesc": "Modelle auf dem Gerät. Voll privat.",
-        "selfHostedDesc": "Eigener Server in Ihrem Netzwerk."
-      },
-      "openwhisprCloud": "OpenWhispr Cloud",
-      "openwhisprCloudDescription": "Zuverlässige Ergebnisse. Keine Einrichtung nötig.",
-      "title": "Sprache-zu-Text",
-      "toasts": {
-        "switchedCloud": {
-          "description": "Transkription verwendet jetzt den OpenWhispr-Cloud-Dienst.",
-          "title": "Zu OpenWhispr Cloud gewechselt"
-        },
-        "switchedCustom": {
-          "description": "Konfigurieren Sie Ihren eigenen Anbieter und API-Schlüssel.",
-          "title": "Zu benutzerdefinierter Einrichtung gewechselt"
-        },
-        "switchedProviders": {
-          "title": "Cloud-Anbieter",
-          "description": "Verwendung Ihrer eigenen API-Schlüssel."
-        },
-        "switchedLocal": {
-          "title": "Lokal",
-          "description": "Transkription wird lokal auf Ihrem Gerät ausgeführt."
-        },
-        "switchedSelfHosted": {
-          "title": "Selbst gehostet",
-          "description": "Verwendung Ihres eigenen Servers."
-        }
-      },
-      "gpuDevice": {
-        "title": "Transkriptions-GPU",
-        "description": "GPU für lokale Spracherkennung"
-      },
-      "diarization": {
-        "title": "Sprechererkennung",
-        "description": "Einzelne Sprecher in Besprechungsaufnahmen identifizieren",
-        "modelsReady": "Modelle bereit",
-        "deleteModels": "Modelle löschen"
-      }
-    },
-    "intelligence": {
-      "gpuDevice": {
-        "title": "Intelligenz-GPU",
-        "description": "GPU für lokale KI-Verarbeitung"
-      }
-    },
-    "selfHosted": {
-      "endpointUrl": "Endpunkt-URL",
-      "serverUrl": "Server-URL",
-      "apiKeyOptional": "API-Schlüssel (optional)"
+      "description": "Wählen Sie eine Engine für Diktat und Notizaufnahme"
     }
   },
   "models": {
-    "learnMore": "Mehr erfahren",
-    "descriptions": {
-      "parakeet": {
-        "parakeet_tdt_0_6b_v3": "Schnelle mehrsprachige ASR mit automatischer Spracherkennung (25 Sprachen)"
-      },
-      "whisper": {
-        "tiny": "Am schnellsten, geringere Qualität",
-        "base": "Gute Balance",
-        "small": "Bessere Qualität, langsamer",
-        "medium": "Hohe Qualität",
-        "large": "Beste Qualität, am langsamsten",
-        "turbo": "Schnell mit guter Qualität"
-      },
-      "transcription": {
-        "openai_gpt_4o_mini_transcribe": "Schnelle und genaue Transkription",
-        "openai_gpt_4o_transcribe": "Genaueste Transkription",
-        "openai_whisper_1": "Originales Whisper-Modell",
-        "groq_whisper_large_v3": "Hochpräzise Spracherkennung",
-        "groq_whisper_large_v3_turbo": "216x Echtzeitgeschwindigkeit",
-        "mistral_voxtral_mini_latest": "Schnelle mehrsprachige Transkription"
-      },
-      "cloud": {
-        "openai_gpt_5_4": "Frontier-Modell für komplexes Reasoning",
-        "openai_gpt_5_2": "Starkes Reasoning-Modell",
-        "openai_gpt_5_mini": "Schnell und kosteneffizient",
-        "openai_gpt_5_nano": "Ultraschnell, niedrige Latenz",
-        "openai_gpt_4_1": "Starke Basis, 1M Kontext",
-        "openai_gpt_4_1_mini": "Kleineres GPT-4.1-Modell",
-        "openai_gpt_4_1_nano": "GPT-4.1 mit der niedrigsten Latenz",
-        "anthropic_claude_sonnet_4_5": "Ausgewogene Leistung",
-        "anthropic_claude_haiku_4_5": "Schnell mit nahezu Frontier-Intelligenz",
-        "anthropic_claude_opus_4_5": "Leistungsstärkstes Claude-Modell",
-        "gemini_gemini_3_pro_preview": "Flaggschiff der nächsten Generation für komplexes Reasoning",
-        "gemini_gemini_3_flash_preview": "Ultraschnelles Modell der nächsten Generation mit hoher Leistungsfähigkeit",
-        "gemini_gemini_2_5_flash_lite": "Niedrigste Latenz und Kosten",
-        "groq_qwen_qwen3_32b": "Leistungsstarkes Reasoning-Modell, 131K Kontext",
-        "groq_openai_gpt_oss_120b": "OpenAIs Open-Source-Flaggschiff, 500 T/s",
-        "groq_openai_gpt_oss_20b": "Schnelles Open-Source-Modell, 1000 T/s",
-        "groq_llama_3_3_70b_versatile": "Vielseitiges Modell von Meta, 280 T/s",
-        "groq_llama_3_1_8b_instant": "Ultraschnell 560 T/s, 131K Kontext",
-        "groq_llama_4_scout": "Effizientes Multimodal von Meta, 750 T/s",
-        "groq_compound": "Groqs Compound-System, 450 T/s",
-        "groq_compound_mini": "Schnelles Compound-System, 3x niedrigere Latenz",
-        "groq_kimi_k2_0905": "Moonshot AI 1T MoE, 256K Kontext"
-      },
-      "enterprise": {
-        "bedrock_claude_haiku_4_5": "Schnell und günstig. Ideal zum Bereinigen von Text.",
-        "bedrock_claude_sonnet_4_6": "Ausgewogen. Empfohlener Standard für den Agent-Modus.",
-        "bedrock_claude_opus_4_7": "Höchste Intelligenz. Für komplexe Aufgaben im Agent-Modus.",
-        "bedrock_nova_lite": "Günstigste Option. Nativ in AWS, ideal für hohe Volumen.",
-        "vertex_gemini_2_5_flash": "Fast multimodal model via Vertex",
-        "vertex_gemini_2_5_pro": "Advanced reasoning via Vertex"
-      },
-      "local": {
-        "qwen_qwen3_5_9b_q4_k_m": "Leistungsstarkes Hybridmodell",
-        "qwen_qwen3_5_4b_q4_k_m": "Ausgewogenes Qwen3.5 für allgemeine Nutzung",
-        "qwen_qwen3_5_2b_q4_k_m": "Kompaktes Qwen3.5 für schnelle Aufgaben",
-        "qwen_qwen3_8b_q4_k_m": "Neuestes Qwen3 mit Thinking-Mode-Unterstützung",
-        "qwen_qwen3_8b_q5_k_m": "Qwen3 mit höherer Qualität und Thinking-Mode",
-        "qwen_qwen3_4b_q4_k_m": "Kompaktes Qwen3 mit Reasoning-Fähigkeiten",
-        "qwen_qwen3_1_7b_q8_0": "Kleines, aber fähiges Qwen3-Modell",
-        "qwen_qwen3_32b_q4_k_m": "Leistungsstärkstes lokales Qwen3 mit tiefem Reasoning",
-        "qwen_qwen2_5_1_5b_instruct_q5_k_m": "Kleines Modell, gut für grundlegende Aufgaben",
-        "qwen_qwen2_5_3b_instruct_q5_k_m": "Ausgewogenes Modell für den allgemeinen Einsatz",
-        "qwen_qwen2_5_7b_instruct_q4_k_m": "Großes Modell mit hoher Qualität (Q4_K_M)",
-        "qwen_qwen2_5_7b_instruct_q5_k_m": "Großes Modell, hochwertiges Reasoning (Q5_K_M)",
-        "mistral_mistral_7b_instruct_v0_3_q4_k_m": "Schnelles und effizientes Instruction-Modell",
-        "mistral_mistral_7b_instruct_v0_3_q5_k_m": "Instruction-Modell mit höherer Qualität",
-        "mistral_nemo_12b_instruct_q4_k_m": "Mistrals 12B-Modell, starke mehrsprachige Leistung",
-        "llama_llama_3_2_1b_instruct_q4_k_m": "Winziges Modell für Edge-Geräte",
-        "llama_llama_3_2_3b_instruct_q4_k_m": "Kleines, aber fähiges mehrsprachiges Modell",
-        "llama_llama_3_1_8b_instruct_q4_k_m": "Leistungsstarkes Modell mit hoher Performance",
-        "openai_oss_gpt_oss_20b_mxfp4": "Open-Weight-Modell von OpenAI für Consumer-Hardware",
-        "gemma_gemma_3_4b_it_q4_k_m": "Googles Open-Weight-Modell, gutes Gleichgewicht aus Geschwindigkeit und Qualität",
-        "gemma_gemma_4_31b_it_q4_k_m": "Googles größtes Gemma 4, beste Qualität",
-        "gemma_gemma_4_26b_a4b_it_q4_k_m": "Googles MoE Gemma 4, schnell mit 4B aktiven Parametern",
-        "gemma_gemma_4_e4b_it_q4_k_m": "Googles neuestes multimodales Modell, starkes Reasoning",
-        "gemma_gemma_4_e2b_it_q4_k_m": "Kompaktes Gemma 4 von Google, schnell und effizient",
-        "gemma_gemma_3_12b_it_q4_k_m": "Googles Mittelklasse-Modell, starkes Reasoning",
-        "gemma_gemma_3_1b_it_q4_k_m": "Ultraschnelles Google-Modell, ideal für kurze Diktat-Bereinigung"
-      },
-      "diarization": {
-        "segmentation": "Sprachgrenzerkennung für die Sprecherzuordnung",
-        "embedding_en": "Stimmerkennung zur Sprecheridentifikation"
-      }
-    }
+    "learnMore": "Mehr erfahren"
   },
   "dictionary": {
     "addWord": "Wort hinzufügen",
@@ -1426,7 +568,6 @@
     "clearAll": "Alle löschen",
     "howItWorks": "So funktioniert es",
     "howItWorksDetail": "Hinzugefügte Wörter werden in den KI-Prompt aufgenommen, damit das Modell diese Begriffe bei der Transkriptionsbereinigung erkennt und beibehält.",
-    "autoManaged": "Agent-Name (automatisch verwaltet)",
     "inputHint": "Enter drücken zum Hinzufügen",
     "title": "Benutzerdefiniertes Wörterbuch",
     "description": "Bringe der KI dein Vokabular bei – Namen, Fachbegriffe und Ausdrücke, die sie sonst übersehen könnte",
@@ -1436,43 +577,8 @@
   },
   "sidebar": {
     "home": "Startseite",
-    "notes": "Notizen",
-    "upload": "Hochladen",
     "dictionary": "Wörterbuch",
-    "referral": "Gratis-Monat erhalten",
-    "settings": "Einstellungen",
-    "limitReached": "Wochenlimit erreicht",
-    "limitReachedDescription": "Upgraden Sie auf Pro für unbegrenzte Transkriptionen.",
-    "viewPlans": "Tarife ansehen",
-    "upgradeTitle": "Auf Pro upgraden",
-    "upgradeDescription": "Unbegrenzte Transkriptionen und mehr.",
-    "learnMore": "Mehr erfahren",
-    "integrations": "Integrationen",
-    "defaultUser": "Benutzer",
-    "notSignedIn": "Nicht angemeldet",
-    "chat": "Chat"
-  },
-  "chat": {
-    "newChat": "Neuer Chat",
-    "search": "Unterhaltungen suchen...",
-    "archived": "Archiviert",
-    "noConversations": "Starten Sie Ihre erste Unterhaltung",
-    "selectChat": "Wählen Sie eine Unterhaltung oder starten Sie eine neue",
-    "noResults": "Keine passenden Unterhaltungen",
-    "today": "Heute",
-    "yesterday": "Gestern",
-    "previousWeek": "Letzte 7 Tage",
-    "older": "Älter",
-    "archive": "Archivieren",
-    "unarchive": "Dearchivieren",
-    "delete": "Löschen",
-    "deleteConfirm": "Diese Unterhaltung wird dauerhaft gelöscht. Dies kann nicht rückgängig gemacht werden.",
-    "editTitle": "Doppelklick zum Bearbeiten des Titels",
-    "untitled": "Ohne Titel",
-    "searchChats": "Chats suchen",
-    "searchTitle": "Unterhaltungen suchen",
-    "searchDescription": "In allen Unterhaltungen suchen",
-    "newChatEmpty": "Fragen Sie zu Ihren Notizen, Transkripten oder anderem"
+    "settings": "Einstellungen"
   },
   "tccReset": {
     "title": "Berechtigungen für WhisperY erneut erteilen",
@@ -1499,16 +605,9 @@
       "hotkeyUnavailable": {
         "title": "Tastenkombination nicht verfügbar",
         "description": "Die ausgewählte Tastenkombination konnte nicht registriert werden. Bitte wähle eine andere in den Einstellungen."
-      },
-      "addedToDict": "{{words}} zu deinem Wörterbuch hinzugefügt",
-      "undo": "Rückgängig",
-      "accessibilityMissing": {
-        "title": "Bedienungshilfen-Berechtigungen erforderlich",
-        "description": "WhisperY benötigt Bedienungshilfen-Berechtigungen, um Ihren Hotkey zu erkennen und Text einzufügen. Bitte aktivieren Sie diese in der Systemsteuerung."
       }
     },
     "mic": {
-      "hotkeyToSpeak": "{{hotkey}} zum Sprechen",
       "recording": "Aufnahme...",
       "processing": "Verarbeitung...",
       "clickToSpeak": "Klicken zum Sprechen"
@@ -1527,89 +626,12 @@
       "closeTab": "Du kannst diesen Tab schließen."
     }
   },
-  "integrations": {
-    "title": "Integrationen",
-    "description": "Verbinde Dienste, um deinen Workflow zu verbessern",
-    "googleCalendar": {
-      "title": "Google Calendar",
-      "optional": "Optional",
-      "description": "Meeting-Titel und Teilnehmer automatisch aus deinem Kalender übernehmen.",
-      "connect": "Google Calendar verbinden",
-      "connecting": "Verbinde...",
-      "connected": "Verbunden",
-      "addAnother": "Weiteren Kalender hinzufügen",
-      "disconnect": "Trennen",
-      "disconnectConfirm": "{{email}} trennen?",
-      "disconnectDescription": "Besprechungsnotizen werden von diesem Kalender nicht mehr aufgezeichnet.",
-      "systemAudioRequired": "Systemaudio-Berechtigung erforderlich",
-      "systemAudioDescription": "Zum Transkribieren von Meetings benötigt OpenWhispr die Systemaudio-Berechtigung, um den Ton anderer Teilnehmer aufzunehmen. Wir nehmen Ihren Bildschirm nie auf. Sie werden zu den Systemeinstellungen weitergeleitet, um diese zu aktivieren.",
-      "openSettings": "Systemeinstellungen öffnen"
-    },
-    "sections": {
-      "calendar": "Kalender",
-      "api": "API",
-      "mcp": "MCP"
-    },
-    "api": {
-      "title": "API-Schlüssel",
-      "description": "Verwalte API-Schlüssel für programmatischen Zugriff",
-      "proRequired": "Upgrade auf einen kostenpflichtigen Plan, um die API zu nutzen",
-      "manage": "Schlüssel verwalten",
-      "viewPlans": "Pläne ansehen",
-      "dialogTitle": "API-Schlüssel"
-    },
-    "mcp": {
-      "title": "Bring deine Notizen in deine KI-Tools",
-      "description": "Chatte, suche und arbeite mit deinen Notizen in Claude, ChatGPT und Cursor.",
-      "step1": "Füge OpenWhispr MCP in deinem KI-Tool mit der öffentlichen URL hinzu",
-      "step2": "Erstelle oben einen API-Schlüssel mit den benötigten Berechtigungen.",
-      "step3": "Füge den Schlüssel als Authorization-Header ein, um zu verbinden.",
-      "learnMore": "Mehr erfahren",
-      "viewPlans": "Pläne ansehen",
-      "copyUrl": "MCP-URL kopieren",
-      "proRequired": "Upgrade auf einen kostenpflichtigen Plan, um OpenWhispr mit Claude, ChatGPT und Cursor zu verbinden.",
-      "copied": "Kopiert"
-    },
-    "plan": {
-      "title": "Dein Plan",
-      "current": "Aktuell",
-      "free": "Kostenlos",
-      "freeLimit": "5 Meetings / Monat",
-      "essential": "Essential",
-      "essentialLimit": "20 Meetings / Monat",
-      "pro": "Pro",
-      "proLimit": "Unbegrenzt",
-      "upgrade": "Upgrade"
-    },
-    "notABot": {
-      "title": "OpenWhispr ist ein Meeting-Rekorder, kein Bot",
-      "description": "OpenWhispr erfasst Audio direkt von deinem System — es nimmt niemals als Teilnehmer an deinen Meetings teil. Verbinde einfach deinen Kalender und mach Notizen wie gewohnt."
-    }
-  },
-  "upcoming": {
-    "title": "Anstehende Meetings",
-    "transcriptions": "Transkriptionen",
-    "tomorrow": "Morgen",
-    "noMoreMeetings": "Keine weiteren Meetings heute",
-    "now": "Jetzt",
-    "join": "Beitreten",
-    "untitledEvent": "Unbenanntes Ereignis",
-    "systemAudioRequired": "Die Systemaudio-Berechtigung wird benötigt, um den Ton anderer Teilnehmer aufzunehmen.",
-    "openSettings": "Systemeinstellungen öffnen",
-    "signInRequired": "Melden Sie sich an, um Meeting-Aufnahmen zu nutzen",
-    "signInDescription": "Erstellen Sie ein Konto oder melden Sie sich an, um Meetings aufzunehmen und zu transkribieren.",
-    "connectCalendar": "Kalender verbinden",
-    "connectCalendarDescription": "Verknüpfe deinen Google Kalender, um anstehende Meetings zu sehen und automatisch Notizen aufzuzeichnen.",
-    "notABot": "OpenWhispr nimmt über dein Systemaudio auf — es tritt niemals als Bot deinen Meetings bei.",
-    "connectCalendarButton": "Kalender verbinden"
-  },
   "commandSearch": {
     "title": "Suche",
     "description": "In Notizen und Transkripten suchen",
     "shortPlaceholder": "Suche",
     "placeholder": "Notizen und Transkripte durchsuchen…",
     "sections": {
-      "notes": "Notizen",
       "transcripts": "Transkripte"
     },
     "noResults": "Keine Ergebnisse",
@@ -1618,17 +640,6 @@
       "navigate": "Navigieren",
       "open": "Öffnen",
       "dismiss": "Schließen"
-    }
-  },
-  "updateNotification": {
-    "title": "WhisperY-Update verfügbar",
-    "body": "Version {{version}} steht zum Download bereit",
-    "cta": "Jetzt aktualisieren"
-  },
-  "transcript": {
-    "speaker": {
-      "you": "Du",
-      "others": "Andere"
     }
   }
 }

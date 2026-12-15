@@ -1,6 +1,5 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
-import { PROMPTS_BY_LOCALE } from "./locales/prompts";
 import { TRANSLATIONS_BY_LOCALE } from "./locales/translations";
 
 export const SUPPORTED_UI_LANGUAGES = [
@@ -39,43 +38,33 @@ export function normalizeUiLanguage(language: string | null | undefined): UiLang
 const resources = {
   en: {
     translation: TRANSLATIONS_BY_LOCALE.en,
-    prompts: PROMPTS_BY_LOCALE.en,
   },
   es: {
     translation: TRANSLATIONS_BY_LOCALE.es,
-    prompts: PROMPTS_BY_LOCALE.es,
   },
   fr: {
     translation: TRANSLATIONS_BY_LOCALE.fr,
-    prompts: PROMPTS_BY_LOCALE.fr,
   },
   de: {
     translation: TRANSLATIONS_BY_LOCALE.de,
-    prompts: PROMPTS_BY_LOCALE.de,
   },
   pt: {
     translation: TRANSLATIONS_BY_LOCALE.pt,
-    prompts: PROMPTS_BY_LOCALE.pt,
   },
   it: {
     translation: TRANSLATIONS_BY_LOCALE.it,
-    prompts: PROMPTS_BY_LOCALE.it,
   },
   ru: {
     translation: TRANSLATIONS_BY_LOCALE.ru,
-    prompts: PROMPTS_BY_LOCALE.ru,
   },
   ja: {
     translation: TRANSLATIONS_BY_LOCALE.ja,
-    prompts: PROMPTS_BY_LOCALE.ja,
   },
   "zh-CN": {
     translation: TRANSLATIONS_BY_LOCALE["zh-CN"],
-    prompts: PROMPTS_BY_LOCALE["zh-CN"],
   },
   "zh-TW": {
     translation: TRANSLATIONS_BY_LOCALE["zh-TW"],
-    prompts: PROMPTS_BY_LOCALE["zh-TW"],
   },
 } as const;
 
@@ -91,8 +80,6 @@ void i18n.use(initReactI18next).init({
   resources,
   lng: initialLanguage,
   fallbackLng: "en",
-  ns: ["translation", "prompts"],
-  defaultNS: "translation",
   interpolation: {
     escapeValue: false,
   },
