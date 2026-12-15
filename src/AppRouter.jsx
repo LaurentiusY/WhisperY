@@ -1,7 +1,6 @@
 import React, { Suspense, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import App from "./App.jsx";
-import UpdateNotificationOverlay from "./components/UpdateNotificationOverlay.tsx";
 import { useTheme } from "./hooks/useTheme";
 
 const ControlPanel = React.lazy(() => import("./components/ControlPanel.tsx"));
@@ -9,12 +8,6 @@ const OnboardingFlow = React.lazy(() => import("./components/OnboardingFlow.tsx"
 
 export default function AppRouter() {
   useTheme();
-  const params = window.location.search;
-
-  if (params.includes("update-notification=true")) {
-    return <UpdateNotificationOverlay />;
-  }
-
   return <MainApp />;
 }
 

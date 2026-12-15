@@ -27,8 +27,6 @@ export interface ApiKeySettings {
 }
 
 export interface PrivacySettings {
-  telemetryEnabled: boolean;
-  audioRetentionDays: number;
   dataRetentionEnabled: boolean;
 }
 
@@ -38,7 +36,6 @@ export interface ThemeSettings {
 
 function useSettingsInternal() {
   const store = useSettingsStore();
-  const { setCustomDictionary } = store;
 
   const hasInitialized = useRef(false);
   useEffect(() => {
@@ -52,17 +49,6 @@ function useSettingsInternal() {
       );
     });
   }, []);
-
-  // Listen for dictionary updates from main process (auto-learn corrections)
-  useEffect(() => {
-    if (typeof window === "undefined" || !window.electronAPI?.onDictionaryUpdated) return;
-    const unsubscribe = window.electronAPI?.onDictionaryUpdated((words: string[]) => {
-      if (Array.isArray(words)) {
-        setCustomDictionary(words);
-      }
-    });
-    return unsubscribe;
-  }, [setCustomDictionary]);
 
   return {
     uiLanguage: store.uiLanguage,
@@ -105,16 +91,10 @@ function useSettingsInternal() {
     setAutoPasteEnabled: store.setAutoPasteEnabled,
     keepTranscriptionInClipboard: store.keepTranscriptionInClipboard,
     setKeepTranscriptionInClipboard: store.setKeepTranscriptionInClipboard,
-    telemetryEnabled: store.telemetryEnabled,
-    setTelemetryEnabled: store.setTelemetryEnabled,
-    audioRetentionDays: store.audioRetentionDays,
-    setAudioRetentionDays: store.setAudioRetentionDays,
     dataRetentionEnabled: store.dataRetentionEnabled,
-    setDataRetentionEnabled: store.setDataRetentionEnabled,
     historyDisplayLimit: store.historyDisplayLimit,
     setHistoryDisplayLimit: store.setHistoryDisplayLimit,
     updateTranscriptionSettings: store.updateTranscriptionSettings,
-    updateApiKeys: store.updateApiKeys,
   };
 }
 

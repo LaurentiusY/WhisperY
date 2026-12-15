@@ -19,15 +19,6 @@ const MAIN_OVERLAY_TYPE =
         : "toolbar"
       : "normal";
 
-const FLOATING_OVERLAY_TYPE =
-  process.platform === "darwin"
-    ? "panel"
-    : process.platform === "linux"
-      ? isKDEWayland
-        ? "normal"
-        : "toolbar"
-      : "normal";
-
 const WINDOW_SIZES = {
   BASE: { width: 96, height: 96 },
   WITH_MENU: { width: 240, height: 280 },
@@ -101,27 +92,6 @@ const CONTROL_PANEL_CONFIG = {
   type: "normal",
 };
 
-const NOTIFICATION_WINDOW_CONFIG = {
-  width: 392,
-  height: 92,
-  frame: false,
-  transparent: true,
-  alwaysOnTop: true,
-  skipTaskbar: true,
-  resizable: false,
-  focusable: false,
-  hasShadow: false,
-  show: false,
-  webPreferences: {
-    preload: path.join(__dirname, "..", "..", "preload.js"),
-    nodeIntegration: false,
-    contextIsolation: true,
-    sandbox: true,
-  },
-  visibleOnAllWorkspaces: process.platform !== "win32",
-  type: FLOATING_OVERLAY_TYPE,
-};
-
 class WindowPositionUtil {
   static getMainWindowPosition(display, customSize = null, position = "bottom-right") {
     const { width, height } = customSize || WINDOW_SIZES.BASE;
@@ -141,15 +111,6 @@ class WindowPositionUtil {
       y = Math.max(0, workArea.y + workArea.height - height - MARGIN);
     }
 
-    return { x, y, width, height };
-  }
-
-  static getNotificationPosition(display) {
-    const { width, height } = NOTIFICATION_WINDOW_CONFIG;
-    const MARGIN = 16;
-    const workArea = display.workArea || display.bounds;
-    const x = Math.max(0, workArea.x + workArea.width - width - MARGIN);
-    const y = Math.max(0, workArea.y + MARGIN);
     return { x, y, width, height };
   }
 
@@ -178,41 +139,9 @@ class WindowPositionUtil {
   }
 }
 
-const AGENT_OVERLAY_CONFIG = {
-  width: 420,
-  height: 300,
-  minWidth: 360,
-  minHeight: 200,
-  maxWidth: 800,
-  maxHeight: 10000,
-  frame: false,
-  alwaysOnTop: true,
-  transparent: true,
-  show: false,
-  skipTaskbar: true,
-  hasShadow: false,
-  focusable: true,
-  resizable: false,
-  fullScreenable: false,
-  acceptsFirstMouse: true,
-  type: FLOATING_OVERLAY_TYPE,
-  visibleOnAllWorkspaces: process.platform !== "win32",
-  webPreferences: {
-    preload: path.join(__dirname, "..", "..", "preload.js"),
-    nodeIntegration: false,
-    contextIsolation: true,
-    sandbox: false,
-    webSecurity: false,
-    spellcheck: false,
-    backgroundThrottling: false,
-  },
-};
-
 module.exports = {
   MAIN_WINDOW_CONFIG,
   CONTROL_PANEL_CONFIG,
-  AGENT_OVERLAY_CONFIG,
-  NOTIFICATION_WINDOW_CONFIG,
   WINDOW_SIZES,
   WindowPositionUtil,
 };

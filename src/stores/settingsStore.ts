@@ -52,7 +52,6 @@ migratePreferredLanguage();
 
 const BOOLEAN_SETTINGS = new Set([
   "preferBuiltInMic",
-  "telemetryEnabled",
   "audioCuesEnabled",
   "pauseMediaOnDictation",
   "floatingIconAutoHide",
@@ -64,7 +63,7 @@ const BOOLEAN_SETTINGS = new Set([
 
 const ARRAY_SETTINGS = new Set(["customDictionary"]);
 
-const NUMERIC_SETTINGS = new Set(["audioRetentionDays", "historyDisplayLimit"]);
+const NUMERIC_SETTINGS = new Set(["historyDisplayLimit"]);
 
 export interface SettingsState
   extends TranscriptionSettings,
@@ -100,9 +99,6 @@ export interface SettingsState
   setTheme: (value: "light" | "dark" | "auto") => void;
   historyDisplayLimit: number;
   setHistoryDisplayLimit: (limit: number) => void;
-  setTelemetryEnabled: (value: boolean) => void;
-  setAudioRetentionDays: (days: number) => void;
-  setDataRetentionEnabled: (value: boolean) => void;
   setAudioCuesEnabled: (value: boolean) => void;
   setPauseMediaOnDictation: (value: boolean) => void;
   setFloatingIconAutoHide: (enabled: boolean) => void;
@@ -112,7 +108,6 @@ export interface SettingsState
   setKeepTranscriptionInClipboard: (value: boolean) => void;
 
   updateTranscriptionSettings: (settings: Partial<TranscriptionSettings>) => void;
-  updateApiKeys: (keys: Partial<ApiKeySettings>) => void;
 }
 
 function createStringSetter(key: string) {
@@ -175,14 +170,6 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
     const v = readString("theme", "auto");
     if (v === "light" || v === "dark" || v === "auto") return v;
     return "auto" as const;
-  })(),
-  telemetryEnabled: readBoolean("telemetryEnabled", false),
-  audioRetentionDays: (() => {
-    if (!isBrowser) return 0;
-    const stored = localStorage.getItem("audioRetentionDays");
-    if (stored === null) return 0;
-    const parsed = parseInt(stored, 10);
-    return isNaN(parsed) ? 0 : parsed;
   })(),
   historyDisplayLimit: (() => {
     if (!isBrowser) return 10;
@@ -279,23 +266,6 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
     if (isBrowser) localStorage.setItem("historyDisplayLimit", String(limit));
     set({ historyDisplayLimit: limit });
   },
-
-  setTelemetryEnabled: createBooleanSetter("telemetryEnabled"),
-  setAudioRetentionDays: (days: number) => {
-    if (isBrowser) localStorage.setItem("audioRetentionDays", String(days));
-    set({ audioRetentionDays: days });
-  },
-  setDataRetentionEnabled: (value: boolean) => {
-    if (isBrowser) localStorage.setItem("dataRetentionEnabled", String(value));
-    set({ dataRetentionEnabled: value });
-    logger.info(
-      value
-        ? "Data retention enabled — transcriptions and audio will be saved"
-        : "Data retention disabled — transcriptions and audio will not be saved",
-      {},
-      "settings"
-    );
-  },
   setAudioCuesEnabled: createBooleanSetter("audioCuesEnabled"),
   setPauseMediaOnDictation: createBooleanSetter("pauseMediaOnDictation"),
 
@@ -340,13 +310,6 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
     if (settings.cloudTranscriptionBaseUrl !== undefined)
       s.setCloudTranscriptionBaseUrl(settings.cloudTranscriptionBaseUrl);
     if (settings.customDictionary !== undefined) s.setCustomDictionary(settings.customDictionary);
-  },
-
-  updateApiKeys: (keys: Partial<ApiKeySettings>) => {
-    const s = useSettingsStore.getState();
-    if (keys.openaiApiKey !== undefined) s.setOpenaiApiKey(keys.openaiApiKey);
-    if (keys.customTranscriptionApiKey !== undefined)
-      s.setCustomTranscriptionApiKey(keys.customTranscriptionApiKey);
   },
 }));
 

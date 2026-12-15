@@ -1,7 +1,6 @@
 const { ipcMain, app, shell, BrowserWindow, systemPreferences } = require("electron");
 const path = require("path");
 const fs = require("fs");
-const crypto = require("crypto");
 const debugLogger = require("./debugLogger");
 const GnomeShortcutManager = require("./gnomeShortcut");
 const HyprlandShortcutManager = require("./hyprlandShortcut");
@@ -14,24 +13,13 @@ class IPCHandlers {
     this.databaseManager = managers.databaseManager;
     this.clipboardManager = managers.clipboardManager;
     this.windowManager = managers.windowManager;
-    this.updateManager = managers.updateManager;
     this.windowsKeyManager = managers.windowsKeyManager;
     this.linuxKeyManager = managers.linuxKeyManager;
     this.getTrayManager = managers.getTrayManager;
-    this.sessionId = crypto.randomUUID();
-    this._activeRecordingPipeline = null;
     this.audioStorageManager = new AudioStorageManager();
     this._audioCleanupInterval = null;
     this._setupAudioCleanup();
     this.setupHandlers();
-  }
-
-  _getDictionarySafe() {
-    try {
-      return this.databaseManager.getDictionary();
-    } catch {
-      return [];
-    }
   }
 
   _setupAudioCleanup() {
@@ -91,10 +79,6 @@ class IPCHandlers {
       return false;
     });
 
-    ipcMain.handle("app-quit", () => {
-      app.quit();
-    });
-
     ipcMain.handle("hide-window", () => {
       if (process.platform === "darwin") {
         this.windowManager.hideDictationPanel();
@@ -108,20 +92,8 @@ class IPCHandlers {
       this.windowManager.showDictationPanel();
     });
 
-    ipcMain.handle("force-stop-dictation", () => {
-      if (this.windowManager?.forceStopMacCompoundPush) {
-        this.windowManager.forceStopMacCompoundPush("manual");
-      }
-      return { success: true };
-    });
-
     ipcMain.handle("set-main-window-interactivity", (event, shouldCapture) => {
       this.windowManager.setMainWindowInteractivity(Boolean(shouldCapture));
-      return { success: true };
-    });
-
-    ipcMain.handle("set-notification-interactivity", (event, interactive) => {
-      this.windowManager.setNotificationInteractivity(Boolean(interactive));
       return { success: true };
     });
 
@@ -143,10 +115,6 @@ class IPCHandlers {
 
     ipcMain.handle("save-custom-transcription-key", async (_event, key) => {
       return this.environmentManager.saveCustomTranscriptionKey(key);
-    });
-
-    ipcMain.handle("create-production-env-file", async (event, apiKey) => {
-      return this.environmentManager.createProductionEnvFile(apiKey);
     });
 
     ipcMain.handle("db-save-transcription", async (event, text, rawText, options) => {
@@ -241,23 +209,6 @@ class IPCHandlers {
       return buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength);
     });
 
-    ipcMain.handle("delete-transcription-audio", async (event, id) => {
-      const result = this.audioStorageManager.deleteAudio(id);
-      if (result.success) {
-        this.databaseManager.updateTranscriptionAudio(id, {
-          hasAudio: 0,
-          audioDurationMs: null,
-          provider: null,
-          model: null,
-        });
-      }
-      return result;
-    });
-
-    ipcMain.handle("get-audio-storage-usage", async () => {
-      return this.audioStorageManager.getStorageUsage();
-    });
-
     ipcMain.handle("delete-all-audio", async () => {
       const result = this.audioStorageManager.deleteAllAudio();
       try {
@@ -275,10 +226,6 @@ class IPCHandlers {
         );
       }
       return result;
-    });
-
-    ipcMain.handle("get-transcription-by-id", async (event, id) => {
-      return this.databaseManager.getTranscriptionById(id);
     });
 
     // Dictionary handlers
@@ -319,18 +266,8 @@ class IPCHandlers {
       return this.clipboardManager.checkAccessibilityPermissions(silent);
     });
 
-    // Passes `true` to isTrustedAccessibilityClient to trigger the macOS system prompt
-    ipcMain.handle("prompt-accessibility-permission", async () => {
-      if (process.platform !== "darwin") return true;
-      return systemPreferences.isTrustedAccessibilityClient(true);
-    });
-
     ipcMain.handle("read-clipboard", async (event) => {
       return this.clipboardManager.readClipboard();
-    });
-
-    ipcMain.handle("write-clipboard", async (event, text) => {
-      return this.clipboardManager.writeClipboard(text, event.sender);
     });
 
     ipcMain.handle("check-paste-tools", async () => {
@@ -682,16 +619,8 @@ class IPCHandlers {
       return this.environmentManager.getActivationMode();
     });
 
-    ipcMain.handle("save-activation-mode", async (event, mode) => {
-      return this.environmentManager.saveActivationMode(mode);
-    });
-
     ipcMain.handle("get-ui-language", async () => {
       return this.environmentManager.getUiLanguage();
-    });
-
-    ipcMain.handle("save-ui-language", async (event, language) => {
-      return this.environmentManager.saveUiLanguage(language);
     });
 
     ipcMain.handle("set-ui-language", async (event, language) => {
@@ -722,8 +651,6 @@ class IPCHandlers {
         sound: "x-apple.systempreferences:com.apple.preference.sound?input",
         accessibility:
           "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility",
-        systemAudio:
-          "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture",
       },
       win32: {
         microphone: "ms-settings:privacy-microphone",
@@ -742,7 +669,6 @@ class IPCHandlers {
           microphone: i18nMain.t("systemSettings.microphone"),
           sound: i18nMain.t("systemSettings.sound"),
           accessibility: i18nMain.t("systemSettings.accessibility"),
-          systemAudio: i18nMain.t("systemSettings.systemAudio"),
         };
         return {
           success: false,
@@ -763,12 +689,6 @@ class IPCHandlers {
     ipcMain.handle("open-microphone-settings", () => openSystemSettings("microphone"));
     ipcMain.handle("open-sound-input-settings", () => openSystemSettings("sound"));
     ipcMain.handle("open-accessibility-settings", () => openSystemSettings("accessibility"));
-    ipcMain.handle("open-system-audio-settings", () => openSystemSettings("systemAudio"));
-
-    ipcMain.handle("toggle-media-playback", () => {
-      const mediaPlayer = require("./mediaPlayer");
-      return mediaPlayer.toggleMedia();
-    });
 
     ipcMain.handle("pause-media-playback", () => {
       const mediaPlayer = require("./mediaPlayer");
@@ -914,14 +834,6 @@ class IPCHandlers {
         return { success: false, error: error.message };
       }
     });
-
-    ipcMain.handle("check-for-updates", async () => null);
-    ipcMain.handle("download-update", async () => null);
-    ipcMain.handle("install-update", async () => null);
-    ipcMain.handle("get-app-version", async () => require("electron").app.getVersion());
-    ipcMain.handle("get-update-status", async () => ({ updateAvailable: false, updateDownloaded: false }));
-    ipcMain.handle("get-update-info", async () => null);
-
   }
 
   broadcastToWindows(channel, payload) {

@@ -6,44 +6,13 @@ const { normalizeUiLanguage } = require("./i18nMain");
 
 const PERSISTED_KEYS = [
   "OPENAI_API_KEY",
-  "ANTHROPIC_API_KEY",
-  "GEMINI_API_KEY",
-  "GROQ_API_KEY",
-  "MISTRAL_API_KEY",
-  "ASSEMBLYAI_API_KEY",
-  "DEEPGRAM_API_KEY",
   "CUSTOM_TRANSCRIPTION_API_KEY",
-  "CUSTOM_REASONING_API_KEY",
-  "LOCAL_TRANSCRIPTION_PROVIDER",
-  "PARAKEET_MODEL",
-  "LOCAL_WHISPER_MODEL",
-  "REASONING_PROVIDER",
-  "LOCAL_REASONING_MODEL",
-  "LLAMA_GPU_BACKEND",
-  "LLAMA_VULKAN_ENABLED",
   "DICTATION_KEY",
-  "AGENT_KEY",
-  "MEETING_KEY",
   "ACTIVATION_MODE",
   "FLOATING_ICON_AUTO_HIDE",
   "PANEL_START_POSITION",
   "START_MINIMIZED",
   "UI_LANGUAGE",
-  "WHISPER_CUDA_ENABLED",
-  "TRANSCRIPTION_GPU_INDEX",
-  "INTELLIGENCE_GPU_INDEX",
-  "BEDROCK_REGION",
-  "BEDROCK_PROFILE",
-  "BEDROCK_ACCESS_KEY_ID",
-  "BEDROCK_SECRET_ACCESS_KEY",
-  "BEDROCK_SESSION_TOKEN",
-  "AZURE_OPENAI_ENDPOINT",
-  "AZURE_OPENAI_API_KEY",
-  "AZURE_OPENAI_DEPLOYMENT",
-  "AZURE_OPENAI_API_VERSION",
-  "VERTEX_PROJECT",
-  "VERTEX_LOCATION",
-  "VERTEX_API_KEY",
 ];
 
 class EnvironmentManager {
@@ -97,54 +66,6 @@ class EnvironmentManager {
     return this._saveKey("OPENAI_API_KEY", key);
   }
 
-  getAnthropicKey() {
-    return this._getKey("ANTHROPIC_API_KEY");
-  }
-
-  saveAnthropicKey(key) {
-    return this._saveKey("ANTHROPIC_API_KEY", key);
-  }
-
-  getGeminiKey() {
-    return this._getKey("GEMINI_API_KEY");
-  }
-
-  saveGeminiKey(key) {
-    return this._saveKey("GEMINI_API_KEY", key);
-  }
-
-  getGroqKey() {
-    return this._getKey("GROQ_API_KEY");
-  }
-
-  saveGroqKey(key) {
-    return this._saveKey("GROQ_API_KEY", key);
-  }
-
-  getMistralKey() {
-    return this._getKey("MISTRAL_API_KEY");
-  }
-
-  saveMistralKey(key) {
-    return this._saveKey("MISTRAL_API_KEY", key);
-  }
-
-  getAssemblyAIKey() {
-    return this._getKey("ASSEMBLYAI_API_KEY");
-  }
-
-  saveAssemblyAIKey(key) {
-    return this._saveKey("ASSEMBLYAI_API_KEY", key);
-  }
-
-  getDeepgramKey() {
-    return this._getKey("DEEPGRAM_API_KEY");
-  }
-
-  saveDeepgramKey(key) {
-    return this._saveKey("DEEPGRAM_API_KEY", key);
-  }
-
   getCustomTranscriptionKey() {
     return this._getKey("CUSTOM_TRANSCRIPTION_API_KEY");
   }
@@ -153,118 +74,12 @@ class EnvironmentManager {
     return this._saveKey("CUSTOM_TRANSCRIPTION_API_KEY", key);
   }
 
-  getCustomReasoningKey() {
-    return this._getKey("CUSTOM_REASONING_API_KEY");
-  }
-
-  saveCustomReasoningKey(key) {
-    return this._saveKey("CUSTOM_REASONING_API_KEY", key);
-  }
-
-  // Enterprise providers — AWS Bedrock
-  getBedrockRegion() {
-    return this._getKey("BEDROCK_REGION");
-  }
-  saveBedrockRegion(value) {
-    return this._saveKey("BEDROCK_REGION", value);
-  }
-  getBedrockProfile() {
-    return this._getKey("BEDROCK_PROFILE");
-  }
-  saveBedrockProfile(value) {
-    return this._saveKey("BEDROCK_PROFILE", value);
-  }
-  getBedrockAccessKeyId() {
-    return this._getKey("BEDROCK_ACCESS_KEY_ID");
-  }
-  saveBedrockAccessKeyId(key) {
-    return this._saveKey("BEDROCK_ACCESS_KEY_ID", key);
-  }
-  getBedrockSecretAccessKey() {
-    return this._getKey("BEDROCK_SECRET_ACCESS_KEY");
-  }
-  saveBedrockSecretAccessKey(key) {
-    return this._saveKey("BEDROCK_SECRET_ACCESS_KEY", key);
-  }
-  getBedrockSessionToken() {
-    return this._getKey("BEDROCK_SESSION_TOKEN");
-  }
-  saveBedrockSessionToken(key) {
-    return this._saveKey("BEDROCK_SESSION_TOKEN", key);
-  }
-
-  // Enterprise providers — Azure OpenAI
-  getAzureEndpoint() {
-    return this._getKey("AZURE_OPENAI_ENDPOINT");
-  }
-  saveAzureEndpoint(value) {
-    return this._saveKey("AZURE_OPENAI_ENDPOINT", value);
-  }
-  getAzureApiKey() {
-    return this._getKey("AZURE_OPENAI_API_KEY");
-  }
-  saveAzureApiKey(key) {
-    return this._saveKey("AZURE_OPENAI_API_KEY", key);
-  }
-  getAzureDeployment() {
-    return this._getKey("AZURE_OPENAI_DEPLOYMENT");
-  }
-  saveAzureDeployment(value) {
-    return this._saveKey("AZURE_OPENAI_DEPLOYMENT", value);
-  }
-  getAzureApiVersion() {
-    return this._getKey("AZURE_OPENAI_API_VERSION");
-  }
-  saveAzureApiVersion(value) {
-    return this._saveKey("AZURE_OPENAI_API_VERSION", value);
-  }
-
-  // Enterprise providers — GCP Vertex AI
-  getVertexProject() {
-    return this._getKey("VERTEX_PROJECT");
-  }
-  saveVertexProject(value) {
-    return this._saveKey("VERTEX_PROJECT", value);
-  }
-  getVertexLocation() {
-    return this._getKey("VERTEX_LOCATION");
-  }
-  saveVertexLocation(value) {
-    return this._saveKey("VERTEX_LOCATION", value);
-  }
-  getVertexApiKey() {
-    return this._getKey("VERTEX_API_KEY");
-  }
-  saveVertexApiKey(key) {
-    return this._saveKey("VERTEX_API_KEY", key);
-  }
-
   getDictationKey() {
     return this._getKey("DICTATION_KEY");
   }
 
   saveDictationKey(key) {
     const result = this._saveKey("DICTATION_KEY", key);
-    this.saveAllKeysToEnvFile().catch(() => {});
-    return result;
-  }
-
-  getAgentKey() {
-    return this._getKey("AGENT_KEY");
-  }
-
-  saveAgentKey(key) {
-    const result = this._saveKey("AGENT_KEY", key);
-    this.saveAllKeysToEnvFile().catch(() => {});
-    return result;
-  }
-
-  getMeetingKey() {
-    return this._getKey("MEETING_KEY");
-  }
-
-  saveMeetingKey(key) {
-    const result = this._saveKey("MEETING_KEY", key);
     this.saveAllKeysToEnvFile().catch(() => {});
     return result;
   }
@@ -322,20 +137,6 @@ class EnvironmentManager {
     const result = this._saveKey("UI_LANGUAGE", normalized);
     this.saveAllKeysToEnvFile().catch(() => {});
     return { ...result, language: normalized };
-  }
-
-  async createProductionEnvFile(apiKey) {
-    const envPath = path.join(app.getPath("userData"), ".env");
-
-    const envContent = `# WhisperY Environment Variables
-# This file was created automatically for production use
-OPENAI_API_KEY=${apiKey}
-`;
-
-    await fsPromises.writeFile(envPath, envContent, "utf8");
-    require("dotenv").config({ path: envPath });
-
-    return { success: true, path: envPath };
   }
 
   async saveAllKeysToEnvFile() {

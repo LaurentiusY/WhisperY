@@ -11,7 +11,6 @@ import {
   Command,
 } from "lucide-react";
 import TitleBar from "./TitleBar";
-import WindowControls from "./WindowControls";
 import StepProgress from "./ui/StepProgress";
 import { AlertDialog, ConfirmDialog } from "./ui/dialog";
 import { useLocalStorage } from "../hooks/useLocalStorage";
@@ -422,11 +421,6 @@ export default function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
       document.head.removeChild(link);
     };
   }, []);
-
-  const onboardingPlatform =
-    typeof window !== "undefined" && window.electronAPI?.getPlatform
-      ? window.electronAPI?.getPlatform()
-      : "darwin";
 
   return (
     <div

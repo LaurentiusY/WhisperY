@@ -1,24 +1,18 @@
 import { useTranslation } from "react-i18next";
-import { Mic, Shield, Monitor } from "lucide-react";
+import { Mic, Shield } from "lucide-react";
 import PermissionCard from "./PermissionCard";
 import MicPermissionWarning from "./MicPermissionWarning";
 import PasteToolsInfo from "./PasteToolsInfo";
 import type { UsePermissionsReturn } from "../../hooks/usePermissions";
-import type { SystemAudioAccessResult } from "../../types/electron";
-import { canManageSystemAudioInApp } from "../../utils/systemAudioAccess";
 
 interface PermissionsSectionProps {
   permissions: UsePermissionsReturn;
-  systemAudio: Pick<SystemAudioAccessResult, "granted" | "mode" | "supportsOnboardingGrant"> & {
-    request: () => Promise<boolean>;
-  };
 }
 
-export default function PermissionsSection({ permissions, systemAudio }: PermissionsSectionProps) {
+export default function PermissionsSection({ permissions }: PermissionsSectionProps) {
   const { t } = useTranslation();
   const platform = permissions.pasteToolsInfo?.platform;
   const isMacOS = platform === "darwin";
-  const shouldShowSystemAudioPermission = canManageSystemAudioInApp(systemAudio);
 
   return (
     <>
@@ -46,18 +40,6 @@ export default function PermissionsSection({ permissions, systemAudio }: Permiss
                 ? t("onboarding.permissions.accessibilityTroubleshooting")
                 : undefined
             }
-          />
-        )}
-
-        {shouldShowSystemAudioPermission && (
-          <PermissionCard
-            icon={Monitor}
-            title={t("onboarding.permissions.systemAudioTitle")}
-            description={t("onboarding.permissions.systemAudioDescription")}
-            granted={systemAudio.granted}
-            onRequest={systemAudio.request}
-            buttonText={t("onboarding.permissions.grantAccess")}
-            badge={t("onboarding.permissions.optional")}
           />
         )}
       </div>

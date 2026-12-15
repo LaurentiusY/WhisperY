@@ -27,7 +27,6 @@ class AudioManager {
     this.onStateChange = null;
     this.onError = null;
     this.onTranscriptionComplete = null;
-    this.onPartialTranscript = null;
     this.cachedApiKey = null;
     this.cachedApiKeyProvider = null;
 
@@ -41,7 +40,6 @@ class AudioManager {
     this.cachedEndpointBaseUrl = null;
     this.recordingStartTime = null;
     this.cachedMicDeviceId = null;
-    this.context = "dictation";
     this.lastAudioBlob = null;
     this.lastAudioMetadata = null;
     this._localSpeechGateState = null;
@@ -58,16 +56,10 @@ class AudioManager {
     onStateChange,
     onError,
     onTranscriptionComplete,
-    onPartialTranscript,
   }) {
     this.onStateChange = onStateChange;
     this.onError = onError;
     this.onTranscriptionComplete = onTranscriptionComplete;
-    this.onPartialTranscript = onPartialTranscript;
-  }
-
-  setContext(context) {
-    this.context = context;
   }
 
   async getAudioConstraints() {
@@ -125,24 +117,6 @@ class AudioManager {
 
     logger.debug("Using default microphone", {}, "audio");
     return { audio: noProcessing };
-  }
-
-  async cacheMicrophoneDeviceId() {
-    if (this.cachedMicDeviceId) return; // Already cached
-
-    if (!getSettings().preferBuiltInMic) return; // Only needed for built-in mic detection
-
-    try {
-      const devices = await navigator.mediaDevices.enumerateDevices();
-      const audioInputs = devices.filter((d) => d.kind === "audioinput");
-      const builtInMic = audioInputs.find((d) => isBuiltInMicrophone(d.label));
-      if (builtInMic) {
-        this.cachedMicDeviceId = builtInMic.deviceId;
-        logger.debug("Microphone device ID pre-cached", { deviceId: builtInMic.deviceId }, "audio");
-      }
-    } catch (error) {
-      logger.debug("Failed to pre-cache microphone device ID", { error: error.message }, "audio");
-    }
   }
 
   async startRecording() {
@@ -617,25 +591,6 @@ class AudioManager {
     );
 
     return result;
-  }
-
-  getCustomDictionaryArray() {
-    return getSettings().customDictionary;
-  }
-
-  getCustomPrompt() {
-    try {
-      const raw = localStorage.getItem("customUnifiedPrompt");
-      if (!raw) return undefined;
-      const parsed = JSON.parse(raw);
-      return typeof parsed === "string" ? parsed : undefined;
-    } catch {
-      return undefined;
-    }
-  }
-
-  getKeyterms() {
-    return this.getCustomDictionaryArray();
   }
 
   async processWithOpenAIAPI(audioBlob, metadata = {}) {
@@ -1154,19 +1109,6 @@ class AudioManager {
     };
   }
 
-
-  async getOrCreateAudioContext() {
-    if (this.persistentAudioContext && this.persistentAudioContext.state !== "closed") {
-      if (this.persistentAudioContext.state === "suspended") {
-        await this.persistentAudioContext.resume();
-      }
-      return this.persistentAudioContext;
-    }
-    this.persistentAudioContext = new AudioContext({ sampleRate: 16000 });
-    this.workletModuleLoaded = false;
-    return this.persistentAudioContext;
-  }
-
   cleanup() {
     this._activeTranscription?.abort();
     this._activeTranscription = null;
@@ -1174,15 +1116,6 @@ class AudioManager {
     this.lastAudioMetadata = null;
     if (this.mediaRecorder?.state === "recording") {
       this.stopRecording();
-    }
-    if (this.persistentAudioContext && this.persistentAudioContext.state !== "closed") {
-      this.persistentAudioContext.close().catch(() => {});
-      this.persistentAudioContext = null;
-      this.workletModuleLoaded = false;
-    }
-    if (this.workletBlobUrl) {
-      URL.revokeObjectURL(this.workletBlobUrl);
-      this.workletBlobUrl = null;
     }
     this.onStateChange = null;
     this.onError = null;

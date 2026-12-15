@@ -103,14 +103,6 @@ class DragManager {
     }
   }
 
-  isDragActive() {
-    return this.isDragging;
-  }
-
-  getDragOffset() {
-    return { ...this.dragOffset };
-  }
-
   cleanup() {
     this.stopWindowDrag();
     this.targetWindow = null;

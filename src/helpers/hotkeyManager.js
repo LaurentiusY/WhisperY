@@ -288,10 +288,6 @@ class HotkeyManager {
     slot.accelerator = null;
   }
 
-  getSlotHotkey(slotName) {
-    return this.slots.get(slotName)?.hotkey ?? null;
-  }
-
   setupShortcuts(hotkey = "Control+Super", callback, slotName = "dictation") {
     if (!callback) {
       throw new Error(i18nMain.t("hotkey.errors.callbackRequired"));
@@ -1146,10 +1142,6 @@ class HotkeyManager {
 
   isUsingNativeShortcut() {
     return this.useGnome || this.useHyprland || this.useKDE;
-  }
-
-  isHotkeyRegistered(hotkey) {
-    return globalShortcut.isRegistered(hotkey);
   }
 }
 

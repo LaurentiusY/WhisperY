@@ -18,12 +18,10 @@ if (
 
 const {
   app,
-  desktopCapturer,
   globalShortcut,
   BrowserWindow,
   dialog,
   ipcMain,
-  session,
   systemPreferences,
 } = require("electron");
 const path = require("path");
@@ -162,7 +160,6 @@ const TrayManager = require("./src/helpers/tray");
 const IPCHandlers = require("./src/helpers/ipcHandlers");
 
 const GlobeKeyManager = require("./src/helpers/globeKeyManager");
-const DevServerManager = require("./src/helpers/devServerManager");
 const WindowsKeyManager = require("./src/helpers/windowsKeyManager");
 const LinuxKeyManager = require("./src/helpers/linuxKeyManager");
 const { i18nMain, changeLanguage } = require("./src/helpers/i18nMain");
@@ -176,15 +173,12 @@ let hotkeyManager = null;
 let databaseManager = null;
 let clipboardManager = null;
 let trayManager = null;
-const updateManager = null;
 let globeKeyManager = null;
 let windowsKeyManager = null;
 let linuxKeyManager = null;
-let ipcHandlers = null;
 let globeKeyAlertShown = false;
 
-
-// Set up PATH for production builds to find system tools (whisper.cpp, ffmpeg)
+// Set up PATH for production builds to find system tools
 function setupProductionPath() {
   if (process.platform === "darwin" && process.env.NODE_ENV !== "development") {
     const commonPaths = [
@@ -225,7 +219,7 @@ function initializeCoreManagers() {
   windowsKeyManager = new WindowsKeyManager();
   linuxKeyManager = new LinuxKeyManager();
   // IPC handlers must be registered before window content loads
-  ipcHandlers = new IPCHandlers({
+  new IPCHandlers({
     environmentManager,
     databaseManager,
     clipboardManager,
@@ -275,7 +269,6 @@ function initializeDeferredManagers() {
       });
     });
   }
-
 }
 
 // Main application startup
@@ -397,11 +390,7 @@ async function startApp() {
         }
       }
 
-      // Check agent slot for Globe/Fn key
-      const agentHotkey = hotkeyManager.getSlotHotkey("agent");
-      if (agentHotkey && isGlobeLikeHotkey(agentHotkey)) {
-        windowManager.toggleAgentOverlay();
-      } else if (!isGlobeLikeHotkey(currentHotkey)) {
+      if (!isGlobeLikeHotkey(currentHotkey)) {
         debugLogger?.debug("[Globe] Ignored — hotkey is not GLOBE", { currentHotkey });
       }
     });
@@ -444,12 +433,6 @@ async function startApp() {
 
     globeKeyManager.on("right-modifier-down", async (modifier) => {
       const currentHotkey = hotkeyManager.getCurrentHotkey && hotkeyManager.getCurrentHotkey();
-
-      // Check agent slot for right-modifier
-      const agentHotkey = hotkeyManager.getSlotHotkey("agent");
-      if (agentHotkey === modifier) {
-        windowManager.toggleAgentOverlay();
-      }
 
       if (currentHotkey !== modifier) return;
       if (!isLiveWindow(windowManager.mainWindow)) return;
@@ -520,16 +503,6 @@ async function startApp() {
     // Check shortly after startup (give windows time to load)
     setTimeout(checkAndNotifyAccessibility, 3000);
 
-    // Allow renderer to request an accessibility check (e.g. on sign-in).
-    // Also sends accessibility-missing events if untrusted.
-    ipcMain.handle("check-accessibility-trusted", () => {
-      const trusted = systemPreferences.isTrustedAccessibilityClient(false);
-      if (!trusted) {
-        checkAndNotifyAccessibility();
-      }
-      return trusted;
-    });
-
     // Reset native key state when hotkey changes
     ipcMain.on("hotkey-changed", (_event, _newHotkey) => {
       globeKeyDownTime = 0;
@@ -583,24 +556,12 @@ async function startApp() {
 
     windowsKeyManager.on("error", (error) => {
       debugLogger.warn("[Push-to-Talk] Windows key listener error", { error: error.message });
-      if (isLiveWindow(windowManager.mainWindow)) {
-        windowManager.mainWindow.webContents.send("windows-ptt-unavailable", {
-          reason: "error",
-          message: error.message,
-        });
-      }
     });
 
     windowsKeyManager.on("unavailable", () => {
       debugLogger.debug(
         "[Push-to-Talk] Windows key listener not available - falling back to toggle mode"
       );
-      if (isLiveWindow(windowManager.mainWindow)) {
-        windowManager.mainWindow.webContents.send("windows-ptt-unavailable", {
-          reason: "binary_not_found",
-          message: i18nMain.t("windows.pttUnavailable"),
-        });
-      }
     });
 
     windowsKeyManager.on("ready", () => {
@@ -735,16 +696,9 @@ async function startApp() {
   }
 }
 
-// Listen for usage limit reached from dictation overlay, forward to control panel
-ipcMain.on("limit-reached", (_event, data) => {
-  if (isLiveWindow(windowManager?.controlPanelWindow)) {
-    windowManager.controlPanelWindow.webContents.send("limit-reached", data);
-  }
-});
-
 // App event handlers
 if (gotSingleInstanceLock) {
-  app.on("second-instance", async (_event, commandLine) => {
+  app.on("second-instance", async () => {
     await app.whenReady();
     if (!windowManager) {
       return;
@@ -768,7 +722,6 @@ if (gotSingleInstanceLock) {
     } else {
       windowManager.createMainWindow();
     }
-
   });
 
   app
@@ -781,14 +734,6 @@ if (gotSingleInstanceLock) {
       return new Promise((resolve) => setTimeout(resolve, delay));
     })
     .then(() => {
-      if (process.platform === "win32") {
-        session.defaultSession.setDisplayMediaRequestHandler((_request, callback) => {
-          desktopCapturer.getSources({ types: ["screen"] }).then((sources) => {
-            callback({ video: sources[0], audio: "loopback" });
-          });
-        });
-      }
-
       startApp().catch((error) => {
         console.error("Failed to start app:", error);
         dialog.showErrorBox(

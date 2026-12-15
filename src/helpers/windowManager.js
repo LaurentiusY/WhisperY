@@ -10,7 +10,6 @@ const { DEV_SERVER_PORT } = DevServerManager;
 const {
   MAIN_WINDOW_CONFIG,
   CONTROL_PANEL_CONFIG,
-  NOTIFICATION_WINDOW_CONFIG,
   WINDOW_SIZES,
   WindowPositionUtil,
 } = require("./windowConfig");
@@ -19,11 +18,6 @@ class WindowManager {
   constructor() {
     this.mainWindow = null;
     this.controlPanelWindow = null;
-    this.notificationWindow = null;
-    this._notificationTimeout = null;
-    this.updateNotificationWindow = null;
-    this._updateNotificationDismissed = false;
-    this.tray = null;
     this.hotkeyManager = new HotkeyManager();
     this.dragManager = new DragManager();
     this.isQuitting = false;
@@ -33,7 +27,6 @@ class WindowManager {
     this._cachedActivationMode = "tap";
     this._floatingIconAutoHide = false;
     this._panelStartPosition = "bottom-right";
-    this._isDictatingToggle = false;
 
     app.on("before-quit", () => {
       this.isQuitting = true;
@@ -109,17 +102,6 @@ class WindowManager {
       this.mainWindow.setIgnoreMouseEvents(false);
     } else {
       this.mainWindow.setIgnoreMouseEvents(true, { forward: true });
-    }
-  }
-
-  setNotificationInteractivity(interactive) {
-    if (!this.notificationWindow || this.notificationWindow.isDestroyed()) {
-      return;
-    }
-    if (interactive) {
-      this.notificationWindow.setIgnoreMouseEvents(false);
-    } else {
-      this.notificationWindow.setIgnoreMouseEvents(true, { forward: true });
     }
   }
 
@@ -254,7 +236,7 @@ class WindowManager {
     const safetyTimeoutId = setTimeout(() => {
       if (this.macCompoundPushState?.active) {
         debugLogger.warn("Compound PTT safety timeout", undefined, "ptt");
-        this.forceStopMacCompoundPush("timeout");
+        this.forceStopMacCompoundPush();
       }
     }, MAX_PUSH_DURATION_MS);
 
@@ -301,7 +283,7 @@ class WindowManager {
     }
   }
 
-  forceStopMacCompoundPush(reason = "manual") {
+  forceStopMacCompoundPush() {
     if (!this.macCompoundPushState) {
       return;
     }
@@ -317,10 +299,6 @@ class WindowManager {
       this.sendStopDictation();
     }
     this.hideDictationPanel();
-
-    if (this.mainWindow && !this.mainWindow.isDestroyed()) {
-      this.mainWindow.webContents.send("compound-ptt-force-stopped", { reason });
-    }
   }
 
   getMacRequiredModifiers(hotkey) {
@@ -423,7 +401,6 @@ class WindowManager {
     if (this.mainWindow && !this.mainWindow.isDestroyed()) {
       this.showDictationPanel();
       this.mainWindow.webContents.send("toggle-dictation");
-      this._isDictatingToggle = !this._isDictatingToggle;
     }
   }
 
@@ -443,7 +420,6 @@ class WindowManager {
     }
     if (this.mainWindow && !this.mainWindow.isDestroyed()) {
       this.mainWindow.webContents.send("stop-dictation");
-      this._isDictatingToggle = false;
     }
   }
 
@@ -776,210 +752,6 @@ class WindowManager {
     }
   }
 
-  async showMeetingNotification(promptData) {
-    if (this.notificationWindow && !this.notificationWindow.isDestroyed()) {
-      this.notificationWindow.close();
-      this.notificationWindow = null;
-    }
-    if (this._notificationTimeout) {
-      clearTimeout(this._notificationTimeout);
-      this._notificationTimeout = null;
-    }
-
-    const display = screen.getPrimaryDisplay();
-    const position = WindowPositionUtil.getNotificationPosition(display);
-
-    this.notificationWindow = new BrowserWindow({
-      ...NOTIFICATION_WINDOW_CONFIG,
-      ...position,
-    });
-
-    if (process.platform === "darwin") {
-      this.notificationWindow.setIgnoreMouseEvents(true, { forward: true });
-    }
-
-    WindowPositionUtil.setupAlwaysOnTop(this.notificationWindow);
-
-    this._pendingNotificationData = promptData;
-
-    if (process.env.NODE_ENV === "development") {
-      await DevServerManager.waitForDevServer();
-      await this.notificationWindow.loadURL(
-        `${DevServerManager.DEV_SERVER_URL}?meeting-notification=true`
-      );
-    } else {
-      const fileInfo = DevServerManager.getAppFilePath(false);
-      await this.notificationWindow.loadFile(fileInfo.path, {
-        query: { ...fileInfo.query, "meeting-notification": "true" },
-      });
-    }
-
-    this._notificationReadyFallback = setTimeout(() => {
-      this._notificationReadyFallback = null;
-      if (this.notificationWindow && !this.notificationWindow.isDestroyed()) {
-        debugLogger.warn(
-          "Notification renderer did not signal ready, force-showing",
-          {},
-          "meeting"
-        );
-        this.notificationWindow.webContents.send("meeting-notification-data", promptData);
-        this.notificationWindow.showInactive();
-      }
-    }, 3000);
-
-    this._notificationTimeout = setTimeout(() => {
-      this.dismissMeetingNotification();
-    }, 30000);
-
-    this.notificationWindow.on("closed", () => {
-      this.notificationWindow = null;
-      if (this._notificationTimeout) {
-        clearTimeout(this._notificationTimeout);
-        this._notificationTimeout = null;
-      }
-    });
-  }
-
-  showNotificationWindow() {
-    if (this._notificationReadyFallback) {
-      clearTimeout(this._notificationReadyFallback);
-      this._notificationReadyFallback = null;
-    }
-    if (this.notificationWindow && !this.notificationWindow.isDestroyed()) {
-      this.notificationWindow.showInactive();
-    }
-  }
-
-  dismissMeetingNotification() {
-    this._pendingNotificationData = null;
-    if (this._notificationReadyFallback) {
-      clearTimeout(this._notificationReadyFallback);
-      this._notificationReadyFallback = null;
-    }
-    if (this._notificationTimeout) {
-      clearTimeout(this._notificationTimeout);
-      this._notificationTimeout = null;
-    }
-    if (this.notificationWindow && !this.notificationWindow.isDestroyed()) {
-      this.notificationWindow.close();
-    }
-    this.notificationWindow = null;
-  }
-
-  async showUpdateNotification(info) {
-    if (this._updateNotificationDismissed) return;
-    if (this.updateNotificationWindow && !this.updateNotificationWindow.isDestroyed()) {
-      this.updateNotificationWindow.close();
-      this.updateNotificationWindow = null;
-    }
-
-    const display = screen.getPrimaryDisplay();
-    const position = WindowPositionUtil.getNotificationPosition(display);
-
-    this.updateNotificationWindow = new BrowserWindow({
-      ...NOTIFICATION_WINDOW_CONFIG,
-      ...position,
-    });
-
-    WindowPositionUtil.setupAlwaysOnTop(this.updateNotificationWindow);
-
-    if (process.env.NODE_ENV === "development") {
-      await DevServerManager.waitForDevServer();
-      await this.updateNotificationWindow.loadURL(
-        `${DevServerManager.DEV_SERVER_URL}?update-notification=true`
-      );
-    } else {
-      const fileInfo = DevServerManager.getAppFilePath(false);
-      await this.updateNotificationWindow.loadFile(fileInfo.path, {
-        query: { ...fileInfo.query, "update-notification": "true" },
-      });
-    }
-
-    this._pendingUpdateNotificationData = {
-      version: info?.version,
-      releaseDate: info?.releaseDate,
-    };
-
-    this._updateNotificationReadyFallback = setTimeout(() => {
-      this._updateNotificationReadyFallback = null;
-      if (this.updateNotificationWindow && !this.updateNotificationWindow.isDestroyed()) {
-        this.updateNotificationWindow.webContents.send(
-          "update-notification-data",
-          this._pendingUpdateNotificationData
-        );
-        this.updateNotificationWindow.showInactive();
-      }
-    }, 3000);
-
-    this.updateNotificationWindow.on("closed", () => {
-      this.updateNotificationWindow = null;
-    });
-  }
-
-  showUpdateNotificationWindow() {
-    if (this._updateNotificationReadyFallback) {
-      clearTimeout(this._updateNotificationReadyFallback);
-      this._updateNotificationReadyFallback = null;
-    }
-    if (this.updateNotificationWindow && !this.updateNotificationWindow.isDestroyed()) {
-      this.updateNotificationWindow.showInactive();
-    }
-  }
-
-  dismissUpdateNotification() {
-    this._pendingUpdateNotificationData = null;
-    this._updateNotificationDismissed = true;
-    if (this._updateNotificationReadyFallback) {
-      clearTimeout(this._updateNotificationReadyFallback);
-      this._updateNotificationReadyFallback = null;
-    }
-    if (this.updateNotificationWindow && !this.updateNotificationWindow.isDestroyed()) {
-      this.updateNotificationWindow.close();
-    }
-    this.updateNotificationWindow = null;
-  }
-
-  sendToControlPanel(channel, data) {
-    const win = this.controlPanelWindow;
-    if (!win || win.isDestroyed()) return;
-    if (win.webContents.isLoading()) {
-      win.webContents.once("did-finish-load", () => {
-        if (!win.isDestroyed()) win.webContents.send(channel, data);
-      });
-    } else {
-      win.webContents.send(channel, data);
-    }
-  }
-
-  snapControlPanelToMeetingMode() {
-    const win = this.controlPanelWindow;
-    if (!win || win.isDestroyed()) return;
-    this._preMeetingBounds = win.getBounds();
-    const display = screen.getPrimaryDisplay();
-    const workArea = display.workArea;
-    const width = Math.round(workArea.width / 3);
-    win.setBounds({
-      x: workArea.x + workArea.width - width,
-      y: workArea.y,
-      width,
-      height: workArea.height,
-    });
-    win.focus();
-  }
-
-  restoreControlPanelFromMeetingMode() {
-    const win = this.controlPanelWindow;
-    if (!win || win.isDestroyed()) return;
-    if (this._preMeetingBounds) {
-      win.setBounds(this._preMeetingBounds);
-      this._preMeetingBounds = null;
-    } else {
-      const { width, height } = CONTROL_PANEL_CONFIG;
-      win.setSize(width, height);
-      win.center();
-    }
-  }
-
   refreshLocalizedUi() {
     MenuManager.setupMainMenu(() => this.openSettings());
 
@@ -991,7 +763,6 @@ class WindowManager {
     if (this.mainWindow && !this.mainWindow.isDestroyed()) {
       this.mainWindow.setTitle(i18nMain.t("window.voiceRecorderTitle"));
     }
-
   }
 
   async openSettings() {

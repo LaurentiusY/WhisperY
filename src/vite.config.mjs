@@ -60,22 +60,12 @@ export default defineConfig(({ mode }) => {
           'stream',
           'util',
           'zlib',
-          'tar',
-          'unzipper',
         ],
         output: {
           manualChunks(id) {
             if (id.includes('@radix-ui/react-dialog') ||
-                id.includes('@radix-ui/react-dropdown-menu') ||
-                id.includes('@radix-ui/react-select') ||
-                id.includes('@radix-ui/react-tabs')) {
+                id.includes('@radix-ui/react-select')) {
               return 'vendor-radix';
-            }
-            if (id.includes('@radix-ui/react-accordion') ||
-                id.includes('@radix-ui/react-popover') ||
-                id.includes('@radix-ui/react-progress') ||
-                id.includes('@radix-ui/react-label')) {
-              return 'radix-misc';
             }
             if (id.includes('lucide-react')) {
               return 'vendor-icons';

@@ -1753,15 +1753,6 @@ Would you like to open System Settings now?`;
     return clipboard.readText();
   }
 
-  async writeClipboard(text, webContents = null) {
-    if (process.platform === "linux" && this._isWayland()) {
-      this._writeClipboardWayland(text, webContents);
-    } else {
-      clipboard.writeText(text);
-    }
-    return { success: true };
-  }
-
   checkPasteTools() {
     const platform = process.platform;
 

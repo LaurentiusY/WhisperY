@@ -12,7 +12,6 @@ export const useAudioRecording = (toast, options = {}) => {
   const [isRecording, setIsRecording] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [transcript, setTranscript] = useState("");
-  const [partialTranscript, setPartialTranscript] = useState("");
   const audioManagerRef = useRef(null);
   const startLockRef = useRef(false);
   const stopLockRef = useRef(false);
@@ -74,7 +73,6 @@ export const useAudioRecording = (toast, options = {}) => {
         if (!isRecording) window.electronAPI?.unregisterCancelHotkey?.();
         setIsRecording(isRecording);
         setIsProcessing(isProcessing);
-        setPartialTranscript("");
       },
       onError: (error) => {
         const title = getRecordingErrorTitle(error, t);
@@ -87,9 +85,6 @@ export const useAudioRecording = (toast, options = {}) => {
         if (getSettings().pauseMediaOnDictation) {
           window.electronAPI?.resumeMediaPlayback?.();
         }
-      },
-      onPartialTranscript: (text) => {
-        setPartialTranscript(text);
       },
       onTranscriptionComplete: async (result) => {
         if (getSettings().pauseMediaOnDictation) {
@@ -139,8 +134,6 @@ export const useAudioRecording = (toast, options = {}) => {
       },
     });
 
-    audioManagerRef.current.setContext("dictation");
-
     const handleToggle = async () => {
       if (!audioManagerRef.current) return;
       const currentState = audioManagerRef.current.getState();
@@ -175,22 +168,11 @@ export const useAudioRecording = (toast, options = {}) => {
       onToggle?.();
     });
 
-    const handleNoAudioDetected = () => {
-      toast({
-        title: t("hooks.audioRecording.noAudio.title"),
-        description: t("hooks.audioRecording.noAudio.description"),
-        variant: "default",
-      });
-    };
-
-    const disposeNoAudio = window.electronAPI?.onNoAudioDetected?.(handleNoAudioDetected);
-
     // Cleanup
     return () => {
       disposeToggle?.();
       disposeStart?.();
       disposeStop?.();
-      disposeNoAudio?.();
       if (audioManagerRef.current) {
         audioManagerRef.current.cleanup();
       }
@@ -228,7 +210,6 @@ export const useAudioRecording = (toast, options = {}) => {
     isRecording,
     isProcessing,
     transcript,
-    partialTranscript,
     startRecording: performStartRecording,
     stopRecording: performStopRecording,
     cancelRecording,

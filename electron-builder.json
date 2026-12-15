@@ -19,15 +19,9 @@
     "src/dist/**/*",
     "src/helpers/**/*",
     "src/config/**/*",
-    "src/constants/**/*",
     "src/locales/**/*",
     "src/hooks/**/*",
-    "src/models/**/*",
-    "src/services/localReasoningBridge.js",
-    "src/types/**/*",
-    "src/utils.js",
     "src/utils/**/*",
-    "src/updater.js",
     "src/components.json",
     "!node_modules/.cache/**/*",
     "!src/node_modules/**/*",
@@ -69,8 +63,6 @@
     "!**/node_modules/clsx/**",
     "!**/node_modules/tailwind-merge/**",
     "!**/node_modules/tw-animate-css/**",
-    "!**/node_modules/react-markdown/**",
-    "!**/node_modules/shadcn-ui/**",
 
     "!**/node_modules/@types/**",
     "!**/node_modules/concurrently/**",
@@ -85,42 +77,22 @@
     "!**/node_modules/**/.github/**"
   ],
   "asarUnpack": [
-    "**/node_modules/ffmpeg-static/**/*",
-    "**/node_modules/better-sqlite3/**/*",
-    "**/node_modules/onnxruntime-node/**/*"
+    "**/node_modules/better-sqlite3/**/*"
   ],
   "extraResources": [
     ".env",
     "src/assets/**/*",
-    "resources/bin/macos-audio-tap",
     "resources/bin/macos-globe-listener",
     "resources/bin/macos-fast-paste",
-    "resources/bin/macos-mic-listener",
-    "resources/bin/macos-text-monitor",
     "resources/bin/macos-media-remote",
     "resources/bin/linux-fast-paste",
-    "resources/bin/linux-system-audio-helper",
-    "resources/bin/linux-text-monitor",
     {
       "from": "resources/bin/",
       "to": "bin/",
       "filter": [
-        "whisper-cpp-*",
-        "whisper-server-*",
-        "llama-server-*",
-        "sherpa-onnx-*",
-        "qdrant-*",
         "linux-key-listener*",
-        "meeting-aec-helper-*",
         "windows-key-listener*",
-        "windows-mic-listener*",
-        "windows-text-monitor*",
-        "windows-fast-paste*",
-        "all-MiniLM-L6-v2/**/*",
-        "diarization-models/**/*",
-        "*.dylib",
-        "*.dll",
-        "*.so*"
+        "windows-fast-paste*"
       ]
     }
   ],
@@ -144,7 +116,6 @@
       "LSUIElement": false,
       "CFBundleIconName": "whispery",
       "NSMicrophoneUsageDescription": "WhisperY uses the microphone to capture your voice for transcription.",
-      "NSAudioCaptureUsageDescription": "WhisperY uses system audio to capture other participants' audio from calls and meetings.",
       "NSAccessibilityUsageDescription": "WhisperY needs accessibility permissions to paste transcribed text into other applications."
     }
   },

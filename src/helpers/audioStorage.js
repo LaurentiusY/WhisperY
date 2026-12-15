@@ -166,25 +166,6 @@ class AudioStorageManager {
       return { deleted: 0 };
     }
   }
-
-  getStorageUsage() {
-    try {
-      const files = fs.readdirSync(this.audioDir).filter((f) => f.endsWith(".webm"));
-      let totalBytes = 0;
-      for (const file of files) {
-        try {
-          const stats = fs.statSync(path.join(this.audioDir, file));
-          totalBytes += stats.size;
-        } catch {
-          // Skip files that can't be stat'd
-        }
-      }
-      return { fileCount: files.length, totalBytes };
-    } catch (error) {
-      debugLogger.error("Failed to get storage usage", { error: error.message }, "audio-storage");
-      return { fileCount: 0, totalBytes: 0 };
-    }
-  }
 }
 
 module.exports = AudioStorageManager;
