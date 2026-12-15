@@ -6,7 +6,7 @@ const contexts = [];
 
 class FakeAudioContext {
   constructor() {
-    this.state = "suspended";
+    this.state = "running";
     this.currentTime = 0;
     this.oscillators = [];
     contexts.push(this);
@@ -41,6 +41,31 @@ class FakeAudioContext {
 globalThis.window = { AudioContext: FakeAudioContext, electronAPI: {} };
 globalThis.testSettings = { audioCuesEnabled: true };
 
+test("preparing creates the audio output without starting it", async () => {
+  const { prepareCues } = await import("../../src/utils/dictationCues.js");
+
+  await prepareCues();
+  assert.equal(contexts.length, 1);
+  assert.equal(contexts[0].state, "suspended");
+});
+
+test("preparing does not fail without an audio device", async () => {
+  const { prepareCues } = await import("../../src/utils/dictationCues.js");
+  const { AudioContext } = globalThis.window;
+  const [context] = contexts;
+  context.state = "closed"; // makes the next use create a new one
+  globalThis.window.AudioContext = class {
+    constructor() {
+      throw new Error("no audio device");
+    }
+  };
+
+  await prepareCues();
+
+  globalThis.window.AudioContext = AudioContext;
+  context.state = "suspended";
+});
+
 test("the audio output stops once a cue has ended", async () => {
   const { playStartCue } = await import("../../src/utils/dictationCues.js");
 
@@ -64,23 +89,6 @@ test("a cue that ends does not silence a newer one", async () => {
   context.endAll();
   assert.equal(context.state, "suspended");
   assert.equal(contexts.length, 1, "the context is reused");
-});
-
-test("starting the audio service opens and closes one context and never throws", async () => {
-  const { startAudioService } = await import("../../src/utils/audioService.js");
-  const before = contexts.length;
-
-  await startAudioService(FakeAudioContext);
-  assert.equal(contexts.length, before + 1);
-  assert.equal(contexts.at(-1).state, "closed");
-
-  await startAudioService(
-    class {
-      constructor() {
-        throw new Error("no audio device");
-      }
-    }
-  );
 });
 
 test("a cue is heard even if the output is just being stopped", async () => {

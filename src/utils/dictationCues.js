@@ -29,6 +29,22 @@ const getAudioContext = () => {
   return audioContext;
 };
 
+/**
+ * Creates the audio output of the cues without starting it. This also starts Chromium's
+ * audio service. Both are slow, and would hold up the window at the first recording.
+ */
+export const prepareCues = async () => {
+  try {
+    await getAudioContext()?.suspend();
+  } catch (error) {
+    logger.debug(
+      "Audio output could not be prepared",
+      { error: error instanceof Error ? error.message : String(error) },
+      "audio"
+    );
+  }
+};
+
 export const resumeContextIfNeeded = async () => {
   try {
     const context = getAudioContext();

@@ -1,4 +1,4 @@
-const { clipboard } = require("electron");
+const { clipboard, ClipboardItem } = require("electron");
 const { execFile } = require("child_process");
 const debugLogger = require("./debugLogger");
 const { resolveNativeHelper } = require("./nativeHelper");
@@ -19,6 +19,8 @@ const POWERSHELL_ARGS = [
   "-Command",
   "[void][System.Reflection.Assembly]::LoadWithPartialName('System.Windows.Forms');[System.Windows.Forms.SendKeys]::SendWait('^v')",
 ];
+// Formats that only the program that copied them can use. Some point to its windows.
+const PRIVATE_FORMAT_PREFIX = "electron application/";
 const PASTE_MANUALLY = "Text is copied to clipboard - please paste manually with Ctrl+V.";
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -30,31 +32,45 @@ class ClipboardManager {
     });
   }
 
-  _saveClipboard() {
-    const formats = clipboard.availableFormats();
-    if (formats.some((f) => f.startsWith("image/"))) {
-      return { type: "image", data: clipboard.readImage() };
+  // Returns null if there is nothing that could be put back
+  async _saveClipboard() {
+    try {
+      const items = await clipboard.read();
+      // The content can only be read until the clipboard changes
+      const saved = await Promise.all(items.map((item) => this._readItem(item)));
+      const hadContent = items.some((item) => item.types.length > 0);
+      const contents = saved.filter((content) => Object.keys(content).length > 0);
+      return hadContent && contents.length === 0 ? null : contents;
+    } catch (error) {
+      debugLogger.warn("Clipboard could not be saved", { error: error.message }, "clipboard");
+      return null;
     }
-    if (formats.includes("text/html")) {
-      return { type: "html", text: clipboard.readText(), html: clipboard.readHTML() };
-    }
-    return { type: "text", data: clipboard.readText() };
   }
 
-  _restoreClipboard(original) {
-    if (original.type === "image") {
-      if (!original.data.isEmpty()) clipboard.writeImage(original.data);
-    } else if (original.type === "html") {
-      clipboard.write({ text: original.text, html: original.html });
-    } else {
-      clipboard.writeText(original.data);
+  async _readItem(item) {
+    const types = item.types.filter((type) => !type.startsWith(PRIVATE_FORMAT_PREFIX));
+    const results = await Promise.allSettled(types.map((type) => item.getType(type)));
+    return Object.fromEntries(
+      types
+        .map((type, index) => [type, results[index]])
+        .filter(([, result]) => result.status === "fulfilled")
+        .map(([type, result]) => [type, result.value])
+    );
+  }
+
+  async _restoreClipboard(contents) {
+    try {
+      if (contents.length === 0) await clipboard.clear();
+      else await clipboard.write(contents.map((content) => new ClipboardItem(content)));
+    } catch (error) {
+      debugLogger.warn("Clipboard could not be restored", { error: error.message }, "clipboard");
     }
   }
 
   async pasteText(text, { restoreClipboard = true } = {}) {
     const startTime = Date.now();
-    const original = restoreClipboard ? this._saveClipboard() : null;
-    clipboard.writeText(text);
+    const original = restoreClipboard ? await this._saveClipboard() : null;
+    await clipboard.writeText(text);
 
     const { method, restoreDelayMs } = await this._sendPasteKeys();
     if (original) setTimeout(() => this._restoreClipboard(original), restoreDelayMs);

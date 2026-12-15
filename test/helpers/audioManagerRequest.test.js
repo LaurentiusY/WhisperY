@@ -23,12 +23,18 @@ const jsonResponse = (body, status = 200) =>
   });
 
 /** Sends one recording and returns what was requested, logged, returned and thrown. */
-async function transcribe(overrides, respond = () => jsonResponse({ text: SPOKEN_TEXT })) {
+async function transcribe(
+  overrides,
+  respond = () => jsonResponse({ text: SPOKEN_TEXT }),
+  pageProtocol = "file:"
+) {
+  let credentials;
   const logs = [];
   const requests = [];
   const forms = [];
   globalThis.testSettings = settings(overrides);
   globalThis.window = {
+    location: { protocol: pageProtocol },
     addEventListener: () => {},
     removeEventListener: () => {},
     electronAPI: {
@@ -39,6 +45,7 @@ async function transcribe(overrides, respond = () => jsonResponse({ text: SPOKEN
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url, options) => {
     requests.push({ url, headers: options.headers });
+    credentials = options.credentials;
     forms.push([...options.body].map(([key, value]) => [key, value?.name ?? value]));
     return respond();
   };
@@ -53,7 +60,7 @@ async function transcribe(overrides, respond = () => jsonResponse({ text: SPOKEN
         (error) => ({ error })
       );
     await new Promise((resolve) => setImmediate(resolve));
-    return { ...outcome, requests, form: forms[0], logs: JSON.stringify(logs) };
+    return { ...outcome, requests, credentials, form: forms[0], logs: JSON.stringify(logs) };
   } finally {
     globalThis.fetch = originalFetch;
     delete globalThis.window;
@@ -102,6 +109,14 @@ for (const [url, base] of Object.entries(ACCEPTED_URLS)) {
     ]);
   });
 }
+
+test("the packaged page uses the connection that was opened during the recording", async () => {
+  assert.equal((await transcribe({})).credentials, "include");
+});
+
+test("the dev server's page does not need CORS headers for credentials", async () => {
+  assert.equal((await transcribe({}, undefined, "http:")).credentials, "same-origin");
+});
 
 test("the OpenAI provider ignores a leftover custom URL", async () => {
   const { requests } = await transcribe({

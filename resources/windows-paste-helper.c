@@ -17,12 +17,18 @@
  *   1. Window class name (fast, works for native terminals)
  *   2. Executable name (fallback, catches Electron-based terminals like Termius)
  *
- * Compile with: cl /O2 windows-paste-helper.c /Fe:windows-paste-helper.exe user32.lib
- * Or with MinGW: gcc -O2 windows-paste-helper.c -o windows-paste-helper.exe -luser32
+ * A second thread keeps the Windows audio engine ready, so that recordings start without
+ * a delay. See KeepAudioEngineReady.
+ *
+ * Compile with: cl /O2 windows-paste-helper.c /Fe:windows-paste-helper.exe user32.lib ole32.lib
+ * Or with MinGW: gcc -O2 windows-paste-helper.c -o windows-paste-helper.exe -luser32 -lole32
  */
 
 #define WIN32_LEAN_AND_MEAN
+#define COBJMACROS
 #include <windows.h>
+#include <mmdeviceapi.h>
+#include <audioclient.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -31,6 +37,18 @@
 
 /* Gives clipboard managers time to finish with the text that was just copied */
 #define CLIPBOARD_SETTLE_MS 10
+
+/* Windows stops the audio engine after more than 6 seconds without use */
+#define AUDIO_QUERY_INTERVAL_MS 4000
+#define USER_AWAY_MS (5 * 60 * 1000)
+
+/* Defined here because not every SDK has a library with these ids for C */
+static const GUID ID_MMDeviceEnumerator =
+    {0xbcde0395, 0xe52f, 0x467c, {0x8e, 0x3d, 0xc4, 0x57, 0x92, 0x91, 0x69, 0x2e}};
+static const GUID ID_IMMDeviceEnumerator =
+    {0xa95664d2, 0x9614, 0x4f35, {0xa7, 0x46, 0xde, 0x8d, 0xb6, 0x36, 0x17, 0xe6}};
+static const GUID ID_IAudioClient =
+    {0x1cb9ad4c, 0xdbfa, 0x4c32, {0xb1, 0x78, 0xc2, 0xf5, 0x68, 0xa7, 0x03, 0xb2}};
 
 static const char* TERMINAL_CLASSES[] = {
     "ConsoleWindowClass",
@@ -219,8 +237,50 @@ static void Paste(void) {
     }
 }
 
+static BOOL IsUserAway(void) {
+    LASTINPUTINFO info = {sizeof(info), 0};
+    return GetLastInputInfo(&info) && GetTickCount() - info.dwTime > USER_AWAY_MS;
+}
+
+static void QueryAudioEngine(IMMDeviceEnumerator* enumerator) {
+    IMMDevice* device = NULL;
+    IAudioClient* client = NULL;
+    REFERENCE_TIME defaultPeriod, minimumPeriod;
+
+    if (FAILED(IMMDeviceEnumerator_GetDefaultAudioEndpoint(enumerator, eRender, eConsole, &device))) {
+        return;
+    }
+    if (SUCCEEDED(IMMDevice_Activate(device, &ID_IAudioClient, CLSCTX_ALL, NULL, (void**)&client))) {
+        IAudioClient_GetDevicePeriod(client, &defaultPeriod, &minimumPeriod);
+        IAudioClient_Release(client);
+    }
+    IMMDevice_Release(device);
+}
+
+/* Starting the audio engine takes Windows about half a second, which would be missing at
+   the beginning of a recording. Asking an output device for its timing keeps the engine
+   ready. It opens no stream: no microphone is used, nothing is played, and the computer
+   can still go to sleep. */
+static DWORD WINAPI KeepAudioEngineReady(LPVOID unused) {
+    (void)unused;
+    IMMDeviceEnumerator* enumerator = NULL;
+
+    if (FAILED(CoInitializeEx(NULL, COINIT_MULTITHREADED))) return 1;
+    if (FAILED(CoCreateInstance(&ID_MMDeviceEnumerator, NULL, CLSCTX_ALL, &ID_IMMDeviceEnumerator,
+                                (void**)&enumerator))) {
+        return 1;
+    }
+    for (;;) {
+        if (!IsUserAway()) QueryAudioEngine(enumerator);
+        Sleep(AUDIO_QUERY_INTERVAL_MS);
+    }
+}
+
 int main(void) {
     char line[32];
+
+    HANDLE audioThread = CreateThread(NULL, 0, KeepAudioEngineReady, NULL, 0, NULL);
+    if (audioThread) CloseHandle(audioThread);
 
     Answer("READY");
     while (fgets(line, sizeof(line), stdin)) {

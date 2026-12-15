@@ -10,7 +10,8 @@ WhisperY is a fork of OpenWhispr 1.6.11 with its own version numbers, starting a
 
 ### Changed
 
-- The first recording after the start begins about 0.8 seconds sooner
+- Electron 45 instead of 41, which gets no more security updates, and current versions of the other libraries
+- The first recording after the start begins about 0.6 seconds sooner. WhisperY keeps the audio engine of Windows ready while someone uses the computer, without opening the microphone
 - Recordings are about a quarter of the size
 - WhisperY connects to the transcription server when a recording starts, so that the upload does not have to wait. No recording and no key are sent before the recording ends
 - Pasting takes about 20 milliseconds instead of 80, because the paste helper keeps running
@@ -25,6 +26,7 @@ WhisperY is a fork of OpenWhispr 1.6.11 with its own version numbers, starting a
 ### Fixed
 
 - WhisperY no longer uses the processor all the time after the first start or stop sound
+- Copied text keeps all its formats when the clipboard is restored after pasting
 - If it is not certain that a text was pasted, it is not pasted a second time. It stays in the clipboard
 - A microphone that is plugged in or removed is noticed without a restart
 

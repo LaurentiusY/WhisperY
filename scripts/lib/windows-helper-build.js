@@ -34,14 +34,14 @@ function isNewerThan(output, source) {
 }
 
 function getCompilers(name, source, output) {
-  const gccArgs = ["-O2", source, "-o", output, "-luser32"];
+  const gccArgs = ["-O2", source, "-o", output, "-luser32", "-lole32"];
   const objectFile = path.join(os.tmpdir(), `${name}.obj`);
   return [
     {
       name: "MSVC",
       executable: "cl",
       // A command string, because cl does not accept quoted /Fe: and /Fo: values as spawn arguments
-      command: `cl /O2 /nologo "${source}" /Fe:"${output}" /Fo:"${objectFile}" user32.lib`,
+      command: `cl /O2 /nologo "${source}" /Fe:"${output}" /Fo:"${objectFile}" user32.lib ole32.lib`,
       args: [],
       shell: true,
     },

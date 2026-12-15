@@ -60,6 +60,15 @@ function getKeywordFields({ preferredLanguage, dictionary }: TranscriptionReques
   ];
 }
 
+/**
+ * Chromium keeps connections with and without credentials apart, and the one that is opened
+ * during the recording has them. Only packaged pages can use it: on the dev server's page,
+ * "include" would need CORS headers that transcription servers do not send.
+ */
+export function getRequestCredentials(pageProtocol: string): RequestCredentials {
+  return pageProtocol === "file:" ? "include" : "same-origin";
+}
+
 /** Builds the body for POST /audio/transcriptions. The model name is sent as the user entered it. */
 export function buildTranscriptionForm(request: TranscriptionRequest): FormData {
   const form = new FormData();

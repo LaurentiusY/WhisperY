@@ -2,10 +2,10 @@ import logger from "../utils/logger";
 import { isBuiltInMicrophone } from "../utils/audioDeviceUtils";
 import { redactApiKeys } from "../utils/redactApiKeys";
 import { getTranscriptionEndpoint } from "../utils/transcriptionEndpoint";
-import { buildTranscriptionForm } from "../utils/transcriptionRequest";
+import { buildTranscriptionForm, getRequestCredentials } from "../utils/transcriptionRequest";
 import { getLocalSpeechGateDecision } from "./localSpeechGate";
 import { startSpeechGateMonitor } from "./speechGateMonitor";
-import { startAudioService } from "../utils/audioService";
+import { prepareCues } from "../utils/dictationCues";
 import { startTranscriptionDeadline } from "./transcriptionDeadline";
 import { getSettings } from "../stores/settingsStore";
 
@@ -66,7 +66,7 @@ class AudioManager {
    * service and finding the microphone. Does not open the microphone.
    */
   async warmUp() {
-    await Promise.all([startAudioService(), this.getAudioConstraints()]);
+    await Promise.all([prepareCues(), this.getAudioConstraints()]);
   }
 
   async getAudioConstraints() {
@@ -525,6 +525,7 @@ class AudioManager {
         method: "POST",
         headers,
         body: formData,
+        credentials: getRequestCredentials(window.location.protocol),
         signal: deadline.signal,
       });
 
