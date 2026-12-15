@@ -6,41 +6,8 @@ const os = require("node:os");
 const path = require("node:path");
 const { DatabaseSync } = require("node:sqlite");
 
-// better-sqlite3 is compiled for Electron, so back it with Node's built-in SQLite here.
-class FakeBetterSqlite {
-  constructor(file) {
-    this.db = new DatabaseSync(file);
-  }
-  pragma(statement) {
-    return this.db.prepare(`PRAGMA ${statement}`).all();
-  }
-  exec(sql) {
-    return this.db.exec(sql);
-  }
-  prepare(sql) {
-    return this.db.prepare(sql);
-  }
-  transaction(fn) {
-    return (...args) => {
-      this.db.exec("BEGIN");
-      try {
-        const result = fn(...args);
-        this.db.exec("COMMIT");
-        return result;
-      } catch (error) {
-        this.db.exec("ROLLBACK");
-        throw error;
-      }
-    };
-  }
-  close() {
-    this.db.close();
-  }
-}
-
 let userData;
 const stubs = {
-  "better-sqlite3": FakeBetterSqlite,
   electron: { app: { getPath: () => userData } },
   "./debugLogger": { error() {} },
 };
@@ -123,5 +90,19 @@ test("opens a database from an older version and leaves its extra tables alone",
   assert.equal(row.status, "completed");
   assert.ok(row.client_transcription_id);
   assert.equal(manager.db.prepare("SELECT title FROM notes").get().title, "old note");
+  manager.db.close();
+});
+
+test("keeps the old dictionary if saving a new one fails", () => {
+  const manager = new DatabaseManager();
+  manager.setDictionary(["WhisperY", " Electron ", "WhisperY", ""]);
+  assert.deepEqual(manager.getDictionary(), ["WhisperY", "Electron"]);
+
+  manager.db.exec(`
+    CREATE TRIGGER fail_insert BEFORE INSERT ON custom_dictionary
+    WHEN NEW.word = 'bad' BEGIN SELECT RAISE(ABORT, 'no'); END
+  `);
+  assert.throws(() => manager.setDictionary(["new", "bad"]));
+  assert.deepEqual(manager.getDictionary(), ["WhisperY", "Electron"]);
   manager.db.close();
 });

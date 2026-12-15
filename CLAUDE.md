@@ -53,7 +53,7 @@ The default is `Control+Super`. Tap mode with a normal combination uses Electron
 |------|---------|
 | `main.js` | Startup, channels (development, staging, production), Windows key handling |
 | `src/helpers/ipcHandlers.js` | Almost all IPC handlers. A few are in `main.js` |
-| `src/helpers/database.js` | SQLite: `transcriptions` and `custom_dictionary` |
+| `src/helpers/database.js` | SQLite through `node:sqlite`: `transcriptions` and `custom_dictionary` |
 | `src/helpers/audioStorage.js` | Recordings as files. Deleted after 30 days |
 | `src/helpers/environment.js` | Reads and writes the `.env` in userData |
 | `src/stores/settingsStore.ts` | All settings (Zustand, saved to localStorage) |

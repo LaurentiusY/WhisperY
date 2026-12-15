@@ -5,7 +5,6 @@
     "output": "dist"
   },
   "npmRebuild": false,
-  "buildDependenciesFromSource": false,
   "files": [
     "main.js",
     "preload.js",
@@ -71,7 +70,6 @@
     "!**/node_modules/**/CHANGELOG*",
     "!**/node_modules/**/.github/**"
   ],
-  "asarUnpack": ["**/node_modules/better-sqlite3/**/*"],
   "extraResources": [
     "src/assets/icon.ico",
     {

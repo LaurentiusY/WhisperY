@@ -1,8 +1,11 @@
-const Database = require("better-sqlite3");
+const { DatabaseSync } = require("node:sqlite");
 const path = require("path");
 const { randomUUID } = require("crypto");
 const debugLogger = require("./debugLogger");
 const { app } = require("electron");
+
+// How long to wait for another process that is writing to the file
+const BUSY_TIMEOUT_MS = 5000;
 
 class DatabaseManager {
   constructor() {
@@ -17,8 +20,8 @@ class DatabaseManager {
 
       const dbPath = path.join(app.getPath("userData"), dbFileName);
 
-      this.db = new Database(dbPath);
-      this.db.pragma("journal_mode = WAL");
+      this.db = new DatabaseSync(dbPath, { timeout: BUSY_TIMEOUT_MS });
+      this.db.exec("PRAGMA journal_mode = WAL");
 
       this.db.exec(`
         CREATE TABLE IF NOT EXISTS transcriptions (
@@ -29,49 +32,20 @@ class DatabaseManager {
         )
       `);
 
-      // Audio retention columns
-      try {
-        this.db.exec("ALTER TABLE transcriptions ADD COLUMN raw_text TEXT");
-      } catch (err) {
-        if (!err.message.includes("duplicate column")) throw err;
-      }
-      try {
-        this.db.exec("ALTER TABLE transcriptions ADD COLUMN has_audio INTEGER NOT NULL DEFAULT 0");
-      } catch (err) {
-        if (!err.message.includes("duplicate column")) throw err;
-      }
-      try {
-        this.db.exec("ALTER TABLE transcriptions ADD COLUMN audio_duration_ms INTEGER");
-      } catch (err) {
-        if (!err.message.includes("duplicate column")) throw err;
-      }
-      try {
-        this.db.exec("ALTER TABLE transcriptions ADD COLUMN provider TEXT");
-      } catch (err) {
-        if (!err.message.includes("duplicate column")) throw err;
-      }
-      try {
-        this.db.exec("ALTER TABLE transcriptions ADD COLUMN model TEXT");
-      } catch (err) {
-        if (!err.message.includes("duplicate column")) throw err;
-      }
-      try {
-        this.db.exec(
-          "ALTER TABLE transcriptions ADD COLUMN status TEXT NOT NULL DEFAULT 'completed'"
-        );
-      } catch (err) {
-        if (!err.message.includes("duplicate column")) throw err;
-      }
-      try {
-        this.db.exec("ALTER TABLE transcriptions ADD COLUMN error_message TEXT");
-      } catch (err) {
-        if (!err.message.includes("duplicate column")) throw err;
-      }
-      try {
-        this.db.exec("ALTER TABLE transcriptions ADD COLUMN error_code TEXT");
-      } catch (err) {
-        if (!err.message.includes("duplicate column")) throw err;
-      }
+      this._addTranscriptionColumns([
+        "raw_text TEXT",
+        "has_audio INTEGER NOT NULL DEFAULT 0",
+        "audio_duration_ms INTEGER",
+        "provider TEXT",
+        "model TEXT",
+        "status TEXT NOT NULL DEFAULT 'completed'",
+        "error_message TEXT",
+        "error_code TEXT",
+        "client_transcription_id TEXT",
+        "cloud_id TEXT",
+        "sync_status TEXT DEFAULT 'pending'",
+        "deleted_at TEXT",
+      ]);
 
       this.db.exec(`
         CREATE TABLE IF NOT EXISTS custom_dictionary (
@@ -80,28 +54,6 @@ class DatabaseManager {
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP
         )
       `);
-
-      // Sync columns for transcriptions
-      try {
-        this.db.exec("ALTER TABLE transcriptions ADD COLUMN client_transcription_id TEXT");
-      } catch (err) {
-        if (!err.message.includes("duplicate column")) throw err;
-      }
-      try {
-        this.db.exec("ALTER TABLE transcriptions ADD COLUMN cloud_id TEXT");
-      } catch (err) {
-        if (!err.message.includes("duplicate column")) throw err;
-      }
-      try {
-        this.db.exec("ALTER TABLE transcriptions ADD COLUMN sync_status TEXT DEFAULT 'pending'");
-      } catch (err) {
-        if (!err.message.includes("duplicate column")) throw err;
-      }
-      try {
-        this.db.exec("ALTER TABLE transcriptions ADD COLUMN deleted_at TEXT");
-      } catch (err) {
-        if (!err.message.includes("duplicate column")) throw err;
-      }
 
       // Backfill client IDs for existing rows
       const rowsWithoutClientId = this.db
@@ -121,6 +73,29 @@ class DatabaseManager {
       return true;
     } catch (error) {
       debugLogger.error("Database initialization failed", { error: error.message }, "database");
+      throw error;
+    }
+  }
+
+  _addTranscriptionColumns(definitions) {
+    for (const definition of definitions) {
+      try {
+        this.db.exec(`ALTER TABLE transcriptions ADD COLUMN ${definition}`);
+      } catch (err) {
+        if (!err.message.includes("duplicate column")) throw err;
+      }
+    }
+  }
+
+  /** Runs all statements of run() or, if one fails, none of them */
+  _transaction(run) {
+    this.db.exec("BEGIN");
+    try {
+      const result = run();
+      this.db.exec("COMMIT");
+      return result;
+    } catch (error) {
+      this.db.exec("ROLLBACK");
       throw error;
     }
   }
@@ -182,10 +157,8 @@ class DatabaseManager {
         "UPDATE transcriptions SET deleted_at = datetime('now'), sync_status = 'pending' WHERE cloud_id IS NOT NULL AND deleted_at IS NULL"
       );
       const hardDelete = this.db.prepare("DELETE FROM transcriptions WHERE cloud_id IS NULL");
-      const clearAll = this.db.transaction(
-        () => tombstone.run().changes + hardDelete.run().changes
-      );
-      return { cleared: clearAll(), success: true };
+      const cleared = this._transaction(() => tombstone.run().changes + hardDelete.run().changes);
+      return { cleared, success: true };
     } catch (error) {
       debugLogger.error("Error clearing transcriptions", { error: error.message }, "database");
       throw error;
@@ -202,8 +175,7 @@ class DatabaseManager {
         .all(keepCount);
       if (toDelete.length === 0) return [];
       const deleteStmt = this.db.prepare("DELETE FROM transcriptions WHERE id = ?");
-      const deleteMany = this.db.transaction((rows) => rows.forEach(({ id }) => deleteStmt.run(id)));
-      deleteMany(toDelete);
+      this._transaction(() => toDelete.forEach(({ id }) => deleteStmt.run(id)));
       return toDelete.map((r) => r.id);
     } catch (error) {
       debugLogger.error("Error pruning transcriptions", { error: error.message }, "database");
@@ -245,7 +217,7 @@ class DatabaseManager {
     }
   }
 
-  updateTranscriptionText(id, text, rawText) {
+  updateTranscriptionText(id, text, rawText = null) {
     try {
       if (!this.db) throw new Error("Database not initialized");
       const stmt = this.db.prepare("UPDATE transcriptions SET text = ?, raw_text = ? WHERE id = ?");
@@ -290,13 +262,8 @@ class DatabaseManager {
     try {
       if (!this.db) throw new Error("Database not initialized");
       if (!ids || ids.length === 0) return { success: true };
-      const transaction = this.db.transaction((idList) => {
-        const stmt = this.db.prepare("UPDATE transcriptions SET has_audio = 0 WHERE id = ?");
-        for (const id of idList) {
-          stmt.run(id);
-        }
-      });
-      transaction(ids);
+      const stmt = this.db.prepare("UPDATE transcriptions SET has_audio = 0 WHERE id = ?");
+      this._transaction(() => ids.forEach((id) => stmt.run(id)));
       return { success: true };
     } catch (error) {
       debugLogger.error("Error clearing audio flags", { error: error.message }, "database");
@@ -323,17 +290,16 @@ class DatabaseManager {
       if (!this.db) {
         throw new Error("Database not initialized");
       }
-      const transaction = this.db.transaction((wordList) => {
+      this._transaction(() => {
         this.db.prepare("DELETE FROM custom_dictionary").run();
         const insert = this.db.prepare("INSERT OR IGNORE INTO custom_dictionary (word) VALUES (?)");
-        for (const word of wordList) {
+        for (const word of words) {
           const trimmed = typeof word === "string" ? word.trim() : "";
           if (trimmed) {
             insert.run(trimmed);
           }
         }
       });
-      transaction(words);
       return { success: true };
     } catch (error) {
       debugLogger.error("Error setting dictionary", { error: error.message }, "database");

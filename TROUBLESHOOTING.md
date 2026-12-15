@@ -47,7 +47,6 @@ WhisperY keeps running in the system tray. Open the control panel from the tray 
 | Problem | Fix |
 |---------|-----|
 | `npm install` refuses to run | Use Node.js 24 or newer |
-| `better-sqlite3` fails to load | Run `npx electron-builder install-app-deps` |
 | Port 5183 is in use | Set `VITE_DEV_SERVER_PORT` in the project `.env` |
 | `electron-builder` cannot create a symbolic link while unpacking `winCodeSign` | Turn on Windows Developer Mode, or run the build as administrator |
 
