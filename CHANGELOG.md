@@ -4,6 +4,8 @@ WhisperY is a fork of OpenWhispr 1.6.11 with its own version numbers, starting a
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-15
+
 ### Added
 
 - Updates inside the app: WhisperY looks for a new version, and installs it after a click on Update and Restart
