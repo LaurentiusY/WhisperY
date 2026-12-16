@@ -4,6 +4,8 @@ WhisperY is a fork of OpenWhispr 1.6.11 with its own version numbers, starting a
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-15
+
 ### Fixed
 
 - In hold mode, releasing the hotkey before the microphone was ready no longer leaves a recording running
