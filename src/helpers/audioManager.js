@@ -13,7 +13,10 @@ class AudioManager {
     this.audioChunks = [];
     this.isRecording = false;
     this.isProcessing = false;
+    this._isStarting = false;
+    this._stopRequested = false;
     this.onStateChange = null;
+    this.onStartDiscarded = null;
     this.onError = null;
     this.onTranscriptionComplete = null;
     this.transcriptionClient = new TranscriptionClient();
@@ -29,8 +32,9 @@ class AudioManager {
     this._activeTranscription = null;
   }
 
-  setCallbacks({ onStateChange, onError, onTranscriptionComplete }) {
+  setCallbacks({ onStateChange, onStartDiscarded, onError, onTranscriptionComplete }) {
     this.onStateChange = onStateChange;
+    this.onStartDiscarded = onStartDiscarded;
     this.onError = onError;
     this.onTranscriptionComplete = onTranscriptionComplete;
   }
@@ -101,6 +105,11 @@ class AudioManager {
   }
 
   async startRecording() {
+    // The last request counts: a new start takes back a stop that came while starting
+    this._stopRequested = false;
+    if (this._isStarting) return false;
+
+    this._isStarting = true;
     try {
       if (this.isRecording || this.isProcessing || this.mediaRecorder?.state === "recording") {
         return false;
@@ -108,6 +117,13 @@ class AudioManager {
 
       const constraints = await this.getAudioConstraints();
       const micStream = await navigator.mediaDevices.getUserMedia(constraints);
+
+      if (this._stopRequested) {
+        micStream.getTracks().forEach((track) => track.stop());
+        logger.info("Stopped before the microphone was ready", {}, "audio");
+        this.onStartDiscarded?.();
+        return false;
+      }
 
       const audioTrack = micStream.getAudioTracks()[0];
       if (audioTrack) {
@@ -201,10 +217,17 @@ class AudioManager {
         description: errorDescription,
       });
       return false;
+    } finally {
+      this._isStarting = false;
     }
   }
 
+  /** Before the microphone is open, this discards the recording that is being started. */
   stopRecording() {
+    if (this._isStarting) {
+      this._stopRequested = true;
+      return false;
+    }
     if (this.mediaRecorder?.state === "recording") {
       this.mediaRecorder.stop();
       return true;
@@ -392,10 +415,9 @@ class AudioManager {
     this._activeTranscription?.abort();
     this._activeTranscription = null;
     this.transcriptionSaver.forgetAudio();
-    if (this.mediaRecorder?.state === "recording") {
-      this.stopRecording();
-    }
+    this.stopRecording();
     this.onStateChange = null;
+    this.onStartDiscarded = null;
     this.onError = null;
     this.onTranscriptionComplete = null;
     this.transcriptionClient.cleanup();

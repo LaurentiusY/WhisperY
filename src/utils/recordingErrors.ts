@@ -1,4 +1,4 @@
-import { TFunction } from "i18next";
+import type { TFunction } from "i18next";
 
 const TITLE_KEYS: Record<string, string> = {
   AUTH_EXPIRED: "hooks.audioRecording.errorTitles.sessionExpired",

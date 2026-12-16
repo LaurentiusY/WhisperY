@@ -142,9 +142,24 @@ export default function App() {
     setIsCommandMenuOpen(false);
   }, []);
 
+  const toastCountRef = useRef(toastCount);
+
+  useLayoutEffect(() => {
+    toastCountRef.current = toastCount;
+  }, [toastCount]);
+
+  // A discarded start changes no state, so the auto-hide effect below does not run.
+  // With a toast open, that effect hides the window when the toast closes.
+  const handleStartDiscarded = React.useCallback(() => {
+    if (useSettingsStore.getState().floatingIconAutoHide && toastCountRef.current === 0) {
+      window.electronAPI?.hideWindow?.();
+    }
+  }, []);
+
   const { isRecording, isProcessing, toggleListening, cancelRecording, cancelProcessing } =
     useAudioRecording(toast, {
       onToggle: handleDictationToggle,
+      onStartDiscarded: handleStartDiscarded,
     });
 
   // Sync auto-hide from main process — setState directly to avoid IPC echo

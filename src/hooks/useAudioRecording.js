@@ -13,33 +13,26 @@ export const useAudioRecording = (toast, options = {}) => {
   const [transcript, setTranscript] = useState("");
   const audioManagerRef = useRef(null);
   const isWarmRef = useRef(false);
-  const startLockRef = useRef(false);
   const stopLockRef = useRef(false);
-  const { onToggle } = options;
+  const { onToggle, onStartDiscarded } = options;
 
   const performStartRecording = useCallback(async () => {
-    if (startLockRef.current) return false;
-    startLockRef.current = true;
-    try {
-      if (!audioManagerRef.current) return false;
+    if (!audioManagerRef.current) return false;
 
-      const currentState = audioManagerRef.current.getState();
-      if (currentState.isRecording || currentState.isProcessing) return false;
+    const currentState = audioManagerRef.current.getState();
+    if (currentState.isRecording || currentState.isProcessing) return false;
 
-      const didStart = await audioManagerRef.current.startRecording();
+    const didStart = await audioManagerRef.current.startRecording();
 
-      if (didStart) {
-        if (getSettings().pauseMediaOnDictation) {
-          window.electronAPI?.pauseMediaPlayback?.();
-        }
-        window.electronAPI?.registerCancelHotkey?.("Escape");
-        void playStartCue();
+    if (didStart) {
+      if (getSettings().pauseMediaOnDictation) {
+        window.electronAPI?.pauseMediaPlayback?.();
       }
-
-      return didStart;
-    } finally {
-      startLockRef.current = false;
+      window.electronAPI?.registerCancelHotkey?.("Escape");
+      void playStartCue();
     }
+
+    return didStart;
   }, []);
 
   const performStopRecording = useCallback(async () => {
@@ -48,14 +41,11 @@ export const useAudioRecording = (toast, options = {}) => {
     try {
       if (!audioManagerRef.current) return false;
 
-      const currentState = audioManagerRef.current.getState();
-      if (!currentState.isRecording) return false;
-
-      window.electronAPI?.unregisterCancelHotkey?.();
-
+      // Also while the recording is still starting: the key can be released before it is ready
       const didStop = audioManagerRef.current.stopRecording();
 
       if (didStop) {
+        window.electronAPI?.unregisterCancelHotkey?.();
         void playStopCue();
       }
 
@@ -78,6 +68,7 @@ export const useAudioRecording = (toast, options = {}) => {
         setIsRecording(isRecording);
         setIsProcessing(isProcessing);
       },
+      onStartDiscarded,
       onError: (error) => {
         const title = getRecordingErrorTitle(error, t);
         toast({
@@ -177,7 +168,7 @@ export const useAudioRecording = (toast, options = {}) => {
         audioManagerRef.current.cleanup();
       }
     };
-  }, [toast, onToggle, performStartRecording, performStopRecording, t]);
+  }, [toast, onToggle, onStartDiscarded, performStartRecording, performStopRecording, t]);
 
   const cancelRecording = useCallback(async () => {
     if (audioManagerRef.current) {
