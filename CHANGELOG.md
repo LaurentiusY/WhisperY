@@ -4,6 +4,12 @@ WhisperY is a fork of OpenWhispr 1.6.11 with its own version numbers, starting a
 
 ## [Unreleased]
 
+### Fixed
+
+- In hold mode, releasing the hotkey before the microphone was ready no longer leaves a recording running
+- In hold mode, a recording also ends when the hotkey field in the settings is clicked while the hotkey is held
+- Hotkeys that need the key listener, such as Ctrl+Win, work at once after a change in the settings. Before, they could stay without effect until WhisperY was restarted
+
 ## [1.2.1] - 2026-12-15
 
 ### Changed

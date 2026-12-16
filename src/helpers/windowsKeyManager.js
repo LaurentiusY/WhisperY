@@ -17,6 +17,7 @@ class WindowsKeyManager extends EventEmitter {
     this.hasReportedError = false;
     this.currentKey = null;
     this.isReady = false;
+    this.isKeyDown = false;
   }
 
   handleOutputLine(line, key) {
@@ -29,12 +30,14 @@ class WindowsKeyManager extends EventEmitter {
 
     if (line === "KEY_DOWN") {
       debugLogger.debug("[WindowsKeyManager] KEY_DOWN detected", { key });
+      this.isKeyDown = true;
       this.emit("key-down", key);
       return;
     }
 
     if (line === "KEY_UP") {
       debugLogger.debug("[WindowsKeyManager] KEY_UP detected", { key });
+      this.isKeyDown = false;
       this.emit("key-up", key);
       return;
     }
@@ -82,9 +85,14 @@ class WindowsKeyManager extends EventEmitter {
       return;
     }
 
+    // After stop() or a restart, this process is no longer this.process. What it still
+    // reports must not affect its successor.
+    const proc = this.process;
+
     let lineBuffer = "";
-    this.process.stdout.setEncoding("utf8");
-    this.process.stdout.on("data", (chunk) => {
+    proc.stdout.setEncoding("utf8");
+    proc.stdout.on("data", (chunk) => {
+      if (this.process !== proc) return;
       lineBuffer += chunk;
       const lines = lineBuffer.split(/\r?\n/);
       lineBuffer = lines.pop();
@@ -95,8 +103,8 @@ class WindowsKeyManager extends EventEmitter {
       }
     });
 
-    this.process.stderr.setEncoding("utf8");
-    this.process.stderr.on("data", (data) => {
+    proc.stderr.setEncoding("utf8");
+    proc.stderr.on("data", (data) => {
       const message = data.toString().trim();
       if (message.length > 0) {
         // Native binary logs to stderr for info messages, don't treat as error
@@ -104,24 +112,25 @@ class WindowsKeyManager extends EventEmitter {
       }
     });
 
-    const proc = this.process;
-
     proc.on("error", (error) => {
-      if (this.process === proc) this.process = null;
+      if (this.process !== proc) return;
+      this.process = null;
+      this.releaseKey();
       this.reportError(error);
     });
 
     proc.on("exit", (code, signal) => {
+      if (this.process !== proc) return;
+
       const trailingLine = lineBuffer.trim();
       if (trailingLine) {
         this.handleOutputLine(trailingLine, key);
         lineBuffer = "";
       }
 
-      if (this.process === proc) {
-        this.process = null;
-        this.isReady = false;
-      }
+      this.process = null;
+      this.isReady = false;
+      this.releaseKey();
       if (code !== 0) {
         this.reportError(
           new Error(
@@ -147,6 +156,14 @@ class WindowsKeyManager extends EventEmitter {
     }
     this.isReady = false;
     this.currentKey = null;
+    this.releaseKey();
+  }
+
+  /** Without a listener, the release of a held key would never be seen and a recording would go on */
+  releaseKey() {
+    if (!this.isKeyDown) return;
+    this.isKeyDown = false;
+    this.emit("key-up");
   }
 
   /**
@@ -157,16 +174,6 @@ class WindowsKeyManager extends EventEmitter {
       return;
     }
     this.hasReportedError = true;
-
-    if (this.process) {
-      try {
-        this.process.kill();
-      } catch {
-        // Ignore
-      } finally {
-        this.process = null;
-      }
-    }
 
     debugLogger.warn("[WindowsKeyManager] Error occurred", { error: error.message });
     this.emit("error", error);

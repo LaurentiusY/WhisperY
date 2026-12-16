@@ -250,10 +250,8 @@ class WindowManager {
     }
   }
 
+  /** Also while a hotkey is being captured: a recording that is running has to end */
   sendStopDictation() {
-    if (this.hotkeyManager.isInListeningMode()) {
-      return;
-    }
     if (this.mainWindow && !this.mainWindow.isDestroyed()) {
       this.mainWindow.webContents.send("stop-dictation");
     }
