@@ -325,11 +325,11 @@
   },
   "settingsPage": {
     "developer": {
-      "dataManagementDescription": "Manage cached models and app data",
+      "dataManagementDescription": "Manage app data",
       "dataManagementTitle": "Data Management",
       "resetAll": {
         "confirmText": "Delete Everything",
-        "description": "This will permanently delete all local settings, transcriptions, audio recordings, downloaded AI models, calendar connections, and cached data. Cloud data and your account will not be affected. The app will reload after reset.",
+        "description": "This will permanently delete all local settings, transcriptions, audio recordings, and cached data. The app will reload after reset.",
         "failedDescription": "Something went wrong. Please try again or reinstall the app.",
         "failedTitle": "Couldn't reset",
         "successDescription": "Everything has been reset. The app will reload now.",
@@ -337,7 +337,7 @@
         "title": "Reset All App Data"
       },
       "resetAppData": "Reset app data",
-      "resetAppDataDescription": "Permanently delete all local settings, transcriptions, audio recordings, downloaded models, and cached data"
+      "resetAppDataDescription": "Permanently delete all local settings, transcriptions, audio recordings, and cached data"
     },
     "general": {
       "appearance": {

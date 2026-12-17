@@ -4,6 +4,10 @@ WhisperY is a fork of OpenWhispr 1.6.11 with its own version numbers, starting a
 
 ## [Unreleased]
 
+### Removed
+
+- The settings no longer mention downloaded models, calendar connections and accounts, which WhisperY does not have
+
 ## [1.2.2] - 2026-12-15
 
 ### Fixed

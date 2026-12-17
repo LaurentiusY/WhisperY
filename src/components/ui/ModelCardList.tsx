@@ -1,6 +1,5 @@
-import { Globe, Download, Trash2, X, ExternalLink } from "lucide-react";
+import { Globe, ExternalLink } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Button } from "./button";
 import type { ColorScheme } from "../../utils/modelPickerStyles";
 import { createExternalLinkHandler } from "../../utils/externalLinks";
 
@@ -11,9 +10,6 @@ export interface ModelCardOption {
   specUrl?: string;
   icon?: string;
   invertInDark?: boolean;
-  // Local model properties (optional)
-  isDownloaded?: boolean;
-  isDownloading?: boolean;
   recommended?: boolean;
 }
 
@@ -23,11 +19,6 @@ interface ModelCardListProps {
   onModelSelect: (modelId: string) => void;
   colorScheme?: ColorScheme;
   className?: string;
-  // Local model actions (optional - when provided, enables local model UI)
-  onDownload?: (modelId: string) => void;
-  onDelete?: (modelId: string) => void;
-  onCancelDownload?: () => void;
-  isCancelling?: boolean;
 }
 
 const COLOR_CONFIG: Record<
@@ -57,76 +48,34 @@ export default function ModelCardList({
   onModelSelect,
   colorScheme = "purple",
   className = "",
-  onDownload,
-  onDelete,
-  onCancelDownload,
-  isCancelling = false,
 }: ModelCardListProps) {
   const { t } = useTranslation();
   const styles = COLOR_CONFIG[colorScheme];
-  const isLocalMode = Boolean(onDownload);
 
   if (models.length === 0) {
-    return (
-      <p className="text-sm text-muted-foreground py-2">
-        {isLocalMode ? "No models available for this provider" : "No models available"}
-      </p>
-    );
+    return <p className="text-sm text-muted-foreground py-2">No models available</p>;
   }
 
   return (
     <div className={`space-y-0.5 ${className}`}>
       {models.map((model) => {
         const isSelected = selectedModel === model.value;
-        const isDownloaded = model.isDownloaded;
-        const isDownloading = model.isDownloading;
-
-        // For local models, click to select if downloaded
-        const handleCardClick = () => {
-          if (isLocalMode) {
-            if (isDownloaded && !isSelected) {
-              onModelSelect(model.value);
-            }
-          } else {
-            onModelSelect(model.value);
-          }
-        };
-
-        // Determine status dot color for local mode
-        const getStatusDotClass = () => {
-          if (!isLocalMode) {
-            return isSelected
-              ? "bg-primary shadow-[0_0_6px_oklch(0.62_0.22_260/0.6)]"
-              : "bg-muted-foreground/30";
-          }
-          if (isDownloaded) {
-            return isSelected
-              ? "bg-primary shadow-[0_0_6px_oklch(0.62_0.22_260/0.6)]"
-              : "bg-success shadow-[0_0_4px_rgba(34,197,94,0.5)]";
-          }
-          if (isDownloading) {
-            return "bg-amber-500 shadow-[0_0_4px_rgba(245,158,11,0.5)]";
-          }
-          return "bg-muted-foreground/20";
-        };
 
         return (
           <div
             key={model.value}
-            onClick={handleCardClick}
-            className={`relative w-full p-2 rounded-md border text-left transition-colors duration-200 group overflow-hidden ${
+            onClick={() => onModelSelect(model.value)}
+            className={`relative w-full p-2 rounded-md border text-left transition-colors duration-200 overflow-hidden cursor-pointer ${
               isSelected ? styles.selected : styles.default
-            } ${!isLocalMode || (isDownloaded && !isSelected) ? "cursor-pointer" : ""}`}
+            }`}
           >
             <div className="flex items-center gap-1.5">
               {/* Status dot with LED glow */}
               <div
-                className={`w-1.5 h-1.5 rounded-full shrink-0 ${getStatusDotClass()} ${
-                  isSelected && isDownloaded
-                    ? "animate-[pulse-glow_2s_ease-in-out_infinite]"
-                    : isDownloading
-                      ? "animate-[spinner-rotate_1s_linear_infinite]"
-                      : ""
+                className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                  isSelected
+                    ? "bg-primary shadow-[0_0_6px_oklch(0.62_0.22_260/0.6)]"
+                    : "bg-muted-foreground/30"
                 }`}
               />
 
@@ -169,59 +118,12 @@ export default function ModelCardList({
                 </span>
               )}
 
-              {/* Actions - right aligned */}
               <div className="ml-auto flex items-center gap-1.5 shrink-0">
                 {/* Selected/Active badge */}
                 {isSelected && (
                   <span className="text-xs font-medium text-primary px-2 py-0.5 bg-primary/10 rounded-sm">
                     {t("common.active")}
                   </span>
-                )}
-
-                {/* Local model action buttons */}
-                {isLocalMode && (
-                  <>
-                    {isDownloaded ? (
-                      <Button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onDelete?.(model.value);
-                        }}
-                        size="sm"
-                        variant="ghost"
-                        className="h-6 w-6 p-0 text-muted-foreground/40 hover:text-destructive opacity-0 group-hover:opacity-100 transition-[color,opacity,transform] active:scale-95"
-                      >
-                        <Trash2 size={12} />
-                      </Button>
-                    ) : isDownloading ? (
-                      <Button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onCancelDownload?.();
-                        }}
-                        disabled={isCancelling}
-                        size="sm"
-                        variant="outline"
-                        className="h-6 px-2.5 text-xs text-destructive border-destructive/25 hover:bg-destructive/8"
-                      >
-                        <X size={11} className="mr-0.5" />
-                        {isCancelling ? "..." : "Cancel"}
-                      </Button>
-                    ) : (
-                      <Button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onDownload?.(model.value);
-                        }}
-                        size="sm"
-                        variant="default"
-                        className="h-6 px-2.5 text-xs"
-                      >
-                        <Download size={11} className="mr-1" />
-                        Download
-                      </Button>
-                    )}
-                  </>
                 )}
               </div>
             </div>
